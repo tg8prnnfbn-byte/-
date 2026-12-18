@@ -1,0 +1,48 @@
+name: demo-bot
+
+# Демо-бот: кожні 15 хв аналізує ринок, веде віртуальні угоди, вчиться і робить прогнози.
+# Стан зберігається в окремій гілці bot-data (один коміт, перезаписується), сайт читає його звідти.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-bot
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore bot state
+        run: |
+          mkdir -p state
+          if git fetch --depth=1 origin bot-data 2>/dev/null; then
+            git show FETCH_HEAD:state.json > state/state.json
+          else
+            echo '{}' > state/state.json
+          fi
+
+      - name: Run one bot cycle
+        run: node bot/run.mjs state/state.json
+
+      - name: Save bot state
+        run: |
+          cd state
+          git init -q -b bot-data
+          git config user.name "demo-bot"
+          git config user.email "demo-bot@users.noreply.github.com"
+          git add state.json
+          git commit -qm "bot state $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:bot-data
