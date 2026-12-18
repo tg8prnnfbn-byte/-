@@ -3,95 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Ринок онлайн · сканер ф'ючерсів</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0f14;--pa:#121821;--pb:#18202b;--bd:#243040;--tx:#e8eef5;--mu:#8a98a8;--up:#22c55e;--dn:#ef4444;--ac:#3b82f6;--am:#f59e0b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:0 auto;padding:16px}
-h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:0;font-weight:800}
-h2{font-size:18px;margin:28px 0 10px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:12px 14px 90px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+h2{font-size:15px;margin:18px 0 8px;color:var(--mu);font-weight:600}
 .mut{color:var(--mu)}.sm{font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mu)}
-.dot.on{background:var(--up);box-shadow:0 0 0 0 #22c55e88;animation:p 2s infinite}.dot.err{background:var(--dn)}
-@keyframes p{70%{box-shadow:0 0 0 8px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
-@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
-form{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;padding:12px;background:var(--pa);border:1px solid var(--bd);border-radius:12px}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu);flex:none}
+.dot.on{background:var(--up)}.dot.err{background:var(--dn)}
+.icon{background:var(--pa);border:1px solid var(--bd);color:var(--tx);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;font-size:20px;flex:none;position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--dn);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 6px;display:none}
+dialog{background:var(--pa);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:16px;width:min(420px,92vw)}
+dialog::backdrop{background:#000a}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:4px}
-input,select,button{font:inherit;font-size:16px;color:var(--tx);background:var(--pb);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;min-height:44px}
-input{width:110px}button{background:var(--ac);border-color:var(--ac);font-weight:600;cursor:pointer;align-self:flex-end}
+input,select,button{font:inherit;font-size:16px;color:var(--tx);background:var(--pb);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+button{cursor:pointer}.pri{background:var(--ac);border-color:var(--ac);font-weight:600}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.k{background:var(--pa);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
-.k b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.k span{font-size:13px}
-.breadth{height:10px;border-radius:5px;background:var(--dn);overflow:hidden;margin-top:8px}.breadth i{display:block;height:100%;background:var(--up)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-.card{background:var(--pa);border:1px solid var(--bd);border-radius:12px;padding:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b0f14f2;border-top:1px solid var(--bd);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav a{flex:1;max-width:200px;text-align:center;color:var(--mu);text-decoration:none;font-size:13px;font-weight:600;padding:8px 4px;border-radius:10px;position:relative}
+nav a.on{color:var(--tx);background:var(--pb)}
+.view{display:none}.view.on{display:block}
+.pulse{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:640px){.pulse{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:var(--pa);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:12px}
+.k b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.breadth{height:5px;border-radius:3px;background:var(--dn);overflow:hidden;margin-top:5px}.breadth i{display:block;height:100%;background:var(--up)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.card{background:var(--pa);border:1px solid var(--bd);border-radius:12px;padding:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sym{font-weight:800;font-size:18px}
-.pill{padding:3px 12px;border-radius:99px;font-weight:800;font-size:12px}
+.sym{font-weight:800;font-size:16px}
+.pill{padding:2px 10px;border-radius:99px;font-weight:800;font-size:11px}
 .long{background:#0f3a22;color:var(--up)}.short{background:#3f1517;color:var(--dn)}
-.bar{height:6px;background:var(--pb);border-radius:3px;margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
-.lv{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 10px;font-variant-numeric:tabular-nums;font-size:14px;margin-top:8px}
+.bar{height:4px;background:var(--pb);border-radius:2px;margin:8px 0 3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.lv{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 8px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:6px}
 .lv span:nth-child(odd){color:var(--mu)}
-ul{margin:8px 0 0;padding-left:18px;font-size:13px}
-.ag{display:flex;flex-wrap:wrap;gap:8px}.ag div{background:var(--pa);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font-size:14px}
+details.why summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.ag{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.ag div{background:var(--pa);border:1px solid var(--bd);border-radius:99px;padding:3px 10px}
 .scroll{overflow-x:auto;background:var(--pa);border:1px solid var(--bd);border-radius:12px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--mu);font-weight:600;font-size:13px;cursor:pointer;user-select:none}
-.warn{background:#2b1d05;border:1px solid #7c5208;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
-.empty{color:var(--mu);padding:16px;background:var(--pa);border:1px dashed var(--bd);border-radius:12px}
+th{color:var(--mu);font-weight:600;font-size:12px;cursor:pointer;user-select:none}
+.empty{color:var(--mu);padding:14px;background:var(--pa);border:1px dashed var(--bd);border-radius:12px;font-size:14px}
+.note{color:var(--mu);font-size:12px;margin-top:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{width:auto;flex:none;border-radius:99px;font-size:14px;min-height:36px;padding:4px 14px}
+.chips button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.news{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.it{display:flex;gap:10px;background:var(--pa);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.it.hi{border-color:#7c5208;background:#1a1408}.it.vip{border-color:var(--ac);background:#0d1830}
+.av{width:36px;height:36px;border-radius:50%;flex:none;background:var(--pb);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--mu);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.it .t{font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.it .m{font-size:12px;color:var(--mu);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:3px}
+a.it{color:inherit;text-decoration:none}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--pb);color:var(--tx)}
+.tag.x{background:#000;border:1px solid #333}.tag.hi{background:#5a3a05;color:#ffd58a}
+#toasts{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:9;width:min(480px,94vw)}
+.toast{background:#0d1830;border:1px solid var(--ac);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 8px 30px #000a;cursor:pointer}
+.toast b{display:block;font-size:12px;color:var(--ac)}
 </style>
 </head>
 <body>
+<div id="toasts"></div>
 <main>
-<div class="top">
-  <div><h1>Ринок онлайн</h1><div class="mut sm">Сканер ф'ючерсів · агенти аналізують ринок у твоєму браузері</div></div>
-  <div class="live"><span class="dot" id="dot"></span><span id="st">запуск…</span></div>
-</div>
+<header>
+  <div><h1>Ринок онлайн</h1><div class="live"><span class="dot" id="dot"></span><span id="st">запуск…</span></div></div>
+  <div style="display:flex;gap:6px">
+    <button class="icon" id="refresh" aria-label="Оновити">↻</button>
+    <button class="icon" id="openCfg" aria-label="Налаштування">⚙</button>
+  </div>
+</header>
 
-<form id="cfg">
-  <label>Депозит, $<input id="bal" type="number" min="10" step="10" value="1000"></label>
-  <label>Ризик, %<input id="risk" type="number" min="0.1" max="10" step="0.1" value="1"></label>
-  <label>Монет<input id="top" type="number" min="5" max="60" value="30"></label>
-  <label>Оновлення<select id="every"><option value="30">30 с</option><option value="60" selected>1 хв</option><option value="300">5 хв</option></select></label>
-  <label>Джерело<select id="src"><option value="auto">Авто (Binance → Hyperliquid)</option><option value="binance">Binance + Bybit</option><option value="hl">Hyperliquid</option></select></label>
-  <button type="submit">Оновити зараз</button>
-</form>
+<dialog id="dlg">
+  <form id="cfg" method="dialog">
+    <div class="f">
+      <label>Депозит, $<input id="bal" type="number" min="10" step="10" value="1000"></label>
+      <label>Ризик, %<input id="risk" type="number" min="0.1" max="10" step="0.1" value="1"></label>
+      <label>Монет<input id="top" type="number" min="5" max="60" value="30"></label>
+      <label>Оновлення<select id="every"><option value="30">30 с</option><option value="60" selected>1 хв</option><option value="300">5 хв</option></select></label>
+      <label style="grid-column:1/-1">Джерело<select id="src"><option value="auto">Авто (Binance → Hyperliquid)</option><option value="binance">Binance + Bybit</option><option value="hl">Hyperliquid</option></select></label>
+      <label style="grid-column:1/-1">Слідкувати за акаунтами X (через кому)<input id="watch" value="elonmusk, realDonaldTrump, saylor, cz_binance, VitalikButerin, brian_armstrong, SECGov"></label>
+      <button type="button" id="notif" style="grid-column:1/-1">Увімкнути сповіщення телефону</button>
+      <button class="pri" style="grid-column:1/-1">Зберегти</button>
+    </div>
+  </form>
+</dialog>
 
-<div class="pulse" id="pulse"></div>
+<section class="view" id="v-setups">
+  <div class="pulse" id="pulse"></div>
+  <h2>Сетапи <span id="nset"></span></h2>
+  <div class="grid" id="setups"><div class="empty">Завантаження даних…</div></div>
+  <h2>Агенти</h2>
+  <div class="ag" id="agents"></div>
+  <h2>Арбітраж фандингу Binance ↔ Bybit</h2>
+  <div class="scroll"><table><thead><tr><th>Монета</th><th>Binance</th><th>Bybit</th><th>Спред</th><th>APR</th><th>План</th></tr></thead><tbody id="arb"></tbody></table></div>
+</section>
 
-<h2>Найкращі сетапи <span class="mut" id="nset"></span></h2>
-<div class="grid" id="setups"><div class="empty">Завантаження даних…</div></div>
-<div class="mut sm" style="margin-top:6px">Сетап показується, лише коли погодились ≥2 агенти. Плече рахується так, щоб маржа була ≤20% депозиту; розмір позиції — від ризику до стопу.</div>
+<section class="view" id="v-news">
+  <h2 style="margin-top:12px">Новини і пости X, що рухають крипту</h2>
+  <div class="chips" id="nf">
+    <button data-f="all" class="on">Усе</button><button data-f="x">Пости X</button><button data-f="hi">Важливе</button><button data-f="watch">Мої акаунти</button><button data-f="news">Новини</button>
+  </div>
+  <div class="news" id="news"><div class="empty">Завантаження новин…</div></div>
+</section>
 
-<h2>Агенти</h2>
-<div class="ag" id="agents"></div>
+<section class="view" id="v-market">
+  <h2 style="margin-top:12px">Весь ринок</h2>
+  <div class="scroll"><table id="mk"><thead><tr><th data-k="symbol">Монета</th><th data-k="price">Ціна</th><th data-k="chg">24г</th><th data-k="vol">Обсяг</th><th data-k="funding">Фандинг</th><th data-k="oi">OI</th><th data-k="rsi">RSI</th><th data-k="ls">L/S</th><th data-k="trend">Тренд</th></tr></thead><tbody></tbody></table></div>
+</section>
 
-<h2>Арбітраж фандингу Binance ↔ Bybit</h2>
-<div class="scroll"><table><thead><tr><th>Монета</th><th>Binance</th><th>Bybit</th><th>Спред/8г</th><th>APR брутто</th><th>План</th></tr></thead><tbody id="arb"></tbody></table></div>
-
-<h2>Весь ринок</h2>
-<div class="scroll"><table id="mk"><thead><tr><th data-k="symbol">Монета</th><th data-k="price">Ціна</th><th data-k="chg">24г</th><th data-k="vol">Обсяг</th><th data-k="funding">Фандинг/8г</th><th data-k="oi">OI зміна</th><th data-k="rsi">RSI 1г</th><th data-k="ls">L/S</th><th data-k="trend">Тренд</th></tr></thead><tbody></tbody></table></div>
-
-<div class="warn">Не фінансова порада. Сигнали — фільтр для власного аналізу, а не гарантія. Ф'ючерси з плечем можуть обнулити депозит; стоп обов'язковий.</div>
+<div class="note">Не фінансова порада. Сигнали — фільтр для власного аналізу. Ф'ючерси з плечем можуть обнулити депозит; стоп обов'язковий. Новини: Tree of Alpha, Cointelegraph, CoinDesk.</div>
 </main>
+
+<nav>
+  <a href="#setups" data-v="setups">Сетапи</a>
+  <a href="#news" data-v="news">Новини і X<span class="badge" id="nbadge"></span></a>
+  <a href="#market" data-v="market">Ринок</a>
+</nav>
 
 <script>
 {
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BN = 'https://fapi.binance.com', BY = 'https://api.bybit.com', HL = 'https://api.hyperliquid.xyz/info';
-
 // ---------- налаштування в localStorage
-const KEYS = ['bal','risk','top','every','src'];
+const KEYS = ['bal','risk','top','every','src','watch'];
 try { const s = JSON.parse(localStorage.getItem('fs-cfg') || '{}'); KEYS.forEach(k => { if (s[k] != null) $(k).value = s[k]; }); } catch {}
 const cfg = () => ({ bal: +$('bal').value || 1000, risk: +$('risk').value || 1, top: +$('top').value || 30, every: +$('every').value, src: $('src').value });
 const saveCfg = () => { try { localStorage.setItem('fs-cfg', JSON.stringify(Object.fromEntries(KEYS.map(k => [k, $(k).value])))); } catch {} };
@@ -223,10 +271,10 @@ function render(R, data) {
   const m = R.market, up = m.filter(x => x.chg > 0).length;
   const avgF = m.filter(x => x.funding != null).reduce((a, x, _, arr) => a + x.funding / arr.length, 0);
   const pick = re => m.find(x => re.test(x.symbol));
-  const coinK = (x, label) => x ? `<div class="k"><span class="mut">${label}</span><b>${esc(fp(x.price))}</b><span>${sg(x.chg)} · фандинг ${sg(x.funding * 100, 4)}</span></div>` : '';
+  const coinK = (x, label) => x ? `<div class="k"><span class="mut">${label}</span><b>${esc(fp(x.price))}</b>${sg(x.chg)}</div>` : '';
   $('pulse').innerHTML = coinK(pick(/^BTC/), 'Bitcoin') + coinK(pick(/^ETH/), 'Ethereum') +
-    `<div class="k"><span class="mut">Ширина ринку</span><b>${up} / ${m.length}</b><span class="mut">монет у плюсі за 24г</span><div class="breadth"><i style="width:${m.length ? up / m.length * 100 : 0}%"></i></div></div>` +
-    `<div class="k"><span class="mut">Середній фандинг</span><b>${sg(avgF * 100, 4)}</b><span class="mut">${avgF > .0003 ? 'натовп у лонгах — обережно' : avgF < -.0001 ? 'натовп у шортах' : 'нейтрально'}</span></div>`;
+    `<div class="k"><span class="mut">У плюсі за 24г</span><b>${up} / ${m.length}</b><div class="breadth"><i style="width:${m.length ? up / m.length * 100 : 0}%"></i></div></div>` +
+    `<div class="k"><span class="mut">Фандинг ${sg(avgF * 100, 3)}</span><b style="font-size:14px">${avgF > .0003 ? 'натовп у лонгах' : avgF < -.0001 ? 'натовп у шортах' : 'нейтрально'}</b></div>`;
 
   $('nset').textContent = `(${R.setups.length})`;
   $('setups').innerHTML = R.setups.map(s => { const p = s.plan, L = s.d > 0; return `<div class="card">
@@ -237,7 +285,7 @@ function render(R, data) {
       <span>TP1</span><span class="up">${fp(p.tp1)}</span><span>TP2</span><span class="up">${fp(p.tp2)}</span>
       <span>Ризик</span><span>$${p.riskUsd.toFixed(2)}</span><span>Позиція</span><span>$${fm(p.notional)}</span>
       <span>ATR</span><span>${p.atrp.toFixed(2)}%</span><span>Плече</span><span>x${p.lev.toFixed(1)}</span></div>
-    <ul>${s.agree.map(g => `<li><b>${esc(g.agent)}</b> · ${esc(g.why)}</li>`).join('')}${s.against.map(g => `<li class="mut"><b>${esc(g.agent)}</b> проти · ${esc(g.why)}</li>`).join('')}</ul></div>`; }).join('')
+    <details class="why"><summary>Чому: ${s.agree.map(g => esc(g.agent)).join(', ')}</summary><ul>${s.agree.map(g => `<li><b>${esc(g.agent)}</b> · ${esc(g.why)}</li>`).join('')}${s.against.map(g => `<li class="mut"><b>${esc(g.agent)}</b> проти · ${esc(g.why)}</li>`).join('')}</ul></details></div>`; }).join('')
     || '<div class="empty">Зараз немає угод, де погодились би ≥2 агенти. Це нормально: краще пропустити, ніж увійти навмання.</div>';
 
   $('agents').innerHTML = Object.entries(R.hits).map(([k, v]) => `<div><b>${esc(k)}</b> <span class="mut">${v} сигн.</span></div>`).join('');
@@ -254,7 +302,93 @@ function drawMarket() {
 }
 document.querySelectorAll('#mk th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : -1; sortK = k; drawMarket(); }));
 
-// ---------- цикл оновлення
+// ---------- вкладки
+function show() {
+  const v = ['setups', 'news', 'market'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'setups';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'news') { unread = 0; badge(); }
+}
+addEventListener('hashchange', show);
+
+// ---------- налаштування (діалог)
+$('openCfg').addEventListener('click', () => $('dlg').showModal());
+$('cfg').addEventListener('submit', () => { saveCfg(); tick(); drawNews(); });
+$('refresh').addEventListener('click', () => { tick(); loadNews(); });
+$('notif').addEventListener('click', async () => {
+  if (!('Notification' in window)) { $('notif').textContent = 'На iPhone: спершу «Поділитися → На екран Початок»'; return; }
+  const p = await Notification.requestPermission().catch(() => 'denied');
+  $('notif').textContent = p === 'granted' ? 'Сповіщення увімкнено ✓' : 'Сповіщення заборонені в налаштуваннях браузера';
+});
+
+// ---------- новини і X
+const TREE = 'https://news.treeofalpha.com/api/news?limit=60';
+const RSS = ['https://cointelegraph.com/rss', 'https://www.coindesk.com/arc/outboundfeeds/rss/'];
+const HI = /\b(ETF|SEC|Fed|FOMC|rate (cut|hike)|interest rate|CPI|inflation|tariff|hack(ed)?|exploit|drain|stolen|list(s|ing)?|delist|approv|ban|lawsuit|bankrupt|liquidat|reserve|treasury|Trump|Powell|BlackRock|halt|emergency|launch(es)? futures)\b/i;
+let NEWS = [], seen = new Set(), first = true, unread = 0, nfilter = 'all';
+const watched = () => $('watch').value.split(',').map(s => s.trim().replace(/^@/, '').toLowerCase()).filter(Boolean);
+const badge = () => { $('nbadge').textContent = unread > 9 ? '9+' : unread; $('nbadge').style.display = unread ? 'inline-block' : 'none'; };
+
+function normTree(x) {
+  const isX = x.source === 'Twitter';
+  let author = x.sourceName || x.source || '', handle = '', text = x.en || x.title || '';
+  const m = /^(.*?)\s*\(@([A-Za-z0-9_]+)\):\s*([\s\S]*)$/.exec(x.title || '');
+  if (m) { author = m[1]; handle = m[2]; text = m[3]; }
+  else { const n = /^([A-Z0-9 .&'-]{2,40}):\s*(.*)$/s.exec(text); if (n) { author = n[1]; text = n[2]; } }
+  const url = isX && handle && x._id && /^\d+$/.test(x._id) ? `https://x.com/${handle}/status/${x._id}` : x.url;
+  return { id: 't' + x._id, t: x.time, isX, author, handle, text, url, icon: x.icon || '', coins: [...new Set((x.suggestions || []).map(s => s.coin))].slice(0, 4) };
+}
+
+async function loadNews() {
+  let items = [];
+  try { items = (await getJ(TREE, 15000)).map(normTree); }
+  catch {
+    const feeds = await Promise.all(RSS.map(u => getJ('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(u), 15000).catch(() => null)));
+    feeds.filter(Boolean).forEach(f => (f.items || []).forEach(i => items.push({ id: 'r' + i.link, t: Date.parse(i.pubDate.replace(' ', 'T') + 'Z'), isX: false,
+      author: f.feed.title.replace(/\.com.*| News$/i, ''), handle: '', text: i.title, url: i.link, icon: '', coins: [] })));
+  }
+  if (!items.length) { if (!NEWS.length) $('news').innerHTML = '<div class="empty">Новини не завантажились, повтор за хвилину.</div>'; return; }
+  const w = watched(), fresh = [];
+  for (const it of items) {
+    it.vip = !!it.handle && w.includes(it.handle.toLowerCase());
+    it.hi = it.vip || HI.test(it.text) || /UPBIT|BITHUMB|BINANCE|COINBASE/.test(it.author) && /list/i.test(it.text);
+    if (!seen.has(it.id)) { seen.add(it.id); if (!first) fresh.push(it); }
+  }
+  NEWS = [...items, ...NEWS.filter(n => !items.some(i => i.id === n.id))].sort((a, b) => b.t - a.t).slice(0, 150);
+  if (fresh.length) {
+    if (location.hash !== '#news') { unread += fresh.length; badge(); }
+    fresh.filter(f => f.vip || f.hi).slice(0, 3).forEach(notify);
+  }
+  first = false; drawNews();
+}
+
+function ago(t) { const s = (Date.now() - t) / 1000; return s < 60 ? 'щойно' : s < 3600 ? Math.floor(s / 60) + ' хв' : s < 86400 ? Math.floor(s / 3600) + ' год' : Math.floor(s / 86400) + ' дн'; }
+function coinTag(c) { const m = MARKET.find(x => x.symbol.replace(/USDT$|-PERP$/, '') === c); return `<span class="tag">${esc(c)}${m ? ' ' + sg(m.chg, 1) : ''}</span>`; }
+function drawNews() {
+  if (first && !NEWS.length) return;
+  const w = watched();
+  NEWS.forEach(n => { n.vip = !!n.handle && w.includes(n.handle.toLowerCase()); });
+  const f = { all: () => true, x: n => n.isX, hi: n => n.hi, watch: n => n.vip, news: n => !n.isX }[nfilter];
+  const list = NEWS.filter(f);
+  $('news').innerHTML = list.map(n => `<a class="it ${n.vip ? 'vip' : n.hi ? 'hi' : ''}" href="${esc(n.url)}" target="_blank" rel="noopener">
+    <div class="av">${n.icon ? `<img src="${esc(n.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : esc((n.author || '?').slice(0, 2))}</div>
+    <div><div class="m"><b style="color:var(--tx)">${esc(n.author)}</b>${n.handle ? `<span>@${esc(n.handle)}</span>` : ''}<span>· ${ago(n.t)}</span>
+      ${n.isX ? '<span class="tag x">X</span>' : ''}${n.hi ? '<span class="tag hi">важливо</span>' : ''}${n.coins.map(coinTag).join('')}</div>
+      <div class="t">${esc(n.text.length > 280 ? n.text.slice(0, 280) + '…' : n.text)}</div></div></a>`).join('')
+    || `<div class="empty">${nfilter === 'watch' ? 'Від твоїх акаунтів поки нових постів немає. Список акаунтів — у ⚙.' : 'Поки порожньо.'}</div>`;
+}
+$('nf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nfilter = b.dataset.f;
+  $('nf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawNews(); });
+
+function notify(n) {
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = `<b>${n.isX ? 'Пост X' : 'Новина'} · ${esc(n.author)}${n.handle ? ' @' + esc(n.handle) : ''}</b>${esc(n.text.slice(0, 160))}`;
+  el.onclick = () => { location.hash = '#news'; el.remove(); };
+  $('toasts').prepend(el); setTimeout(() => el.remove(), 12000);
+  try { if (document.hidden && Notification.permission === 'granted') new Notification((n.isX ? '𝕏 ' : '') + n.author, { body: n.text.slice(0, 180), tag: n.id }); } catch {}
+}
+
+// ---------- цикл оновлення ринку
 let timer = null, busy = false, next = 0, last = null;
 function status(text, cls) { $('st').textContent = text; $('dot').className = 'dot ' + (cls || ''); }
 async function tick() {
@@ -263,8 +397,8 @@ async function tick() {
   try {
     let data;
     if (c.src === 'hl') data = await fetchHL(c.top);
-    else try { data = await fetchBinance(c.top); } catch (e) { if (c.src === 'binance') throw e; data = await fetchHL(c.top); data.source += ' (Binance недоступний)'; }
-    render(analyze(data, c), data); last = { t: Date.now(), src: data.source, n: data.snaps.length };
+    else try { data = await fetchBinance(c.top); } catch (e) { if (c.src === 'binance') throw e; data = await fetchHL(c.top); data.source = 'Hyperliquid'; }
+    render(analyze(data, c), data); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews();
   } catch (e) {
     status('немає зв\'язку з біржами, повтор…', 'err');
     if (!last) $('setups').innerHTML = '<div class="empty"><b>Біржі не відповідають.</b><br>Якщо ти відкрив цей файл у застосунку Claude або іншому переглядачі файлів — вони блокують запити до сайтів. Відкрий сторінку за посиланням у Safari або Chrome.<br><span class="sm">Технічно: ' + esc(e.message || e) + '</span></div>';
@@ -272,11 +406,9 @@ async function tick() {
   busy = false; next = Date.now() + c.every * 1000; timer = setTimeout(tick, c.every * 1000);
 }
 setInterval(() => { if (!last || busy) return; const s = Math.max(0, Math.round((next - Date.now()) / 1000));
-  status(`${last.src} · ${last.n} монет · ${new Date(last.t).toLocaleTimeString('uk-UA')} · наступне через ${s} с`, 'on'); }, 1000);
-$('cfg').addEventListener('submit', e => { e.preventDefault(); saveCfg(); tick(); });
-['bal', 'risk'].forEach(id => $(id).addEventListener('change', saveCfg));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && last && Date.now() - last.t > cfg().every * 1000) tick(); });
-tick();
+  status(`${last.src} · ${last.n} монет · ${new Date(last.t).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} · ще ${s} с`, 'on'); }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (last && Date.now() - last.t > cfg().every * 1000) tick(); loadNews(); });
+show(); tick(); loadNews(); setInterval(loadNews, 30000);
 }
 </script>
 </body>
