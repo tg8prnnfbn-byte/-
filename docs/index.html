@@ -87,6 +87,18 @@ a.it{color:inherit;text-decoration:none}
 .al{display:flex;gap:6px;margin-top:10px}.al input{flex:1}.al button{width:auto}
 .alist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.alist span{background:var(--pb);border:1px solid var(--bd);border-radius:99px;padding:3px 4px 3px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
 .alist button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%}
+.radar{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rd{background:var(--pa);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;cursor:pointer}
+.rd.hot{border-color:#7c5208;background:#1a1408}
+.rd .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rd .coin{font-weight:800;font-size:16px}
+.kind{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--pb)}
+.k-news{background:#13294d;color:#9cc3ff}.k-list{background:#0f3a22;color:#7ee2a8}.k-delist{background:#3f1517;color:#ff9b9b}
+.k-squeeze{background:#2d1f4d;color:#c9b2ff}.k-crowd{background:#4a2a05;color:#ffc16b}.k-new{background:#0d3540;color:#7fdcf0}.k-acc{background:#2a2f3a;color:#cfd8e3}
+.score{margin-left:auto;font-size:12px;color:var(--mu)}.score b{color:var(--tx);font-size:14px}
+.rd .ttl{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.rd .why{font-size:13px;color:var(--mu);margin-top:4px}
+.rd .trg{font-size:13px;margin-top:4px}.rd .trg b{color:var(--am)}
 </style>
 </head>
 <body>
@@ -125,11 +137,20 @@ a.it{color:inherit;text-decoration:none}
   <div class="news" id="shNews"></div>
 </dialog>
 
-<section class="view" id="v-setups">
+<section class="view" id="v-radar">
   <div class="summary" id="summary">Аналізую ринок…</div>
   <div class="pulse" id="pulse"></div>
   <div id="movers"></div>
-  <h2>Сетапи <span id="nset"></span></h2>
+  <h2>Радар: що може вистрілити сьогодні–завтра</h2>
+  <div class="chips" id="rf">
+    <button data-f="all" class="on">Усе</button><button data-f="news">Новини</button><button data-f="list">Лістинги</button><button data-f="squeeze">Пружини</button><button data-f="crowd">Натовп</button><button data-f="new">Нові монети</button>
+  </div>
+  <div class="radar" id="radar"><div class="empty">Сканую ринок і новини…</div></div>
+  <div class="note">Радар шукає події, які щойно сталися, і стани ринку, після яких часто бувають сильні рухи. Це не прогноз напрямку і не гарантія: спершу дочекайся тригера.</div>
+</section>
+
+<section class="view" id="v-setups">
+  <h2 style="margin-top:12px">Сетапи <span id="nset"></span></h2>
   <div class="grid" id="setups"><div class="empty">Завантаження даних…</div></div>
   <h2>Агенти</h2>
   <div class="ag" id="agents"></div>
@@ -156,9 +177,10 @@ a.it{color:inherit;text-decoration:none}
 </main>
 
 <nav>
-  <a href="#setups" data-v="setups">Сетапи</a>
+  <a href="#radar" data-v="radar">Радар</a>
   <a href="#news" data-v="news">Новини і X<span class="badge" id="nbadge"></span></a>
   <a href="#market" data-v="market">Ринок</a>
+  <a href="#setups" data-v="setups">Сетапи</a>
 </nav>
 
 <script>
@@ -166,6 +188,8 @@ a.it{color:inherit;text-decoration:none}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BN = 'https://fapi.binance.com', BY = 'https://api.bybit.com', HL = 'https://api.hyperliquid.xyz/info';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 // ---------- налаштування в localStorage
 const KEYS = ['bal','risk','top','every','src','watch'];
 try { const s = JSON.parse(localStorage.getItem('fs-cfg') || '{}'); KEYS.forEach(k => { if (s[k] != null) $(k).value = s[k]; }); } catch {}
@@ -178,6 +202,8 @@ const postJ = async (body) => { const r = await fetch(HL, { method: 'POST', head
 const q = (u, p) => u + '?' + new URLSearchParams(p);
 async function pool(items, n, fn) { const out = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const j = i++; try { out[j] = await fn(items[j]); } catch { out[j] = null; } } })); return out; }
 
+const CACHE = {};
+async function cached(k, ttl, fn) { if (CACHE[k] && Date.now() - CACHE[k].t < ttl) return CACHE[k].v; const v = await fn(); CACHE[k] = { t: Date.now(), v }; return v; }
 // кеш свічок: перший раз 300 барів, далі лише 3 останні (швидше і легше для API)
 const KL = new Map();
 async function klines(key, fetcher) {
@@ -205,7 +231,13 @@ async function fetchBinance(top) {
     return { symbol: s, price: +t.lastPrice, chg: +t.priceChangePercent, vol: +t.quoteVolume, funding: fund[s] ?? null, fundingBy: byf[s] ?? null,
       kl, oi: oi.map(o => +o.sumOpenInterestValue), ls: ls.length ? +ls[ls.length - 1].longShortRatio : null };
   });
-  return { source: 'Binance USDT-M' + (byOk === 'ok' ? ' + Bybit' : ''), snaps: snaps.filter(Boolean) };
+  const all = Object.fromEntries(tk.filter(t => t.symbol.endsWith('USDT')).map(t => [t.symbol.slice(0, -4), { price: +t.lastPrice, chg: +t.priceChangePercent }]));
+  let fresh = [];
+  try {
+    const info = await cached('bn-info', 3600e3, () => getJ(BN + '/fapi/v1/exchangeInfo', 20000).then(x => x.symbols.map(y => [y.baseAsset, y.onboardDate, y.status, y.contractType])));
+    fresh = info.filter(([, d, st, ct]) => st === 'TRADING' && ct === 'PERPETUAL' && Date.now() - d < 14 * 864e5).map(([b, d]) => ({ base: b, t: d }));
+  } catch {}
+  return { source: 'Binance USDT-M' + (byOk === 'ok' ? ' + Bybit' : ''), snaps: snaps.filter(Boolean), all, fresh };
 }
 
 async function fetchHL(top) {
@@ -225,7 +257,13 @@ async function fetchHL(top) {
       kl, oi: old.length ? [old[0][1], oiUsd] : [], ls: null };
   });
   try { localStorage.setItem('fs-hl-oi', JSON.stringify(hist)); } catch {}
-  return { source: 'Hyperliquid perps', snaps: snaps.filter(Boolean) };
+  const all = Object.fromEntries(meta.universe.map((a, i) => [a.name, { price: +ctx[i].markPx, chg: (+ctx[i].markPx / (+ctx[i].prevDayPx || +ctx[i].markPx) - 1) * 100 }]));
+  // нові монети Hyperliquid: запамʼятовуємо, коли вперше побачили кожну
+  const seen = load("fs-hl-seen", null), firstRun = !seen, S = seen || {};
+  meta.universe.forEach(a => { if (!a.isDelisted && !S[a.name]) S[a.name] = firstRun ? 0 : now; });
+  store('fs-hl-seen', S);
+  const fresh = Object.entries(S).filter(([, t]) => t && now - t < 14 * 864e5).map(([b, t]) => ({ base: b, t }));
+  return { source: 'Hyperliquid perps', snaps: snaps.filter(Boolean), all, fresh };
 }
 
 // ---------- індикатори
@@ -385,9 +423,112 @@ function drawMarket() {
 }
 document.querySelectorAll('#mk th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : -1; sortK = k; drawMarket(); }));
 
+// ---------- РАДАР: каталізатори і стани ринку перед сильним рухом
+let LAST = null, rfilter = 'all';
+const EXCH = /binance|coinbase|okx|bybit|kraken|upbit|bithumb|kucoin|robinhood|bitget|gate|mexc|hyperliquid|htx|bitfinex/i;
+const LIST_RE = /\b(will list|lists|listed|listing|will add|adds|now available|launch(es|ing)?\b.{0,40}\b(perpetual|futures|spot|trading)|new (spot|futures|perpetual|pair))\b/i;
+const DELIST_RE = /\b(delist|will remove|removal of|cease trading|termination of .* support)\b/i;
+const hrs = t => (Date.now() - t) / 3600e3;
+const fmtH = h => h < 1 ? Math.max(1, Math.round(h * 60)) + ' хв тому' : Math.round(h) + ' год тому';
+
+function priceAt(coin, n) {
+  if (n.fp) { const k = Object.keys(n.fp).find(k => k.replace(/USDT$|_?USDC?$/, '') === coin); if (k) return +n.fp[k]; }
+  const s = [...SNAP.values()].find(x => base(x.symbol) === coin);
+  const bar = s && s.kl.find(k => k[5] <= n.t && n.t < k[5] + 3600e3);
+  return bar ? bar[0] : null;
+}
+
+// стиснута пружина: ширина смуг Боллінджера на мінімумі відносно останніх ~12 днів
+function squeeze(kl) {
+  if (kl.length < 150) return null;
+  const c = kl.map(k => k[3]), bw = [];
+  for (let i = 19; i < c.length; i++) { const w = c.slice(i - 19, i + 1), m = w.reduce((a, b) => a + b) / 20; bw.push(4 * Math.sqrt(w.reduce((a, b) => a + (b - m) ** 2, 0) / 20) / m); }
+  const cur = bw.at(-1), hist = bw.slice(0, -48), rank = hist.filter(x => x < cur).length / hist.length, rec = kl.slice(-12);
+  const tr = kl.slice(1).map((k, i) => (k[1] - k[2]) / kl[i][3]), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  return { rank, cur, hi: Math.max(...rec.map(k => k[1])), lo: Math.min(...rec.map(k => k[2])), atrR: avg(tr.slice(-24)) / (avg(tr.slice(0, -48)) || 1) };
+}
+
+function buildRadar() {
+  const out = [], all = LAST?.all || {}, mk = b => MARKET.find(x => x.base === b);
+  const px = b => mk(b)?.price ?? all[b]?.price;
+
+  // 1) свіжі новини і лістинги: чи вже відреагувала ціна
+  const done = new Set();
+  for (const n of NEWS) {
+    const h = hrs(n.t); if (h > 24 || !n.coins.length) continue;
+    const isList = /listing/.test(n.kind) && !/delisting/.test(n.kind) || (EXCH.test(n.author + ' ' + n.venue + ' ' + n.src) && LIST_RE.test(n.text) && !DELIST_RE.test(n.text));
+    const isDel = /delisting/.test(n.kind) || (EXCH.test(n.author + ' ' + n.venue + ' ' + n.src) && DELIST_RE.test(n.text));
+    if (!isList && !isDel && !(n.hi && h < 12)) continue;
+    for (const c of n.coins.slice(0, 2)) {
+      if (/^(USDT|USDC|USD|BTC|ETH)$/.test(c) && !isList && !isDel && !n.vip) continue;
+      const key = c + (isList ? 'L' : isDel ? 'D' : 'N'); if (done.has(key)) continue; done.add(key);
+      const p0 = priceAt(c, n), p1 = px(c), r = p0 && p1 ? (p1 / p0 - 1) * 100 : null;
+      const moved = r != null && Math.abs(r) >= (isList ? 15 : 4);
+      let score = isList ? 85 : isDel ? 70 : 55 + Math.min(20, n.imp * 2) + (n.vip ? 15 : 0);
+      score = score - h * (isList || isDel ? 1.5 : 3) - (moved ? 30 : 0) + (r == null ? -5 : 0);
+      out.push({ kind: isList ? 'list' : isDel ? 'delist' : 'news', coin: c, sym: mk(c)?.symbol, score, t: n.t, url: n.url,
+        title: `${n.author}${n.handle ? ' @' + n.handle : ''}: ${n.text.slice(0, 160)}`,
+        why: (r == null ? (p1 ? 'Ціни на момент новини немає — реакцію не виміряно. ' : 'Монета не торгується на ф\'ючерсах цієї біржі. ') : moved ? `Ціна вже зрушила на ${r > 0 ? '+' : ''}${r.toFixed(1)}% з моменту новини — основний рух, ймовірно, пройшов. ` : `Ціна з моменту новини: ${r > 0 ? '+' : ''}${r.toFixed(1)}% — ринок ще не відіграв. `)
+          + (isList ? 'Лістинг на великій біржі часто дає різкий рух у перші години–дні.' : isDel ? 'Делістинг зазвичай тисне на ціну, але буває й відскок після першого проливу.' : n.vip ? 'Пост впливового акаунта.' : 'Новина з високою важливістю.'),
+        trigger: isDel ? 'Шорт тільки після відскоку й слабкості; лонг — ні.' : moved ? 'Не наздоганяти. Чекати відкату і повторного тесту.' : `Слідкувати: пробій ${p1 ? fp(p1 * 1.03) : '+3%'} з обсягом = підтвердження.`,
+        horizon: 'сьогодні' });
+    }
+  }
+
+  for (const s of SNAP.values()) {
+    const b = base(s.symbol), m = mk(b); if (!m) continue;
+    // 2) стиснута пружина
+    const q = squeeze(s.kl);
+    if (q && q.rank <= .1 && q.atrR < .8) {
+      const hint = [m.oi > 3 ? `OI +${m.oi.toFixed(0)}%: гроші заходять` : '', s.funding > .0003 ? 'натовп у лонгах → ризик проливу вниз' : s.funding < -.0002 ? 'натовп у шортах → ризик сквізу вгору' : '', m.trend > 0 ? 'тренд вгору' : m.trend < 0 ? 'тренд вниз' : ''].filter(Boolean).join(', ');
+      out.push({ kind: 'squeeze', coin: b, sym: s.symbol, score: 50 + (1 - q.rank / .1) * 20 + (m.oi > 3 ? 10 : 0) + (q.atrR < .5 ? 8 : 0),
+        title: `Волатильність стиснута до мінімуму за ${Math.round(s.kl.length / 24)} днів`,
+        why: `Ширина діапазону у нижніх ${(q.rank * 100).toFixed(0)}% — після такого затишшя часто йде сильний рух. ${hint ? 'Підказки: ' + hint + '.' : 'Напрям поки невідомий.'}`,
+        trigger: `Пробій вище <b>${fp(q.hi)}</b> → лонг · нижче <b>${fp(q.lo)}</b> → шорт`, horizon: '1–3 дні' });
+    }
+    // 3) натовп перекошений + OI росте = паливо для сквізу
+    if (s.funding != null && Math.abs(s.funding) >= .0004 && (m.oi == null || m.oi > 0)) {
+      const longs = s.funding > 0;
+      out.push({ kind: 'crowd', coin: b, sym: s.symbol, score: 45 + Math.min(30, Math.abs(s.funding) / .002 * 30) + (m.oi > 5 ? 10 : 0) + (s.ls && (longs ? s.ls > 2.5 : s.ls < .8) ? 8 : 0),
+        title: `Фандинг ${(s.funding * 100).toFixed(3)}%/8г — натовп масово в ${longs ? 'лонгах' : 'шортах'}`,
+        why: `${m.oi != null ? `OI ${m.oi > 0 ? '+' : ''}${m.oi.toFixed(1)}% за добу. ` : ''}Коли всі в одну сторону, ліквідації часто запускають різкий рух ${longs ? 'вниз' : 'вгору'}.`,
+        trigger: longs ? `Втрата ${fp(Math.min(...s.kl.slice(-6).map(k => k[2])))} → каскад ліквідацій лонгів` : `Пробій ${fp(Math.max(...s.kl.slice(-6).map(k => k[1])))} → шорт-сквіз`, horizon: 'сьогодні–завтра' });
+    }
+    // 4) тихе накопичення: обсяг різко виріс, а ціна стоїть
+    const l = s.kl.at(-1), p1 = s.kl.at(-2);
+    if (m.vx > 3 && l && p1 && Math.abs(l[3] / p1[3] - 1) < .008)
+      out.push({ kind: 'acc', coin: b, sym: s.symbol, score: 45 + Math.min(20, m.vx * 3),
+        title: `Обсяг ×${m.vx.toFixed(1)} до середнього, а ціна майже не рухається`,
+        why: 'Великий гравець може набирати або розвантажувати позицію. Часто передує різкому руху.', trigger: `Дивитись, куди пробʼє: ${fp(l[1])} / ${fp(l[2])}`, horizon: 'години' });
+  }
+
+  // 5) нові монети (лістинг ф'ючерсу за останні 14 днів)
+  const newSet = new Map((LAST?.fresh || []).map(f => [f.base, f.t]));
+  for (const s of SNAP.values()) if (s.kl.length && s.kl.length < 290) { const b = base(s.symbol); if (!newSet.has(b)) newSet.set(b, s.kl[0][5]); }
+  for (const [b, t] of newSet) {
+    const d = (Date.now() - t) / 864e5, a = all[b], m = mk(b); if (!a && !m) continue;
+    out.push({ kind: 'new', coin: b, sym: m?.symbol, score: 50 - d * 2 + Math.min(20, Math.abs(a?.chg ?? m?.chg ?? 0) / 2),
+      title: `Новий ф'ючерс: торгується ${d < 1 ? 'менше доби' : Math.round(d) + ' дн'} · за добу ${(a?.chg ?? m?.chg ?? 0) > 0 ? '+' : ''}${(a?.chg ?? m?.chg ?? 0).toFixed(1)}%`,
+      why: 'Нові монети найволатильніші: мало історії, низька ліквідність, різкі пампи й проливи. Ризик дуже високий.', trigger: 'Тільки малий розмір позиції і широкий стоп.', horizon: 'кілька днів' });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+const KIND = { news: ['Новина', 'k-news'], list: ['Лістинг', 'k-list'], delist: ['Делістинг', 'k-delist'], squeeze: ['Пружина', 'k-squeeze'], crowd: ['Натовп', 'k-crowd'], new: ['Нова монета', 'k-new'], acc: ['Накопичення', 'k-acc'] };
+function drawRadar() {
+  if (!LAST) return;
+  const all = buildRadar(), f = { all: () => true, news: x => x.kind === 'news', list: x => x.kind === 'list' || x.kind === 'delist', squeeze: x => x.kind === 'squeeze' || x.kind === 'acc', crowd: x => x.kind === 'crowd', new: x => x.kind === 'new' }[rfilter];
+  const list = all.filter(f).slice(0, 25);
+  $('radar').innerHTML = list.map(x => { const [lbl, cls] = KIND[x.kind], sc = Math.max(1, Math.min(99, Math.round(x.score)));
+    return `<div class="rd ${sc >= 70 ? 'hot' : ''}" ${x.sym ? `data-coin="${esc(x.sym)}"` : x.url ? `data-url="${esc(x.url)}"` : ''}>
+      <div class="h"><span class="coin">${esc(x.coin)}</span><span class="kind ${cls}">${lbl}</span><span class="mut sm">${esc(x.horizon)}${x.t ? ' · ' + fmtH(hrs(x.t)) : ''}</span><span class="score">потенціал <b>${sc}</b></span></div>
+      <div class="ttl">${esc(x.title)}</div><div class="why">${esc(x.why)}</div><div class="trg">${x.trigger.replace(/<(?!\/?b>)/g, '&lt;')}</div></div>`; }).join('')
+    || '<div class="empty">Зараз нічого помітного. Радар оновлюється разом з ринком і новинами.</div>';
+}
+$('rf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rfilter = b.dataset.f; $('rf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawRadar(); });
+$('radar').addEventListener('click', e => { const u = e.target.closest('[data-url]'); if (u) window.open(u.dataset.url, '_blank', 'noopener'); });
+
 // ---------- обрані, алерти, вікно монети
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let FAV = new Set(load('fs-fav', [])), ALERTS = load('fs-alerts', []), SETUPS = new Map(), CUR = null;
 
 function drawAlerts() {
@@ -447,7 +588,7 @@ drawAlerts();
 
 // ---------- вкладки
 function show() {
-  const v = ['setups', 'news', 'market'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'setups';
+  const v = ['radar', 'setups', 'news', 'market'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'radar';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'news') { unread = 0; badge(); }
@@ -479,7 +620,7 @@ function normTree(x) {
   if (m) { author = m[1]; handle = m[2]; text = m[3]; }
   else { const n = /^([A-Z0-9 .&'-]{2,40}):\s*(.*)$/s.exec(text); if (n) { author = n[1]; text = n[2]; } }
   const url = isX && handle && x._id && /^\d+$/.test(x._id) ? `https://x.com/${handle}/status/${x._id}` : x.url;
-  return { id: 't' + x._id, t: x.time, isX, author, handle, text, url, icon: x.icon || '', coins: [...new Set((x.suggestions || []).map(s => s.coin))].slice(0, 4) };
+  return { id: 't' + x._id, t: x.time, isX, author, handle, text, url, icon: x.icon || '', fp: x.firstPrice || null, kind: x.kind || '', venue: x.venue || '', imp: x.importance || 0, src: x.source || '', coins: [...new Set((x.suggestions || []).map(s => s.coin))].slice(0, 4) };
 }
 
 async function loadNews() {
@@ -494,7 +635,7 @@ async function loadNews() {
   const w = watched(), fresh = [];
   for (const it of items) {
     it.vip = !!it.handle && w.includes(it.handle.toLowerCase());
-    it.hi = it.vip || HI.test(it.text) || /UPBIT|BITHUMB|BINANCE|COINBASE/.test(it.author) && /list/i.test(it.text);
+    it.hi = it.vip || it.imp >= 7.5 || /listing/.test(it.kind) || HI.test(it.text) || /UPBIT|BITHUMB|BINANCE|COINBASE/.test(it.author) && /list/i.test(it.text);
     if (!seen.has(it.id)) { seen.add(it.id); if (!first) fresh.push(it); }
   }
   NEWS = [...items, ...NEWS.filter(n => !items.some(i => i.id === n.id))].sort((a, b) => b.t - a.t).slice(0, 150);
@@ -502,7 +643,7 @@ async function loadNews() {
     if (location.hash !== '#news') { unread += fresh.length; badge(); }
     fresh.filter(f => f.vip || f.hi).slice(0, 3).forEach(notify);
   }
-  first = false; drawNews();
+  first = false; drawNews(); drawRadar();
 }
 
 function ago(t) { const s = (Date.now() - t) / 1000; return s < 60 ? 'щойно' : s < 3600 ? Math.floor(s / 60) + ' хв' : s < 86400 ? Math.floor(s / 3600) + ' год' : Math.floor(s / 86400) + ' дн'; }
@@ -541,7 +682,7 @@ async function tick() {
     let data;
     if (c.src === 'hl') data = await fetchHL(c.top);
     else try { data = await fetchBinance(c.top); } catch (e) { if (c.src === 'binance') throw e; data = await fetchHL(c.top); data.source = 'Hyperliquid'; }
-    render(analyze(data, c), data); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews(); checkAlerts();
+    LAST = data; render(analyze(data, c), data); drawRadar(); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews(); checkAlerts();
     if ($('sheet').open && CUR) openCoin(CUR, true);
   } catch (e) {
     status('немає зв\'язку з біржами, повтор…', 'err');
