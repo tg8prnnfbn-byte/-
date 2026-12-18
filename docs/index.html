@@ -265,7 +265,10 @@ async function tick() {
     if (c.src === 'hl') data = await fetchHL(c.top);
     else try { data = await fetchBinance(c.top); } catch (e) { if (c.src === 'binance') throw e; data = await fetchHL(c.top); data.source += ' (Binance недоступний)'; }
     render(analyze(data, c), data); last = { t: Date.now(), src: data.source, n: data.snaps.length };
-  } catch (e) { status('помилка завантаження, повтор…', 'err'); }
+  } catch (e) {
+    status('немає зв\'язку з біржами, повтор…', 'err');
+    if (!last) $('setups').innerHTML = '<div class="empty"><b>Біржі не відповідають.</b><br>Якщо ти відкрив цей файл у застосунку Claude або іншому переглядачі файлів — вони блокують запити до сайтів. Відкрий сторінку за посиланням у Safari або Chrome.<br><span class="sm">Технічно: ' + esc(e.message || e) + '</span></div>';
+  }
   busy = false; next = Date.now() + c.every * 1000; timer = setTimeout(tick, c.every * 1000);
 }
 setInterval(() => { if (!last || busy) return; const s = Math.max(0, Math.round((next - Date.now()) / 1000));
