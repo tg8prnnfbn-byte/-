@@ -125,3 +125,61 @@ def fetch_demo(seed: int = 7) -> MarketData:
             ls_ratio=rnd.uniform(0.6, 3.2),
         ))
     return MarketData("ДЕМО (синтетичні дані, не ринок)", snaps, {"demo": "ok"}, time.time())
+
+
+# ---------------------------------------------------------------- Hyperliquid (перпи, без гео-блоку)
+HYPERLIQUID = "https://api.hyperliquid.xyz/info"
+
+
+def post_json(url: str, body: dict, timeout: float = 20):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "futures-scanner/0.1"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def fetch_hyperliquid(top: int = 40, min_volume: float = 5e6, cache_dir: str = "output") -> MarketData:
+    """Hyperliquid: фандинг погодинний (переводимо в 8 год), OI тільки поточний —
+    історію OI будуємо самі з кешу попередніх запусків (працює в режимі --watch)."""
+    import os
+    meta, ctxs = post_json(HYPERLIQUID, {"type": "metaAndAssetCtxs"})
+    rows = []
+    for asset, c in zip(meta["universe"], ctxs):
+        if asset.get("isDelisted") or not c.get("markPx"):
+            continue
+        vol = float(c["dayNtlVlm"])
+        if vol >= min_volume:
+            rows.append((asset["name"], c, vol))
+    rows.sort(key=lambda r: r[2], reverse=True)
+    rows = rows[:top]
+
+    cache_path = os.path.join(cache_dir, "hl_oi_cache.json")
+    try:
+        cache = json.load(open(cache_path))
+    except Exception:  # noqa: BLE001
+        cache = {}
+    now = time.time()
+    end = int(now * 1000)
+
+    def build(r) -> Snapshot:
+        coin, c, vol = r
+        kl = _safe(lambda: post_json(HYPERLIQUID, {"type": "candleSnapshot", "req": {
+            "coin": coin, "interval": "1h", "startTime": end - 200 * 3600_000, "endTime": end}}), default=[])
+        px, prev = float(c["markPx"]), float(c["prevDayPx"] or c["markPx"])
+        oi_usd = float(c["openInterest"]) * px
+        hist = [(t, v) for t, v in cache.get(coin, []) if now - t <= 25 * 3600] + [(now, oi_usd)]
+        cache[coin] = hist
+        # беремо точку найближчу до 24 год тому; якщо історії < 6 год — OI-агент пропускає
+        old = [v for t, v in hist if now - t >= 6 * 3600]
+        return Snapshot(
+            symbol=f"{coin}-PERP", price=px, change24h=(px / prev - 1) * 100 if prev else 0,
+            quote_volume=vol, funding=float(c["funding"]) * 8,
+            klines=[(float(k["o"]), float(k["h"]), float(k["l"]), float(k["c"]), float(k["v"])) for k in kl],
+            oi_hist=[old[0], oi_usd] if old else [],
+        )
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        snaps = list(ex.map(build, rows))
+    os.makedirs(cache_dir, exist_ok=True)
+    json.dump(cache, open(cache_path, "w"))
+    return MarketData("Hyperliquid perps (live)", snaps, {"hyperliquid": "ok"}, time.time())

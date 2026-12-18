@@ -8,12 +8,24 @@ import time
 from pathlib import Path
 
 from .aggregator import run_scan
-from .data import fetch_demo, fetch_live
+from .data import fetch_demo, fetch_hyperliquid, fetch_live
 from .report import render
 
 
 def once(args) -> dict:
-    md = fetch_demo() if args.demo else fetch_live(top=args.top, min_volume=args.min_volume)
+    if args.demo:
+        md = fetch_demo()
+    elif args.source == "hyperliquid":
+        md = fetch_hyperliquid(top=args.top, cache_dir=args.out)
+    else:
+        try:
+            md = fetch_live(top=args.top, min_volume=args.min_volume)
+        except Exception as e:  # noqa: BLE001 — напр. гео-блок 451/403
+            if args.source == "binance":
+                raise
+            print(f"Binance недоступний ({e}), перемикаюсь на Hyperliquid", file=sys.stderr)
+            md = fetch_hyperliquid(top=args.top, cache_dir=args.out)
+            md.status["binance"] = f"недоступно: {e}"
     result = run_scan(md, balance=args.balance, risk_pct=args.risk, min_conf=args.min_conf)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -33,6 +45,8 @@ def once(args) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="futures_scanner", description="Агенти-сканери ф'ючерсного ринку")
     ap.add_argument("--demo", action="store_true", help="синтетичні дані без мережі")
+    ap.add_argument("--source", choices=["auto", "binance", "hyperliquid"], default="auto",
+                    help="auto = Binance+Bybit, а при блокуванні Hyperliquid")
     ap.add_argument("--top", type=int, default=40, help="скільки монет з найбільшим обсягом сканувати")
     ap.add_argument("--min-volume", type=float, default=20e6, help="мін. обсяг 24г, USDT")
     ap.add_argument("--balance", type=float, default=1000, help="депозит, USDT")
