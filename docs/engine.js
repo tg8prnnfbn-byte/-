@@ -313,8 +313,8 @@ function openTrade(t, c) {
 function botEntries(R, data, c, ctx, NEWS) {
   if (!J.on) return;
   const src = /Binance/.test(data.source) ? 'bn' : 'hl', now = Date.now();
-  const busy = new Set(J.trades.filter(t => t.status === 'open' || now - (t.closedAt || 0) < BOT.cooldown).map(t => t.coin));
-  let open = J.trades.filter(t => t.status === 'open').length;
+  const busy = new Set(J.trades.filter(t => t.kind !== 'scalp' && (t.status === 'open' || now - (t.closedAt || 0) < BOT.cooldown)).map(t => t.coin));
+  let open = J.trades.filter(t => t.status === 'open' && t.kind !== 'scalp').length;
 
   // 1) сетапи, на яких згодні ≥2 агенти і які не були збитковими на історії
   for (const s of R.setups) {
@@ -366,9 +366,9 @@ function botEntries(R, data, c, ctx, NEWS) {
 
 // супровід відкритих угод по 5-хв свічках (працює і заднім числом, якщо сайт був закритий)
 async function bars5(t) {
-  const from = Math.max(t.openedAt, t.lastBar + 1);
-  if (t.src === 'bn') return (await getJ(q(BN + '/fapi/v1/klines', { symbol: t.sym, interval: '5m', startTime: from, limit: 1000 }))).map(k => [+k[1], +k[2], +k[3], +k[4], 0, k[0]]);
-  return (await postJ({ type: 'candleSnapshot', req: { coin: t.coin, interval: '5m', startTime: from, endTime: Date.now() } })).map(k => [+k.o, +k.h, +k.l, +k.c, 0, k.t]);
+  const from = Math.max(t.openedAt - 60e3, t.lastBar + 1), tf = t.tf || '5m';
+  if (t.src === 'bn') return (await getJ(q(BN + '/fapi/v1/klines', { symbol: t.sym, interval: tf, startTime: from, limit: 1000 }))).map(k => [+k[1], +k[2], +k[3], +k[4], 0, k[0]]);
+  return (await postJ({ type: 'candleSnapshot', req: { coin: t.coin, interval: tf, startTime: from, endTime: Date.now() } })).map(k => [+k.o, +k.h, +k.l, +k.c, 0, k.t]);
 }
 function closeTrade(t, price, at, reason) {
   t.status = 'closed'; t.exit = price; t.closedAt = at; t.reason = reason;
@@ -377,8 +377,8 @@ function closeTrade(t, price, at, reason) {
   const lesson = reason === 'tp2' ? 'План відпрацював повністю: ціна дійшла до другої цілі.'
     : reason === 'be' ? 'Ціна дала першу ціль, стоп переніс у беззбиток, потім ринок розвернувся. Капітал збережено — це правильна поведінка.'
     : reason === 'stop' ? (mfe >= .5 ? `Ціна спершу пішла в наш бік (до ${mfe.toFixed(2)}R, перша ціль — 1R), але розвернулась. Рух був, але швидко видихся.` : mfe >= .2 ? 'Ціна трохи пройшла в наш бік і розвернулась — сигнал виявився слабким. Збиток обмежений запланованим ризиком.' : 'Сигнал не підтвердився: ціна майже одразу пішла проти. Збиток обмежений запланованим ризиком.')
-    : 'За 48 год жодна ціль не досягнута — ринок не дав руху, закрито по ринку.';
-  t.post = `Закрито через ${h < 1 ? Math.round(h * 60) + ' хв' : h.toFixed(1) + ' год'}. Найкраще ціна йшла на нашу користь на ${(mfe).toFixed(2)}R, найгірше проти — на ${(mae).toFixed(2)}R. ${lesson}`;
+    : `За ${t.kind === 'scalp' ? '10 хв' : '48 год'} жодна ціль не досягнута — закрито по ринку з результатом ${((price - t.entry) * t.d / Math.abs(t.entry - t.stop0)).toFixed(2)}R до комісії.`;
+  t.post = `Закрито через ${h < 1 ? Math.max(1, Math.round(h * 60)) + ' хв' : h.toFixed(1) + ' год'}. Найкраще ціна йшла на нашу користь на ${(mfe).toFixed(2)}R, найгірше проти — на ${(mae).toFixed(2)}R. ${lesson}`;
   report({ id: 'cl' + t.id, bot: true, isX: false, author: `Бот закрив ${t.coin}`, handle: '', text: `${t.pnl >= 0 ? 'Прибуток' : 'Збиток'} $${t.pnl.toFixed(2)} (${t.R > 0 ? '+' : ''}${t.R.toFixed(2)}R). ${lesson}` });
 }
 let managing = false;
@@ -387,7 +387,8 @@ async function botManage() {
   for (const t of J.trades.filter(t => t.status === 'open')) {
     let bars = []; try { bars = await bars5(t); } catch { continue; }
     for (const [o, h, l, c, , bt] of bars) {
-      if (bt < t.openedAt || bt + 5 * 60e3 > Date.now()) continue; // лише повні свічки після входу
+      const dur = t.tf === '1m' ? 60e3 : 5 * 60e3;
+      if (bt < t.openedAt || bt + dur > Date.now()) continue; // лише повні свічки після входу
       t.lastBar = bt;
       const fav = t.d > 0 ? h - t.entry : t.entry - l, adv = t.d > 0 ? t.entry - l : h - t.entry;
       t.mfe = Math.max(t.mfe, fav); t.mae = Math.max(t.mae, adv);
@@ -395,7 +396,7 @@ async function botManage() {
       if (hitStop) { closeTrade(t, t.stop, bt, t.be ? 'be' : 'stop'); break; }           // песимістично: стоп перевіряємо першим
       if (hitTp2) { closeTrade(t, t.tp2, bt, 'tp2'); break; }
       if (hitTp1 && !t.be) { t.be = true; t.stop = t.entry; t.events.push(`${new Date(bt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}: перша ціль ${fp(t.tp1)} досягнута — стоп у беззбиток.`); }
-      if (bt - t.openedAt > BOT.timeout) { closeTrade(t, c, bt, 'time'); break; }
+      if (bt + dur - t.openedAt >= (t.maxHold || BOT.timeout)) { closeTrade(t, c, bt + dur, 'time'); break; }
     }
   }
   managing = false; saveJ(); BOT_DONE();
@@ -408,14 +409,15 @@ async function botManage() {
 const BASE_W = Object.fromEntries(Object.entries(AGENTS).map(([k, a]) => [k, a.w]));
 const SEG_NAME = k => ({ 'kind:setup': 'сетапи агентів', 'kind:breakout': 'пробої пружин', 'dir:1': 'лонги', 'dir:-1': 'шорти',
   'ctx:1:1': 'лонги при висхідному BTC', 'ctx:1:-1': 'лонги при низхідному BTC', 'ctx:1:0': 'лонги, коли BTC без тренду',
-  'ctx:-1:1': 'шорти при висхідному BTC', 'ctx:-1:-1': 'шорти при низхідному BTC', 'ctx:-1:0': 'шорти, коли BTC без тренду' }[k] || k);
+  'kind:scalp': 'скальпінг', 'ctx:-1:1': 'шорти при висхідному BTC', 'ctx:-1:-1': 'шорти при низхідному BTC', 'ctx:-1:0': 'шорти, коли BTC без тренду' }[k] || k);
 const regimeOf = market => market.find(x => /^BTC/.test(x.symbol))?.trend ?? 0;
 const avgR = s => s.R / s.n;
 
 function learn(J) {
   const now = Date.now(), done = J.trades.filter(t => t.status === 'closed' && now - t.closedAt < 14 * 864e5);
   const seg = {}, add = (k, r) => { seg[k] = seg[k] || { n: 0, R: 0 }; seg[k].n++; seg[k].R += r; };
-  for (const t of done) { (t.agents || []).forEach(a => add('agent:' + a, t.R)); add('kind:' + t.kind, t.R); add('dir:' + t.d, t.R); if (t.regime != null) add(`ctx:${t.d}:${t.regime}`, t.R); }
+  // скальп має власну статистику (kind:scalp, agent:Скальп-…), щоб не впливати на висновки по основних угодах
+  for (const t of done) { (t.agents || []).forEach(a => add('agent:' + a, t.R)); add('kind:' + t.kind, t.R); if (t.kind !== 'scalp') { add('dir:' + t.d, t.R); if (t.regime != null) add(`ctx:${t.d}:${t.regime}`, t.R); } }
   const L = { at: now, n: done.length, seg, mult: {}, blocked: [], minConf: BOT.minConf, lessons: [] };
   // ваги агентів: середній R зі «стисканням» до нуля (5 уявних нульових угод), щоб не реагувати на випадковість
   for (const a of Object.keys(BASE_W)) {
@@ -427,9 +429,13 @@ function learn(J) {
   for (const [k, s] of Object.entries(seg)) if (!k.startsWith('agent:') && s.n >= 8 && avgR(s) < -.4) {
     L.blocked.push(k); L.lessons.push(`Тимчасово не торгую: ${SEG_NAME(k)} — ${avgR(s).toFixed(2)}R в середньому за ${s.n} угод.`);
   }
+  for (const [k, s] of Object.entries(seg)) if (k.startsWith('agent:Скальп')) {
+    L.lessons.push(`${k.slice(6)}: ${avgR(s) >= 0 ? '+' : ''}${avgR(s).toFixed(2)}R в середньому за ${s.n} угод${s.n >= 10 && avgR(s) < -.3 ? ' — не працює, тимчасово вимкнено (спробую знову, коли старі угоди вийдуть з 14-денного вікна)' : ''}.`);
+    if (s.n >= 10 && avgR(s) < -.3) L.blocked.push(k);
+  }
   for (const [k, s] of Object.entries(seg)) if (!k.startsWith('agent:') && s.n >= 5 && avgR(s) > .3) L.lessons.push(`Добре працює: ${SEG_NAME(k)} — +${avgR(s).toFixed(2)}R за ${s.n} угод.`);
   // поріг впевненості від останніх 20 угод
-  const last20 = done.slice(0, 20);
+  const last20 = done.filter(t => t.kind !== 'scalp').slice(0, 20);
   if (last20.length >= 10) { const m = last20.reduce((a, t) => a + t.R, 0) / last20.length;
     if (m < -.15) { L.minConf = .45; L.lessons.push(`Останні ${last20.length} угод у мінусі (${m.toFixed(2)}R) — підняв поріг впевненості до 45%, беру лише сильніші сигнали.`); }
     else if (m > .3) { L.minConf = .3; L.lessons.push(`Останні ${last20.length} угод у плюсі (+${m.toFixed(2)}R) — знизив поріг впевненості до 30%.`); } }
@@ -441,7 +447,7 @@ function learn(J) {
     if (s && s.n >= 5) L.lessons.push(`Прогнози: фактор «${VIEW_NAME[k]}» вгадав напрям ${s.hit} з ${s.n} разів → вага ${(VIEW_W[k]).toFixed(2)} → ${L.fw[k].toFixed(2)}.`); }
   J.learn = L; return L;
 }
-const allowed = (L, t) => !(L?.blocked || []).some(k => k === 'kind:' + t.kind || k === 'dir:' + t.d || k === `ctx:${t.d}:${t.regime}`);
+const allowed = (L, t) => !(L?.blocked || []).some(k => k === 'kind:' + t.kind || (t.kind !== 'scalp' && (k === 'dir:' + t.d || k === `ctx:${t.d}:${t.regime}`)));
 
 // ======================================================================
 // ПОГЛЯД НА РИНОК і прогноз BTC на 24 год (з самоперевіркою)
@@ -512,3 +518,87 @@ function markHi(it) { it.hi = it.imp >= 7.5 || /listing/.test(it.kind) || HI.tes
 
 globalThis.Engine = { fetchBinance, fetchHL, analyze, buildRadar, botEntries, botManage, learn, marketView, forecastTick, runCycle, normTree, markHi,
   getJ: () => J, setJ: x => { J = x; }, setHooks: (n, d) => { BOT_NOTIFY = n; BOT_DONE = d; } };
+
+
+// ======================================================================
+// СКАЛЬПІНГ: угоди на 1-хв свічках, тримаємо максимум 10 хв
+// ======================================================================
+const SCALP = { maxOpen: 3, cooldown: 20 * 60e3, hold: 10 * 60e3, minStop: .005, coins: 12, slip: .0002, look: 30, vx: 5, stretch: 4 };
+const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+
+async function fetchScalp(src, coin, sym) {
+  const now = Date.now();
+  if (src === 'bn') {
+    const [kl, bk] = await Promise.all([getJ(q(BN + '/fapi/v1/klines', { symbol: sym, interval: '1m', limit: 120 })), getJ(q(BN + '/fapi/v1/depth', { symbol: sym, limit: 20 })).catch(() => null)]);
+    return { kl: kl.map(k => [+k[1], +k[2], +k[3], +k[4], +k[5], k[0]]), book: bk && { bid: bk.bids.reduce((a, b) => a + +b[1], 0), ask: bk.asks.reduce((a, b) => a + +b[1], 0) } };
+  }
+  const [kl, bk] = await Promise.all([postJ({ type: 'candleSnapshot', req: { coin, interval: '1m', startTime: now - 120 * 60e3, endTime: now } }), postJ({ type: 'l2Book', coin }).catch(() => null)]);
+  const sum = a => a.slice(0, 10).reduce((x, l) => x + +l.sz, 0);
+  return { kl: kl.map(k => [+k.o, +k.h, +k.l, +k.c, +k.v, k.t]), book: bk?.levels && { bid: sum(bk.levels[0]), ask: sum(bk.levels[1]) } };
+}
+
+// сигнал по закритих 1-хв свічках (kl без поточної незакритої)
+function scalpSignal(kl, book) {
+  if (kl.length < 60) return null;
+  const c = kl.map(k => k[3]), v = kl.map(k => k[4]), L = kl.length - 1, k = kl[L];
+  const A = atr(kl.slice(-40), 14), e20 = ema(c, 20)[L], r = rsi(c.slice(-80), 7);
+  const prev = kl.slice(L - SCALP.look, L), hi = Math.max(...prev.map(x => x[1])), lo = Math.min(...prev.map(x => x[2]));
+  const vx = v[L] / (mean(v.slice(L - 30, L)) || 1), body = Math.abs(k[3] - k[0]) / ((k[1] - k[2]) || 1);
+  const imb = book && book.bid + book.ask ? book.bid / (book.bid + book.ask) : null;
+  let d = 0, pattern = '';
+  if (k[3] > hi && vx >= SCALP.vx && body >= .6 && k[3] > k[0]) { d = 1; pattern = 'пробій'; }
+  else if (k[3] < lo && vx >= SCALP.vx && body >= .6 && k[3] < k[0]) { d = -1; pattern = 'пробій'; }
+  else if (r < 12 && e20 - k[3] > SCALP.stretch * A) { d = 1; pattern = 'відскок'; }
+  else if (r > 88 && k[3] - e20 > SCALP.stretch * A) { d = -1; pattern = 'відскок'; }
+  if (!d) return null;
+  if (imb != null) { if (pattern === 'пробій' && (d > 0 ? imb < .5 : imb > .5)) return null; if (pattern === 'відскок' && (d > 0 ? imb < .35 : imb > .65)) return null; }
+  return { d, pattern, A, e20, r, hi, lo, vx, body, imb, k };
+}
+
+function scalpPlan(sig, price) {
+  const d = sig.d, e = price * (1 + d * SCALP.slip);
+  let dist = sig.pattern === 'пробій' ? 1.2 * sig.A : Math.abs(e - (d > 0 ? sig.k[2] : sig.k[1])) + .5 * sig.A;
+  dist = Math.max(dist, e * SCALP.minStop);
+  return { e, stop: e - d * dist, dist };
+}
+
+function scalpWhy(coin, sig, p, sz, ctx) {
+  const dirW = sig.d > 0 ? 'ВГОРУ (LONG)' : 'ВНИЗ (SHORT)', feeR = (2 * BOT.fee * p.e) / p.dist;
+  const book = sig.imb == null ? 'Стакан недоступний — фільтр стакана пропущено.' : `Стакан (10 рівнів): ${(sig.imb * 100).toFixed(0)}% обсягу на покупку, ${((1 - sig.imb) * 100).toFixed(0)}% на продаж — ${sig.d > 0 ? (sig.imb > .55 ? 'покупці переважають, це підтримує лонг' : 'без сильного перекосу проти нас') : (sig.imb < .45 ? 'продавці переважають, це підтримує шорт' : 'без сильного перекосу проти нас')}.`;
+  return [
+    sig.pattern === 'пробій'
+      ? `Чому ${dirW}. Хвилинна свічка закрилась ${sig.d > 0 ? 'вище максимуму' : 'нижче мінімуму'} останніх ${SCALP.look} хвилин (${fp(sig.d > 0 ? sig.hi : sig.lo)}) з обсягом ×${sig.vx.toFixed(1)} до середнього і «повним тілом» (${(sig.body * 100).toFixed(0)}% свічки). Це ознака, що в ${sig.d > 0 ? 'покупки' : 'продажі'} зайшли великі гроші — короткий імпульс часто продовжується ще кілька хвилин.`
+      : `Чому ${dirW}. Ціна різко ${sig.d > 0 ? 'впала' : 'злетіла'}: RSI(7) на 1-хв свічках ${sig.r.toFixed(0)} (${sig.d > 0 ? 'перепроданість' : 'перекупленість'}), відрив від середньої EMA20 — ${(Math.abs(sig.k[3] - sig.e20) / sig.A).toFixed(1)} ATR. Після такого ривка ціна часто швидко відкочується назад до середньої — граю цей відкат.`,
+    book,
+    `Ризик-план скальпу. Вхід ${fp(p.e)} (з урахуванням прослизання 0.02%), стоп ${fp(p.stop)} (${(p.dist / p.e * 100).toFixed(2)}%), ${sig.pattern === 'пробій' ? 'на 1.2 хвилинного ATR — за межею шуму' : 'за екстремумом свічки, від якої граю відкат'}. Ціль 1 — ${fp(p.e + sig.d * p.dist)} (стоп у беззбиток), ціль 2 — ${fp(p.e + sig.d * 2 * p.dist)}. Тримаю максимум 10 хвилин, потім закриваю по ринку.`,
+    `Комісія вхід+вихід зʼїдає ${feeR.toFixed(2)}R — тому стоп не менше 0.5% ціни, інакше скальп не має сенсу. Ризикую $${sz.riskUsd.toFixed(2)}, позиція $${fm(sz.notional)}, плече x${sz.lev.toFixed(1)}.`,
+    `Чесно: це демо-експеримент. На історії (3.5 дні, 12 монет) прості 5–10-хвилинні скальпи були збиткові через шум і комісії; бот перевіряє, чи це зміниться, і сам вимкне скальп, якщо збитки продовжаться.`,
+    `Контекст ринку: ${ctx}`,
+  ];
+}
+
+async function scalpTick(market, src, c, ctx) {
+  if (!J.on) return 0;
+  const now = Date.now(), L = J.learn;
+  const openS = J.trades.filter(t => t.status === 'open' && t.kind === 'scalp');
+  const busy = new Set(J.trades.filter(t => t.kind === 'scalp' && (t.status === 'open' || now - (t.closedAt || 0) < SCALP.cooldown)).map(t => t.coin));
+  const coins = [...market].sort((a, b) => b.vol - a.vol).slice(0, SCALP.coins).filter(m => !busy.has(m.base));
+  let opened = 0;
+  const res = await pool(coins, 4, m => fetchScalp(src, m.base, m.symbol).then(x => ({ m, ...x })));
+  for (const r of res.filter(Boolean)) {
+    if (openS.length + opened >= SCALP.maxOpen) break;
+    const closed = r.kl.filter(k => k[5] + 60e3 <= now), sig = scalpSignal(closed, r.book); if (!sig) continue;
+    const agentName = 'Скальп-' + sig.pattern;
+    if ((L?.blocked || []).includes('agent:' + agentName) || !allowed(L, { kind: 'scalp', d: sig.d, regime: regimeOf(market) })) continue;
+    const price = r.kl.at(-1)[3], p = scalpPlan(sig, price), sz = sizePlan(p.e, p.stop, sig.d, c);
+    openTrade({ kind: 'scalp', tf: '1m', maxHold: SCALP.hold, agents: [agentName], regime: regimeOf(market), pattern: sig.pattern, coin: r.m.base, sym: r.m.symbol, src, d: sig.d,
+      entry: p.e, stop0: p.stop, ...sz, openedAt: now, conf: null,
+      headline: `Скальп: ${sig.pattern} на 1-хв графіку.`,
+      stopWhy: sig.pattern === 'пробій' ? 'Стоп на 1.2 хвилинного ATR.' : 'Стоп за екстремумом свічки.',
+      why: scalpWhy(r.m.base, sig, p, sz, ctx),
+      invalid: sig.pattern === 'пробій' ? `Ідея скасовується, якщо ціна повернеться ${sig.d > 0 ? 'нижче' : 'вище'} ${fp(sig.d > 0 ? sig.hi : sig.lo)} — пробій фальшивий.` : `Ідея скасовується, якщо ${sig.d > 0 ? 'падіння' : 'ріст'} продовжиться за ${fp(p.stop)}.` }, c);
+    opened++;
+  }
+  return opened;
+}
+Object.assign(globalThis.Engine, { scalpTick, scalpSignal, scalpPlan, fetchScalp, SCALP });

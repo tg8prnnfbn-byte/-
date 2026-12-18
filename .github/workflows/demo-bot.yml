@@ -17,7 +17,7 @@ concurrency:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +34,9 @@ jobs:
             echo '{}' > state/state.json
           fi
 
-      - name: Run one bot cycle
+      - name: Run bot cycle (+ ~13 min of 1-minute scalping)
+        env:
+          SCALP_MINUTES: "13"
         run: node bot/run.mjs state/state.json
 
       - name: Save bot state

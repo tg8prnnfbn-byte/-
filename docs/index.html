@@ -160,12 +160,14 @@ nav a{font-size:12px}
   <div class="pulse" id="jStats"></div>
   <svg id="jCurve" style="width:100%;height:90px;margin-top:10px;background:var(--pa);border:1px solid var(--bd);border-radius:10px"></svg>
   <div style="display:flex;gap:8px;margin-top:10px"><button id="jToggle"></button><button id="jReset" style="width:auto;flex:none;padding:8px 16px">Скинути</button></div>
-  <div class="grid" id="jList" style="margin-top:12px"></div>
+  <div class="chips" id="jf" style="margin-top:12px"><button data-f="all" class="on">Усі</button><button data-f="swing">Основні (години–дні)</button><button data-f="scalp">Скальп (до 10 хв)</button></div>
+  <div class="mut sm" id="jKindStats" style="margin-top:6px"></div>
+  <div class="grid" id="jList" style="margin-top:10px"></div>
   <h2>Що бот вивчив</h2>
   <div class="card" id="jLearn"></div>
   <h2>Щоденник бота</h2>
   <div class="news" id="jLog"></div>
-  <div class="note">Правила бота: вхід, коли згодні ≥2 агенти (впевненість ≥35%) і сигнал не був збитковим на історії монети, або коли ціна пробиває «стиснуту пружину». Ризик — % депозиту з налаштувань, до 5 угод одночасно, одна на монету. На 1R стоп у беззбиток, ціль 2R, максимум 48 год. Виходи рахуються по 5-хв свічках; якщо в одній свічці зачеплено і стоп, і ціль — рахується стоп. Комісія 0.05% за вхід і вихід. Якщо працює серверний бот — історія спільна для всіх пристроїв, інакше зберігається в цьому браузері.</div>
+  <div class="note">Правила бота: вхід, коли згодні ≥2 агенти (впевненість ≥35%) і сигнал не був збитковим на історії монети, або коли ціна пробиває «стиснуту пружину». Ризик — % депозиту з налаштувань, до 5 угод одночасно, одна на монету. На 1R стоп у беззбиток, ціль 2R, максимум 48 год. Виходи рахуються по 5-хв свічках; якщо в одній свічці зачеплено і стоп, і ціль — рахується стоп. Комісія 0.05% за вхід і вихід. Скальп (демо-експеримент): 1-хв свічки, пробій 30-хв діапазону з обсягом ×5 або відкат після ривка на 4 ATR; стоп ≥0.5%, ціль 2R, максимум 10 хв, до 3 угод; вимикається сам, якщо збитковий. Якщо працює серверний бот — історія спільна для всіх пристроїв, інакше зберігається в цьому браузері.</div>
 </section>
 
 <section class="view" id="v-setups">
@@ -286,7 +288,10 @@ $('radar').addEventListener('click', e => { const u = e.target.closest('[data-ur
 const REASON = { tp2: ['Ціль 2R', 'up'], be: ['Беззбиток', 'mut'], stop: ['Стоп', 'dn'], time: ['Час вийшов', 'mut'] };
 const curPrice = t => MARKET.find(m => m.base === t.coin)?.price ?? LAST?.all?.[t.coin]?.price;
 function drawTrades() {
-  const cl = J.trades.filter(t => t.status === 'closed'), op = J.trades.filter(t => t.status === 'open');
+  const kindOk = t => jfilter === 'all' || (jfilter === 'scalp') === (t.kind === 'scalp');
+  const cl = J.trades.filter(t => t.status === 'closed' && kindOk(t)), op = J.trades.filter(t => t.status === 'open' && kindOk(t));
+  const kStat = k => { const x = J.trades.filter(t => t.status === 'closed' && (k === 'scalp') === (t.kind === 'scalp')); return x.length ? `${x.length} угод, ${x.filter(t => t.pnl > 0).length} в плюс, разом ${usd(x.reduce((a, t) => a + t.pnl, 0))} (${(x.reduce((a, t) => a + t.R, 0) / x.length).toFixed(2)}R в середньому)` : 'ще немає закритих'; };
+  $('jKindStats').innerHTML = `Основні: ${kStat('swing')}<br>Скальп (демо-експеримент): ${kStat('scalp')}`;
   const pnl = cl.reduce((a, t) => a + t.pnl, 0), wins = cl.filter(t => t.pnl > 0).length;
   const unreal = op.reduce((a, t) => { const p = curPrice(t); return a + (p ? t.qty * (p - t.entry) * t.d : 0); }, 0);
   const bal = cfg().bal;
@@ -298,7 +303,7 @@ function drawTrades() {
   ].map(([k, v, s]) => `<div class="k"><span class="mut">${k}</span><b>${v}</b><span class="sm">${s}</span></div>`).join('');
   $('jToggle').textContent = J.on ? '⏸ Зупинити бота' : '▶ Запустити бота';
   $('jToggle').parentElement.style.display = SERVER ? 'none' : 'flex';
-  if (SERVER) $('jState').innerHTML = `<span class="up">● Бот працює на сервері 24/7</span> — останній цикл ${agoT(J.server.t)} (${esc(J.server.source)}), перевіряє ринок кожні 15 хв`;
+  if (SERVER) $('jState').innerHTML = `<span class="up">● Бот працює на сервері 24/7</span> — останній цикл ${agoT(J.server.t)} (${esc(J.server.source)}), основні угоди — кожні 15 хв, скальп — щохвилини`;
   else $('jState').innerHTML = J.on ? '<span class="up">● Бот працює</span> — входить в угоди, поки сайт відкритий; виходи дораховує завжди' : '<span class="mut">● Бот на паузі</span> — нових входів немає, відкриті угоди супроводжуються';
   // погляд на ринок і точність прогнозів
   const v = SERVER ? J.view : VIEW, fcs = (J.fc || []).filter(f => f.res != null), okN = fcs.filter(f => f.res).length;
@@ -321,12 +326,12 @@ function drawTrades() {
     svg.innerHTML = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#243040"/><polyline fill="none" stroke="${acc >= 0 ? '#22c55e' : '#ef4444'}" stroke-width="2" points="${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
   } else svg.innerHTML = `<text x="8" y="50" fill="#8a98a8" font-size="13">Крива капіталу зʼявиться після першої закритої угоди</text>`;
 
-  $('jList').innerHTML = J.trades.map(t => {
+  $('jList').innerHTML = J.trades.filter(kindOk).slice(0, 60).map(t => {
     const live = t.status === 'open', p = live ? curPrice(t) : t.exit, pl = live ? (p ? t.qty * (p - t.entry) * t.d : 0) : t.pnl, r = pl / t.riskUsd;
     const st = live ? (t.be ? ['В беззбитку', 'up'] : ['Відкрита', 'mut']) : REASON[t.reason];
     const when = new Date(t.openedAt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     return `<div class="card tr">
-      <div class="row"><span><span class="sym">${esc(t.coin)}</span> <span class="pill ${t.d > 0 ? 'long' : 'short'}">${t.d > 0 ? 'LONG' : 'SHORT'}</span> <span class="kind ${t.kind === 'breakout' ? 'k-squeeze' : 'k-news'}">${t.kind === 'breakout' ? 'Пробій пружини' : 'Сетап агентів'}</span></span>
+      <div class="row"><span><span class="sym">${esc(t.coin)}</span> <span class="pill ${t.d > 0 ? 'long' : 'short'}">${t.d > 0 ? 'LONG' : 'SHORT'}</span> <span class="kind ${t.kind === 'scalp' ? 'k-crowd' : t.kind === 'breakout' ? 'k-squeeze' : 'k-news'}">${t.kind === 'scalp' ? 'Скальп · ' + esc(t.pattern) : t.kind === 'breakout' ? 'Пробій пружини' : 'Сетап агентів'}</span></span>
         <span class="${pl >= 0 ? 'up' : 'dn'}" style="font-weight:800;font-size:17px">${usd(pl)}</span></div>
       <div class="mut sm">${when} · ${esc(st[0])} · ${r > 0 ? '+' : ''}${r.toFixed(2)}R</div>
       <div class="lv"><span>Вхід</span><span>${fp(t.entry)}</span><span>${live ? 'Зараз' : 'Вихід'}</span><span>${p ? fp(p) : '—'} ${p ? sg((p / t.entry - 1) * 100 * t.d) : ''}</span>
@@ -338,6 +343,8 @@ function drawTrades() {
     </div>`; }).join('')
     || '<div class="empty">Угод ще немає. Бот зайде, щойно зʼявиться сетап з підтвердженням агентів або пробій «пружини». Поки сайт відкритий, перевірка йде щохвилини.</div>';
 }
+let jfilter = 'all';
+$('jf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; jfilter = b.dataset.f; $('jf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawTrades(); });
 $('jToggle').addEventListener('click', () => { J.on = !J.on; saveJ(); drawTrades(); });
 $('jReset').addEventListener('click', () => { if (!confirm('Видалити всю історію угод і почати з нуля?')) return; J = { on: J.on, start: Date.now(), trades: [] }; saveJ(); drawTrades(); });
 
@@ -487,7 +494,8 @@ async function tick() {
     if (c.src === 'hl') data = await fetchHL(c.top);
     else try { data = await fetchBinance(c.top); } catch (e) { if (c.src === 'binance') throw e; data = await fetchHL(c.top); data.source = 'Hyperliquid'; }
     LAST = data; if (!SERVER) learn(J); const RES = analyze(data, c); render(RES, data); drawRadar();
-    if (!SERVER) { botEntries(RES, data, c, VIEW.text, NEWS); forecastTick(J, VIEW); saveJ(); drawTrades(); botManage(); } else drawTrades(); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews(); checkAlerts();
+    if (!SERVER) { botEntries(RES, data, c, VIEW.text, NEWS); forecastTick(J, VIEW); saveJ(); drawTrades(); botManage();
+      scalpTick(RES.market, /Binance/.test(data.source) ? 'bn' : 'hl', c, VIEW.text).then(n => { if (n) { saveJ(); drawTrades(); } }).catch(() => {}); } else drawTrades(); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews(); checkAlerts();
     if ($('sheet').open && CUR) openCoin(CUR, true);
   } catch (e) {
     status('немає зв\'язку з біржами, повтор…', 'err');
