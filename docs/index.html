@@ -99,6 +99,8 @@ a.it{color:inherit;text-decoration:none}
 .rd .ttl{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
 .rd .why{font-size:13px;color:var(--mu);margin-top:4px}
 .rd .trg{font-size:13px;margin-top:4px}.rd .trg b{color:var(--am)}
+.story p{margin:8px 0;font-size:14px;line-height:1.5}.story .res{border-left:3px solid var(--ac);padding-left:8px}
+nav a{font-size:12px}
 </style>
 </head>
 <body>
@@ -149,6 +151,16 @@ a.it{color:inherit;text-decoration:none}
   <div class="note">Радар шукає події, які щойно сталися, і стани ринку, після яких часто бувають сильні рухи. Це не прогноз напрямку і не гарантія: спершу дочекайся тригера.</div>
 </section>
 
+<section class="view" id="v-trades">
+  <h2 style="margin-top:12px">Угоди бота <span class="mut sm">· віртуальні гроші, реальних ордерів немає</span></h2>
+  <div class="mut sm" id="jState"></div>
+  <div class="pulse" id="jStats"></div>
+  <svg id="jCurve" style="width:100%;height:90px;margin-top:10px;background:var(--pa);border:1px solid var(--bd);border-radius:10px"></svg>
+  <div style="display:flex;gap:8px;margin-top:10px"><button id="jToggle"></button><button id="jReset" style="width:auto;flex:none;padding:8px 16px">Скинути</button></div>
+  <div class="grid" id="jList" style="margin-top:12px"></div>
+  <div class="note">Правила бота: вхід, коли згодні ≥2 агенти (впевненість ≥35%) і сигнал не був збитковим на історії монети, або коли ціна пробиває «стиснуту пружину». Ризик — % депозиту з налаштувань, до 5 угод одночасно, одна на монету. На 1R стоп у беззбиток, ціль 2R, максимум 48 год. Виходи рахуються по 5-хв свічках; якщо в одній свічці зачеплено і стоп, і ціль — рахується стоп. Комісія 0.05% за вхід і вихід. Історія зберігається в цьому браузері.</div>
+</section>
+
 <section class="view" id="v-setups">
   <h2 style="margin-top:12px">Сетапи <span id="nset"></span></h2>
   <div class="grid" id="setups"><div class="empty">Завантаження даних…</div></div>
@@ -180,6 +192,7 @@ a.it{color:inherit;text-decoration:none}
   <a href="#radar" data-v="radar">Радар</a>
   <a href="#news" data-v="news">Новини і X<span class="badge" id="nbadge"></span></a>
   <a href="#market" data-v="market">Ринок</a>
+  <a href="#trades" data-v="trades">Угоди</a>
   <a href="#setups" data-v="setups">Сетапи</a>
 </nav>
 
@@ -528,6 +541,168 @@ function drawRadar() {
 $('rf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rfilter = b.dataset.f; $('rf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawRadar(); });
 $('radar').addEventListener('click', e => { const u = e.target.closest('[data-url]'); if (u) window.open(u.dataset.url, '_blank', 'noopener'); });
 
+// ---------- БОТ: віртуальні угоди з поясненнями (паперова торгівля, без реальних грошей)
+const BOT = { maxOpen: 5, cooldown: 6 * 3600e3, timeout: 48 * 3600e3, fee: .0005, minConf: .35 };
+let J = load('fs-journal', { on: true, start: Date.now(), trades: [] }), ARMED = load('fs-armed', {});
+const saveJ = () => store('fs-journal', J);
+const AG_EXPL = {
+  'Моментум': 'дивиться, хто контролює рух: де ціна відносно середніх EMA20/EMA50, чи пробито добовий діапазон і чи підтверджує обсяг',
+  'Відкритий інтерес': 'показує, чи заходять у рух нові гроші: якщо OI росте разом з ціною, рух підживлюється свіжими позиціями',
+  'Фінансування': 'показує, хто переплачує за позицію: коли натовп масово в одну сторону, ринок часто йде проти нього',
+  'Сентимент': 'показує перекіс роздрібних трейдерів: коли майже всі в лонгах або шортах, це паливо для руху навпаки',
+};
+const usd = x => (x < 0 ? '−' : '+') + '$' + Math.abs(x).toFixed(2);
+
+function sizePlan(e, stop, d, c) {
+  const riskUsd = c.bal * c.risk / 100, qty = riskUsd / Math.abs(e - stop), notional = qty * e;
+  return { riskUsd, qty, notional, lev: Math.max(1, notional / (c.bal * .2)), tp1: e + d * Math.abs(e - stop), tp2: e + d * 2 * Math.abs(e - stop) };
+}
+function riskText(t) {
+  const dist = Math.abs(t.entry - t.stop0) / t.entry * 100;
+  return `Ризик-план. Вхід ${fp(t.entry)}, стоп ${fp(t.stop0)} (${dist.toFixed(2)}% від ціни). ${t.stopWhy} `
+    + `Перша ціль ${fp(t.tp1)} (1R) — там стоп переноситься в беззбиток, щоб угода вже не могла стати збитковою. Друга ціль ${fp(t.tp2)} (2R): потенційний прибуток удвічі більший за ризик. `
+    + `Розмір: ризикую $${t.riskUsd.toFixed(2)} (${t.riskPct}% депозиту) ÷ відстань до стопу = позиція $${fm(t.notional)}, плече x${t.lev.toFixed(1)}. Якщо за 48 год жодна ціль не досягнута — закриваю по ринку.`;
+}
+
+function openTrade(t) {
+  t.id = Date.now() + t.coin; t.riskPct = cfg().risk; t.status = 'open'; t.stop = t.stop0; t.be = false; t.mfe = 0; t.mae = 0; t.lastBar = 0; t.events = [];
+  J.trades.unshift(t); saveJ();
+  notify({ id: 'tr' + t.id, bot: true, isX: false, author: `Бот: ${t.d > 0 ? 'LONG' : 'SHORT'} ${t.coin}`, handle: '', text: `Вхід ${fp(t.entry)}, стоп ${fp(t.stop0)}, ціль ${fp(t.tp2)}. ${t.headline}` });
+}
+
+function botEntries(R, data, c) {
+  if (!J.on) return;
+  const src = /Binance/.test(data.source) ? 'bn' : 'hl', now = Date.now(), ctx = $('summary').textContent;
+  const busy = new Set(J.trades.filter(t => t.status === 'open' || now - (t.closedAt || 0) < BOT.cooldown).map(t => t.coin));
+  let open = J.trades.filter(t => t.status === 'open').length;
+
+  // 1) сетапи, на яких згодні ≥2 агенти і які не були збитковими на історії
+  for (const s of R.setups) {
+    const coin = base(s.symbol); if (open >= BOT.maxOpen || busy.has(coin)) continue;
+    if (s.conf < BOT.minConf || (s.bt.n >= 5 && s.bt.R < 0)) continue;
+    const e = s.plan.e, stop = s.plan.stop, sz = sizePlan(e, stop, s.d, c), dirW = s.d > 0 ? 'ВГОРУ (LONG)' : 'ВНИЗ (SHORT)';
+    openTrade({ kind: 'setup', coin, sym: s.symbol, src, d: s.d, entry: e, stop0: stop, ...sz, openedAt: now, conf: s.conf,
+      headline: `Згодні агенти: ${s.agree.map(g => g.agent).join(', ')}.`,
+      stopWhy: `Стоп на 1.5 ATR (середній погодинний розмах ${s.plan.atrp.toFixed(2)}%) — далі за звичайний шум; якщо ціна туди дійшла, ідея зламана.`,
+      why: [
+        `Чому ${dirW}. ${s.agree.length} з 4 агентів незалежно вказали в один бік, сумарна впевненість ${(s.conf * 100).toFixed(0)}%.`,
+        ...s.agree.map(g => `• ${g.agent} (${AG_EXPL[g.agent]}): ${g.why}.`),
+        s.against.length ? `Проти були: ${s.against.map(g => `${g.agent} — ${g.why}`).join('; ')}. Тому впевненість не максимальна.` : 'Жоден агент не був проти.',
+        s.bt.n ? `Історія: на цій монеті такий сигнал за ${s.bt.days} дн дав ${s.bt.n} угод (${s.bt.win} в плюс, ${s.bt.loss} в мінус), разом ${s.bt.R > 0 ? '+' : ''}${s.bt.R.toFixed(1)}R — не збитковий, тому беру.` : 'Історії схожих сигналів на цій монеті немає — беру з обережністю.',
+        `Контекст ринку в момент входу: ${ctx}`,
+      ],
+      invalid: s.d > 0 ? `Ідея скасовується, якщо ціна закріпиться нижче ${fp(stop)} — тоді покупці втратили контроль.` : `Ідея скасовується, якщо ціна закріпиться вище ${fp(stop)} — тоді продавці втратили контроль.` });
+    busy.add(coin); open++;
+  }
+
+  // 2) пробій «стиснутої пружини»: запамʼятовуємо діапазон і чекаємо виходу з нього
+  for (const x of buildRadar().filter(x => x.kind === 'squeeze')) {
+    const s = SNAP.get(x.sym), q = s && squeeze(s.kl); if (!q) continue;
+    if (!ARMED[x.coin]) ARMED[x.coin] = { hi: q.hi, lo: q.lo, t: now, rank: q.rank, days: Math.round(s.kl.length / 24), sym: x.sym, hint: x.why };
+  }
+  for (const [coin, a] of Object.entries(ARMED)) {
+    if (now - a.t > 72 * 3600e3) { delete ARMED[coin]; continue; }
+    const m = MARKET.find(z => z.base === coin); if (!m || busy.has(coin) || open >= BOT.maxOpen) continue;
+    const d = m.price > a.hi * 1.002 ? 1 : m.price < a.lo * .998 ? -1 : 0; if (!d) continue;
+    const e = m.price, stop = d > 0 ? a.lo : a.hi, sz = sizePlan(e, stop, d, c);
+    if (Math.abs(e - stop) / e > .08) { delete ARMED[coin]; continue; } // надто широкий діапазон — ризик непропорційний
+    openTrade({ kind: 'breakout', coin, sym: m.symbol, src, d, entry: e, stop0: stop, ...sz, openedAt: now, conf: null,
+      headline: `Пробій стиснутого діапазону ${d > 0 ? 'вгору' : 'вниз'}.`,
+      stopWhy: `Стоп за протилежною межею діапазону: якщо ціна повернулась туди, пробій був фальшивим.`,
+      why: [
+        `Чому ${d > 0 ? 'ВГОРУ (LONG)' : 'ВНИЗ (SHORT)'}. Монета довго стояла у вузькому діапазоні ${fp(a.lo)}–${fp(a.hi)}: волатильність була в нижніх ${(a.rank * 100).toFixed(0)}% за ${a.days} днів. Після такого затишшя ринок зазвичай робить сильний рух, але напрям заздалегідь невідомий.`,
+        `Тому я не вгадував, а чекав: ціна вийшла ${d > 0 ? 'вище верхньої' : 'нижче нижньої'} межі (${fp(d > 0 ? a.hi : a.lo)}) — ринок сам показав напрям. Іду за пробоєм.`,
+        `Що ще було на графіку: ${a.hint}`,
+        `Контекст ринку в момент входу: ${ctx}`,
+      ],
+      invalid: `Ідея скасовується, якщо ціна повернеться в діапазон і пробʼє ${fp(stop)} — це фальшивий пробій.` });
+    delete ARMED[coin]; busy.add(coin); open++;
+  }
+  store('fs-armed', ARMED);
+}
+
+// супровід відкритих угод по 5-хв свічках (працює і заднім числом, якщо сайт був закритий)
+async function bars5(t) {
+  const from = Math.max(t.openedAt, t.lastBar + 1);
+  if (t.src === 'bn') return (await getJ(q(BN + '/fapi/v1/klines', { symbol: t.sym, interval: '5m', startTime: from, limit: 1000 }))).map(k => [+k[1], +k[2], +k[3], +k[4], 0, k[0]]);
+  return (await postJ({ type: 'candleSnapshot', req: { coin: t.coin, interval: '5m', startTime: from, endTime: Date.now() } })).map(k => [+k.o, +k.h, +k.l, +k.c, 0, k.t]);
+}
+function closeTrade(t, price, at, reason) {
+  t.status = 'closed'; t.exit = price; t.closedAt = at; t.reason = reason;
+  t.pnl = t.qty * (price - t.entry) * t.d - t.notional * BOT.fee * 2; t.R = t.pnl / t.riskUsd;
+  const mfe = t.mfe / Math.abs(t.entry - t.stop0), mae = t.mae / Math.abs(t.entry - t.stop0), h = (at - t.openedAt) / 3600e3;
+  const lesson = reason === 'tp2' ? 'План відпрацював повністю: ціна дійшла до другої цілі.'
+    : reason === 'be' ? 'Ціна дала першу ціль, стоп переніс у беззбиток, потім ринок розвернувся. Капітал збережено — це правильна поведінка.'
+    : reason === 'stop' ? (mfe >= .5 ? `Ціна спершу пішла в наш бік (до ${mfe.toFixed(2)}R, перша ціль — 1R), але розвернулась. Рух був, але швидко видихся.` : mfe >= .2 ? 'Ціна трохи пройшла в наш бік і розвернулась — сигнал виявився слабким. Збиток обмежений запланованим ризиком.' : 'Сигнал не підтвердився: ціна майже одразу пішла проти. Збиток обмежений запланованим ризиком.')
+    : 'За 48 год жодна ціль не досягнута — ринок не дав руху, закрито по ринку.';
+  t.post = `Закрито через ${h < 1 ? Math.round(h * 60) + ' хв' : h.toFixed(1) + ' год'}. Найкраще ціна йшла на нашу користь на ${(mfe).toFixed(2)}R, найгірше проти — на ${(mae).toFixed(2)}R. ${lesson}`;
+  notify({ id: 'cl' + t.id, bot: true, isX: false, author: `Бот закрив ${t.coin}`, handle: '', text: `${t.pnl >= 0 ? 'Прибуток' : 'Збиток'} $${t.pnl.toFixed(2)} (${t.R > 0 ? '+' : ''}${t.R.toFixed(2)}R). ${lesson}` });
+}
+let managing = false;
+async function botManage() {
+  if (managing) return; managing = true;
+  for (const t of J.trades.filter(t => t.status === 'open')) {
+    let bars = []; try { bars = await bars5(t); } catch { continue; }
+    for (const [o, h, l, c, , bt] of bars) {
+      if (bt < t.openedAt || bt + 5 * 60e3 > Date.now()) continue; // лише повні свічки після входу
+      t.lastBar = bt;
+      const fav = t.d > 0 ? h - t.entry : t.entry - l, adv = t.d > 0 ? t.entry - l : h - t.entry;
+      t.mfe = Math.max(t.mfe, fav); t.mae = Math.max(t.mae, adv);
+      const hitStop = t.d > 0 ? l <= t.stop : h >= t.stop, hitTp1 = t.d > 0 ? h >= t.tp1 : l <= t.tp1, hitTp2 = t.d > 0 ? h >= t.tp2 : l <= t.tp2;
+      if (hitStop) { closeTrade(t, t.stop, bt, t.be ? 'be' : 'stop'); break; }           // песимістично: стоп перевіряємо першим
+      if (hitTp2) { closeTrade(t, t.tp2, bt, 'tp2'); break; }
+      if (hitTp1 && !t.be) { t.be = true; t.stop = t.entry; t.events.push(`${new Date(bt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}: перша ціль ${fp(t.tp1)} досягнута — стоп у беззбиток.`); }
+      if (bt - t.openedAt > BOT.timeout) { closeTrade(t, c, bt, 'time'); break; }
+    }
+  }
+  managing = false; saveJ(); drawTrades();
+}
+
+// ---------- вкладка «Угоди»
+const REASON = { tp2: ['Ціль 2R', 'up'], be: ['Беззбиток', 'mut'], stop: ['Стоп', 'dn'], time: ['Час вийшов', 'mut'] };
+const curPrice = t => MARKET.find(m => m.base === t.coin)?.price ?? LAST?.all?.[t.coin]?.price;
+function drawTrades() {
+  const cl = J.trades.filter(t => t.status === 'closed'), op = J.trades.filter(t => t.status === 'open');
+  const pnl = cl.reduce((a, t) => a + t.pnl, 0), wins = cl.filter(t => t.pnl > 0).length;
+  const unreal = op.reduce((a, t) => { const p = curPrice(t); return a + (p ? t.qty * (p - t.entry) * t.d : 0); }, 0);
+  const bal = cfg().bal;
+  $('jStats').innerHTML = [
+    ['Віртуальний баланс', `$${(bal + pnl).toFixed(2)}`, sg(pnl / bal * 100)],
+    ['Закрито угод', cl.length, cl.length ? `${wins} в плюс · ${cl.length - wins} в мінус` : 'ще немає'],
+    ['Win rate', cl.length ? (wins / cl.length * 100).toFixed(0) + '%' : '—', cl.length ? `середнє ${(cl.reduce((a, t) => a + t.R, 0) / cl.length).toFixed(2)}R` : ''],
+    ['Відкрито', op.length, op.length ? `поточний P&L ${usd(unreal)}` : 'чекаю сигнал'],
+  ].map(([k, v, s]) => `<div class="k"><span class="mut">${k}</span><b>${v}</b><span class="sm">${s}</span></div>`).join('');
+  $('jToggle').textContent = J.on ? '⏸ Зупинити бота' : '▶ Запустити бота';
+  $('jState').innerHTML = J.on ? '<span class="up">● Бот працює</span> — входить в угоди, поки сайт відкритий; виходи дораховує завжди' : '<span class="mut">● Бот на паузі</span> — нових входів немає, відкриті угоди супроводжуються';
+  // крива капіталу
+  let acc = 0; const pts = [[J.start, 0], ...[...cl].sort((a, b) => a.closedAt - b.closedAt).map(t => [t.closedAt, acc += t.pnl])];
+  const svg = $('jCurve'), W = svg.clientWidth || 600, H = 90;
+  if (pts.length > 1) { const t0 = pts[0][0], t1 = pts.at(-1)[0] || t0 + 1, lo = Math.min(0, ...pts.map(p => p[1])), hi = Math.max(0, ...pts.map(p => p[1])) || 1;
+    const X = t => (t - t0) / (t1 - t0 || 1) * (W - 4) + 2, Y = v => H - 4 - (v - lo) / (hi - lo || 1) * (H - 8);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#243040"/><polyline fill="none" stroke="${acc >= 0 ? '#22c55e' : '#ef4444'}" stroke-width="2" points="${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
+  } else svg.innerHTML = `<text x="8" y="50" fill="#8a98a8" font-size="13">Крива капіталу зʼявиться після першої закритої угоди</text>`;
+
+  $('jList').innerHTML = J.trades.map(t => {
+    const live = t.status === 'open', p = live ? curPrice(t) : t.exit, pl = live ? (p ? t.qty * (p - t.entry) * t.d : 0) : t.pnl, r = pl / t.riskUsd;
+    const st = live ? (t.be ? ['В беззбитку', 'up'] : ['Відкрита', 'mut']) : REASON[t.reason];
+    const when = new Date(t.openedAt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return `<div class="card tr">
+      <div class="row"><span><span class="sym">${esc(t.coin)}</span> <span class="pill ${t.d > 0 ? 'long' : 'short'}">${t.d > 0 ? 'LONG' : 'SHORT'}</span> <span class="kind ${t.kind === 'breakout' ? 'k-squeeze' : 'k-news'}">${t.kind === 'breakout' ? 'Пробій пружини' : 'Сетап агентів'}</span></span>
+        <span class="${pl >= 0 ? 'up' : 'dn'}" style="font-weight:800;font-size:17px">${usd(pl)}</span></div>
+      <div class="mut sm">${when} · ${esc(st[0])} · ${r > 0 ? '+' : ''}${r.toFixed(2)}R</div>
+      <div class="lv"><span>Вхід</span><span>${fp(t.entry)}</span><span>${live ? 'Зараз' : 'Вихід'}</span><span>${p ? fp(p) : '—'} ${p ? sg((p / t.entry - 1) * 100 * t.d) : ''}</span>
+        <span>Стоп</span><span class="dn">${fp(t.stop)}</span><span>Ціль</span><span class="up">${fp(t.tp2)}</span></div>
+      <details class="why" ${live && J.trades.indexOf(t) === 0 ? 'open' : ''}><summary>Чому я зайшов ${t.d > 0 ? 'вгору' : 'вниз'}</summary>
+        <div class="story">${t.why.map(x => `<p>${esc(x)}</p>`).join('')}<p>${esc(riskText(t))}</p><p><b>${esc(t.invalid)}</b></p>
+        ${t.events.length ? `<p class="mut">${t.events.map(esc).join('<br>')}</p>` : ''}${t.post ? `<p class="res">${esc(t.post)}</p>` : ''}</div></details>
+      ${t.sym && MARKET.some(m => m.base === t.coin) ? `<button class="ghost" data-coin="${esc(MARKET.find(m => m.base === t.coin).symbol)}">Графік</button>` : ''}
+    </div>`; }).join('')
+    || '<div class="empty">Угод ще немає. Бот зайде, щойно зʼявиться сетап з підтвердженням агентів або пробій «пружини». Поки сайт відкритий, перевірка йде щохвилини.</div>';
+}
+$('jToggle').addEventListener('click', () => { J.on = !J.on; saveJ(); drawTrades(); });
+$('jReset').addEventListener('click', () => { if (!confirm('Видалити всю історію угод і почати з нуля?')) return; J = { on: J.on, start: Date.now(), trades: [] }; saveJ(); drawTrades(); });
+
 // ---------- обрані, алерти, вікно монети
 let FAV = new Set(load('fs-fav', [])), ALERTS = load('fs-alerts', []), SETUPS = new Map(), CUR = null;
 
@@ -549,7 +724,9 @@ function drawChart() {
   const W = svg.clientWidth || 600, H = svg.clientHeight || 260, N = Math.min(72, s.kl.length), kl = s.kl.slice(-N);
   const c = s.kl.map(k => k[3]), e20 = ema(c, 20).slice(-N), e50 = ema(c, 50).slice(-N);
   const su = SETUPS.get(CUR), al = ALERTS.filter(a => a.sym === CUR);
-  const lv = su ? [['Вхід', su.plan.e, '#8a98a8'], ['Стоп', su.plan.stop, '#ef4444'], ['TP1', su.plan.tp1, '#22c55e'], ['TP2', su.plan.tp2, '#22c55e']] : [];
+  const tr = J.trades.find(t => t.status === 'open' && t.coin === base(CUR));
+  const lv = tr ? [['Бот', tr.entry, '#3b82f6'], ['Стоп', tr.stop, '#ef4444'], ['TP1', tr.tp1, '#22c55e'], ['TP2', tr.tp2, '#22c55e']]
+    : su ? [['Вхід', su.plan.e, '#8a98a8'], ['Стоп', su.plan.stop, '#ef4444'], ['TP1', su.plan.tp1, '#22c55e'], ['TP2', su.plan.tp2, '#22c55e']] : [];
   al.filter(a => Math.abs(a.price / s.price - 1) < .3).forEach(a => lv.push(['🔔', a.price, '#f59e0b']));
   let lo = Math.min(...kl.map(k => k[2]), ...lv.map(l => l[1])), hi = Math.max(...kl.map(k => k[1]), ...lv.map(l => l[1]));
   const pad = (hi - lo) * .05; lo -= pad; hi += pad;
@@ -588,7 +765,7 @@ drawAlerts();
 
 // ---------- вкладки
 function show() {
-  const v = ['radar', 'setups', 'news', 'market'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'radar';
+  const v = ['radar', 'trades', 'setups', 'news', 'market'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'radar';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'news') { unread = 0; badge(); }
@@ -666,10 +843,10 @@ $('nf').addEventListener('click', e => { const b = e.target.closest('button'); i
 
 function notify(n, force) {
   const el = document.createElement('div'); el.className = 'toast';
-  el.innerHTML = `<b>${n.alert ? '🔔 Алерт' : n.isX ? 'Пост X' : 'Новина'} · ${esc(n.author)}${n.handle ? ' @' + esc(n.handle) : ''}</b>${esc(n.text.slice(0, 160))}`;
+  el.innerHTML = `<b>${n.bot ? '🤖 Бот' : n.alert ? '🔔 Алерт' : n.isX ? 'Пост X' : 'Новина'} · ${esc(n.author)}${n.handle ? ' @' + esc(n.handle) : ''}</b>${esc(n.text.slice(0, 160))}`;
   el.onclick = () => { location.hash = '#news'; el.remove(); };
   $('toasts').prepend(el); setTimeout(() => el.remove(), 12000);
-  try { if ((force || document.hidden) && Notification.permission === 'granted') new Notification((n.isX ? '𝕏 ' : '') + n.author, { body: n.text.slice(0, 180), tag: n.id }); } catch {}
+  try { if ((force || n.bot || document.hidden) && Notification.permission === 'granted') new Notification((n.isX ? '𝕏 ' : '') + n.author, { body: n.text.slice(0, 180), tag: n.id }); } catch {}
 }
 
 // ---------- цикл оновлення ринку
@@ -682,7 +859,7 @@ async function tick() {
     let data;
     if (c.src === 'hl') data = await fetchHL(c.top);
     else try { data = await fetchBinance(c.top); } catch (e) { if (c.src === 'binance') throw e; data = await fetchHL(c.top); data.source = 'Hyperliquid'; }
-    LAST = data; render(analyze(data, c), data); drawRadar(); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews(); checkAlerts();
+    LAST = data; const RES = analyze(data, c); render(RES, data); drawRadar(); botEntries(RES, data, c); botManage(); last = { t: Date.now(), src: data.source, n: data.snaps.length }; drawNews(); checkAlerts();
     if ($('sheet').open && CUR) openCoin(CUR, true);
   } catch (e) {
     status('немає зв\'язку з біржами, повтор…', 'err');
@@ -693,7 +870,7 @@ async function tick() {
 setInterval(() => { if (!last || busy) return; const s = Math.max(0, Math.round((next - Date.now()) / 1000));
   status(`${last.src} · ${last.n} монет · ${new Date(last.t).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} · ще ${s} с`, 'on'); }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (last && Date.now() - last.t > cfg().every * 1000) tick(); loadNews(); });
-show(); tick(); loadNews(); setInterval(loadNews, 30000);
+show(); drawTrades(); tick(); loadNews(); setInterval(loadNews, 30000);
 }
 </script>
 </body>
