@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Не вручено</title>
-<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи про втечу карпатським лісом від Ясіні до Тиси, для комп'ютера і телефона з джойстиком. Реалістична графіка: процедурні ялини, буки й берези, фототекстури землі й трави, анімовані 3D-люди, фізичне небо, туман і гори Чорногори з Говерлою. П'ять розділів: хутір бабці, лісник, журнал з блокпоста, провідник і дід із човном; одинадцять персонажів із діалогами. Стелс від патрулів ТЦК, голод і холод, вогнище, день і ніч, сніг і мапа.">
+<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Реалістичний ліс, фототекстури, фізичне небо, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом і спіралями, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Багато патрулів ТЦК парами, індикатор загрози зі стрілками і відстанню, біг. На телефоні мало кнопок: дії з'являються лише коли потрібні. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,14 @@ body.touch.playing #touch{display:block}
 #tl{position:absolute;inset:0;z-index:6}
 #joy{position:absolute;z-index:7;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.18);display:none;pointer-events:none}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(239,233,218,.75)}
-#tb{position:absolute;right:12px;bottom:12px;z-index:8;display:grid;grid-template-columns:repeat(3,62px);gap:9px}
+#tb{position:absolute;right:14px;bottom:14px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#tb .ctxs{display:flex;flex-direction:column;align-items:flex-end;gap:10px}#tb .fix{display:flex;gap:10px}
+#tb .ctx{display:none;width:62px}#tb .ctx.show{display:block;animation:pop .18s ease-out}#tb .fix button{width:58px;height:58px}
+#touch #bA{width:92px;height:92px;font-size:15px}#touch #bH{background:rgba(200,16,46,.6)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#thr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tcz{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-weight:800;font-size:14px;color:#f4efe0;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px;display:none;white-space:nowrap}#tcz.ch{color:#ff6a78}
+#hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;opacity:.8;white-space:nowrap}body.touch #hint{display:none}
 #tt{position:absolute;left:96px;top:10px;z-index:8;display:flex;gap:8px}
 #touch button{min-height:0;height:62px;padding:0;border-radius:50%;background:rgba(20,26,18,.55);border:2px solid rgba(239,233,218,.55);color:#fff;font-size:12px;font-weight:600;touch-action:none}
 #touch button.big{background:rgba(200,16,46,.75);border-color:#fff}
@@ -118,6 +125,7 @@ body.touch #bars{top:118px}
   <div id="comp"></div>
   <div id="eye"></div>
   <div id="log"></div>
+  <canvas id="thr"></canvas><div id="tcz"></div><div id="hint"></div>
   <div id="cross"></div>
   <div id="prompt"></div>
   <div id="hid">Ти в кущах. Тебе майже не видно.</div>
@@ -135,8 +143,8 @@ body.touch #bars{top:118px}
   <div id="joy"><i></i></div>
   <div id="tt"><button data-a="pause" aria-label="Пауза">II</button><button data-a="map">Мапа</button></div>
   <div id="tb">
-    <button data-a="lamp">Ліхтар</button><button data-a="fire">Вогонь</button><button data-a="eat">Їсти</button>
-    <button data-a="crouch" id="bC">Присісти</button><button data-a="hit">Удар</button><button data-a="act" class="big">Дія</button>
+    <div class="ctxs"><button data-a="act" id="bA" class="big ctx">Дія</button><button data-a="hit" id="bH" class="ctx">Удар</button><button data-a="eat" id="bE" class="ctx">Їсти</button><button data-a="fire" id="bF" class="ctx">Вогонь</button><button data-a="lamp" id="bL" class="ctx">Ліхтар</button></div>
+    <div class="fix"><button data-a="run" id="bR">Біг</button><button data-a="crouch" id="bC">Присісти</button></div>
   </div>
 </div>
 
@@ -158,7 +166,7 @@ body.touch #bars{top:118px}
       <b>ЛКМ / Пробіл</b><span>вдарити палицею, крайній випадок</span>
       <b>M</b><span>мапа</span>
     </div>
-    <p class="tk"><b>Лівий палець</b> — джойстик, дотягни до краю, щоб бігти. <b>Правий</b> — свайпом дивитись. Кнопки праворуч — дії. Гра сама стане горизонтально.</p>
+    <p class="tk"><b>Лівий палець</b> — джойстик. <b>Правий</b> — свайпом дивитись. «Біг» і «Присісти» завжди під рукою, решта кнопок з'являється, коли є що робити. Стрілки біля прицілу показують, звідки йде ТЦК.</p>
     <div class="row"><button id="go">Почати втечу</button>
       <div class="qual">Графіка <button id="qhi">Висока</button><button id="qlo">Економ</button></div></div>
     <p class="note">Прототип для перевірки механік. Персонажі вигадані, будь-який збіг з бусиком випадковий.</p>
@@ -208,7 +216,7 @@ const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;retur
 const roadZ=x=>40+18*Math.sin(x*.01);
 const RIVER=338;
 const POL={x:130,z:-220,r:60};
-const SITES=[{x:0,z:-385,r:45},{x:-160,z:-130,r:16},{x:170,z:-20,r:14},{x:-90,z:220,r:12},{x:60,z:150,r:9},{x:-60,z:-300,r:14},{x:-250,z:-50,r:8},{x:-136,z:-146,r:8},{x:-262,z:330,r:10}];
+const SITES=[{x:0,z:-385,r:45},{x:-160,z:-130,r:16},{x:170,z:-20,r:14},{x:-90,z:220,r:12},{x:60,z:150,r:9},{x:-60,z:-300,r:14},{x:-250,z:-50,r:8},{x:-136,z:-146,r:8},{x:-262,z:330,r:10},{x:-22,z:-112,r:6},{x:204,z:294,r:6},{x:-205,z:36,r:7},{x:-180,z:301,r:5},{x:140,z:300,r:5}];
 const H0=(x,z)=>{let h=6*Math.sin(x*.013)*Math.cos(z*.011)+4*Math.sin(x*.031+1.3)*Math.sin(z*.027)+fbm(x*.02,z*.02)*14;
   const ex=Math.max(0,Math.abs(x)-260)/170;h+=ex*ex*70;
   const nz=Math.max(0,-z-420)/30;h+=nz*nz*30;
@@ -277,6 +285,7 @@ const [grassTex,dirtTex,dirtNor,grassGL,solGL,manGL,micGL]=await Promise.all([lt
   ...['grass','soldier','man','michelle'].map(loadModel)]);
 setLoad('Ростимо ліс…');
 const gT={value:0};
+let WX={storm:0,t:150,k:0};
 const lam=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.92,metalness:0},o));
 function noiseTex(sz,fn){const cv=document.createElement('canvas');cv.width=cv.height=sz;const x=cv.getContext('2d'),d=x.createImageData(sz,sz);
   for(let j=0;j<sz;j++)for(let i=0;i<sz;i++){const v=fn(i,j);d.data.set([v[0],v[1],v[2],255],(j*sz+i)*4)}x.putImageData(d,0,0);
@@ -436,12 +445,12 @@ rockMat.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vRn;\n'+sh.vertexShad
 const kRock=addKind('rock',[{parts:[{g:rockGeo,mat:rockMat}],w:1}],110,60,LO?120:300,true,false);
 {const SITE_CLEAR=(x,z,m)=>SITES.some(s=>Math.hypot(x-s.x,z-s.z)<s.r+m);
   let n=0;for(let t=0;t<26000&&n<7200;t++){const x=(rnd()-.5)*880,z=-440+rnd()*775;
-    if(z>RIVER-10)continue;if(Math.abs(z-roadZ(x))<9)continue;if(Math.hypot(x-POL.x,z-POL.z)<POL.r)continue;if(SITE_CLEAR(x,z,3))continue;
+    if(z>RIVER-10)continue;if(Math.abs(z-roadZ(x))<9)continue;if(Math.abs(z-308)<8)continue;if(Math.hypot(x-POL.x,z-POL.z)<POL.r)continue;if(SITE_CLEAR(x,z,3))continue;
     const h=H(x,z);if(h>52)continue;if(fbm(x*.03+7,z*.03)<.33&&rnd()<.7)continue;n++;
     const s=.75+rnd()*.6,o={x,z,s,h};
     if(h<26&&fbm(x*.012+3,z*.012)>.5&&rnd()<.7){addItem(kBare,Math.floor(rnd()*3),x,h-.15,z,(11+rnd()*6)*s,rnd()*6.28,.07)}
     else{o.sp=1;const vi=rnd()<.15?2:Math.floor(rnd()*2);addItem(kSpruce,vi,x,h-.2,z,(13+rnd()*7)*s,rnd()*6.28,.03)}gAdd(trees,o)}
-  const B=[];for(let t=0;t<4000&&B.length<560;t++){const x=(rnd()-.5)*860,z=-430+rnd()*760;if(z>RIVER-8||Math.abs(z-roadZ(x))<7)continue;
+  const B=[];for(let t=0;t<4000&&B.length<560;t++){const x=(rnd()-.5)*860,z=-430+rnd()*760;if(z>RIVER-8||Math.abs(z-roadZ(x))<7||Math.abs(z-308)<5)continue;
     if(SITES.some(s=>Math.hypot(x-s.x,z-s.z)<s.r-2))continue;const h=H(x,z);if(h>50)continue;const b={x,z,h,s:.9+rnd()*.7};B.push(b);gAdd(bushes,b);
     const vi=rnd()<.25?2:Math.floor(rnd()*2);addItem(kBush,vi,x,h-.1,z,b.s*(vi==2?3.2:2.6),rnd()*6.28,.1)}
   for(let t=0,c=0;t<3000&&c<460;t++){const x=(rnd()-.5)*870,z=-435+rnd()*770;if(Math.abs(z-roadZ(x))<6||SITES.some(s=>Math.hypot(x-s.x,z-s.z)<s.r))continue;c++;
@@ -477,7 +486,7 @@ const flake=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=3
 const snow=new THREE.Points(snowG,new THREE.PointsMaterial({color:0xffffff,size:.07,map:flake,transparent:true,opacity:.9,depthWrite:false}));snow.frustumCulled=false;scene.add(snow);
 let spx=0,spz=0;
 function updSnow(dt){const dx=P.x-spx,dz=P.z-spz;spx=P.x;spz=P.z;const t=performance.now()/1000;
-  for(let i=0;i<SNOW;i++){const k=i*3;let x=snowP[k]-dx+Math.sin(t*.7+i)*dt*.35,y=snowP[k+1]-dt*(.7+(i%7)*.12),z=snowP[k+2]-dz;
+  for(let i=0;i<SNOW;i++){const k=i*3;let x=snowP[k]-dx+Math.sin(t*.7+i)*dt*.35+dt*WX.k*6,y=snowP[k+1]-dt*(.7+(i%7)*.12)*(1+WX.k*1.5),z=snowP[k+2]-dz;
     if(x<-25)x+=50;else if(x>25)x-=50;if(z<-25)z+=50;else if(z>25)z-=50;if(y<0)y+=20;snowP[k]=x;snowP[k+1]=y;snowP[k+2]=z}
   snowG.attributes.position.needsUpdate=true;snow.position.set(P.x,H(P.x,P.z)-2,P.z)}
 let usePost=false;
@@ -621,12 +630,83 @@ function updPeople(dt){for(const g of people){if(!g.parent)continue;const dx=g.p
   let sum=0;for(const n in u.acts){const a=u.acts[n];a.weight+=((n==u.cur?1:0)-a.weight)*Math.min(1,dt*7);sum+=a.weight}
   for(const n in u.acts){const a=u.acts[n];a.setEffectiveWeight(a.weight/sum)}u.mixer.update(dt)}}
 
+/* ---------- the border: barbed-wire fence, crawl holes, watchtowers with searchlights, the drone ---------- */
+const FZ=308,SEGL=3.2;
+// holes in the fence: crawl = only crouched (wire lifted from below), open = broken section
+const GAPS=[{x:-251,w:2.6,type:'crawl',known:false,n:'Лаз під дротом'},{x:150,w:4.2,type:'open',known:true,n:'Розірваний паркан'}];
+const metal=lam(0x3a3a38,{roughness:.55,metalness:.6}),postM=lam(0x8a8478,{map:detail,roughness:.9});
+const fenceParts=(full)=>{const parts=[];
+  const post=new THREE.CylinderGeometry(.07,.09,2.1,6).translate(-SEGL/2,1.05,0);parts.push({g:post,mat:postM});
+  const ws=[];const hs=full?[.3,.65,1.0,1.35,1.7]:[1.0,1.35,1.7];
+  for(const h of hs){const g=new THREE.BoxGeometry(SEGL,.012,.012);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,p.getY(i)+h-.05*(1-(2*x/SEGL)**2))}ws.push(g)}
+  // barbs: little crosses along each strand
+  for(const h of hs)for(let k=0;k<10;k++){const x=-SEGL/2+(k+.5)*SEGL/10;ws.push(new THREE.BoxGeometry(.012,.07,.012).rotateZ(.7).translate(x,h-.05*(1-(2*x/SEGL)**2),0),new THREE.BoxGeometry(.012,.012,.07).rotateY(.7).translate(x,h-.05*(1-(2*x/SEGL)**2),0))}
+  // concertina coil on top and, on a full section, along the ground
+  const coil=(y,z,r)=>{const pts=[];for(let i=0;i<=120;i++){const t=i/120,a=t*Math.PI*2*9;pts.push(new THREE.Vector3(-SEGL/2+t*SEGL,y+Math.sin(a)*r,z+Math.cos(a)*r))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.008,3)};
+  ws.push(coil(2.05,0,.28));if(full)ws.push(coil(.38,-.9,.36));
+  parts.push({g:mergeGeos(ws),mat:metal});return{parts,w:2}};
+function mergeGeos(gs){const pos=[],nor=[];for(const g0 of gs){const g=g0.index?g0.toNonIndexed():g0;pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return g}
+const kFence=addKind('fence',[fenceParts(true),fenceParts(false)],120,75,90,true,false);
+const fenceZ=x=>FZ+Math.sin(x*.05)*.4;
+const fenceSegs=[];
+function gapAt(x){return GAPS.find(g=>Math.abs(x-g.x)<g.w/2)}
+for(let x=-446;x<446;x+=SEGL){const cx=x+SEGL/2,g=GAPS.find(q=>Math.abs(cx-q.x)<SEGL/2+q.w/2-.2);if(g&&g.type=='open')continue;
+  const z=fenceZ(cx);_p4.set(cx,H(cx,z),z);_q4.identity();_s4.set(1,1,1);_m4.compose(_p4,_q4,_s4);
+  const it={x:cx,z,k:kFence,vi:g?1:0,m:_m4.toArray(new Float32Array(16))};kFence.items.push(it);gAdd(decor,it);fenceSegs.push(it)}
+// a fallen post at the broken section, signs along the fence
+{const g=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,2.1,6),postM);g.position.set(151,H(151,FZ)+.12,FZ+.6);g.rotation.z=Math.PI/2.2;g.castShadow=true;scene.add(g)}
+const signTex=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#e9e4d6';x.fillRect(0,0,512,256);x.strokeStyle='#b5121b';x.lineWidth=18;x.strokeRect(9,9,494,238);
+  x.fillStyle='#b5121b';x.font='800 50px Rubik,sans-serif';x.textAlign='center';x.fillText('ПРИКОРДОННА',256,92);x.fillText('ЗОНА',256,150);x.fillStyle='#222';x.font='700 30px Rubik,sans-serif';x.fillText('Прохід заборонено',256,212);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
+for(let x=-420;x<=420;x+=70){if(gapAt(x))continue;const z=fenceZ(x)-.06,g=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),lam(0xffffff,{map:signTex,roughness:.6}));g.position.set(x,H(x,z)+1.25,z);g.rotation.y=Math.PI;scene.add(g)}
+// cut a new hole with wire cutters
+function cutFence(x){const seg=fenceSegs.find(s=>Math.abs(s.x-x)<SEGL/2+.01);if(!seg)return false;
+  kFence.items.splice(kFence.items.indexOf(seg),1);const a=decor.get(gk(seg.x,seg.z));if(a)a.splice(a.indexOf(seg),1);fenceSegs.splice(fenceSegs.indexOf(seg),1);
+  GAPS.push({x:seg.x,w:SEGL-.4,type:'open',known:true,n:'Твоя дірка'});updDecor(true);return true}
+// watchtowers: a guard on top by day, a sweeping searchlight at night
+const beamTex=(()=>{const cv=document.createElement('canvas');cv.width=64;cv.height=256;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'rgba(255,250,220,.9)');g.addColorStop(.35,'rgba(255,250,220,.45)');g.addColorStop(1,'rgba(255,250,220,0)');x.fillStyle=g;x.fillRect(0,0,64,256);return new THREE.CanvasTexture(cv)})();
+const poolTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,248,215,.85)');g.addColorStop(.6,'rgba(255,248,215,.35)');g.addColorStop(1,'rgba(255,248,215,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(cv)})();
+const TOWERS=[];
+function mkTower(x,z,base){const g=new THREE.Group(),wd=lam(0x4e3e2c,{map:plank}),h=H(x,z);
+  [[-1.2,-1.2],[1.2,-1.2],[-1.2,1.2],[1.2,1.2]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,7,6),wd);l.position.set(a,3.5,b);g.add(l)});
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(3,.15,3),wd);pl.position.y=7;g.add(pl);
+  [[0,1.45,3,.08],[0,-1.45,3,.08]].forEach(([a,b,w,d])=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w,1,d),wd);r.position.set(a,7.55,b);g.add(r)});
+  const rf=new THREE.Mesh(new THREE.ConeGeometry(2.4,1.2,4),lam(0x3a3632,{map:shingle}));rf.position.y=9.6;rf.rotation.y=Math.PI/4;g.add(rf);
+  for(let i=0;i<8;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.9,.06,.12),wd);s.position.set(0,.6+i*.8,1.3);g.add(s)}
+  const lamp=new THREE.Group();lamp.position.set(0,8.4,0);const hous=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.45,10).rotateX(Math.PI/2),metal);lamp.add(hous);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.24,12),new THREE.MeshBasicMaterial({color:0xfff6d0}));lens.position.z=.23;lamp.add(lens);
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(3,60,20,1,true).translate(0,-30,0).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:beamTex,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));
+  beam.position.z=.2;lamp.add(beam);g.add(lamp);
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(5,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:poolTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));scene.add(pool);
+  g.traverse(m=>{if(m.isMesh&&m!==beam&&m!==lens){m.castShadow=true;m.receiveShadow=true}});g.position.set(x,h,z);scene.add(g);boxes.push({x0:x-1.5,x1:x+1.5,z0:z-1.5,z1:z+1.5});
+  const t={x,z,h,g,lamp,beam,pool,base,a:base,ph:rnd()*6,guard:null,alertT:0};TOWERS.push(t);return t}
+mkTower(-180,301,Math.PI*.15);mkTower(140,300,-Math.PI*.1);
+// drone of the border guards: patrols the strip at night with a light under it
+const DRONE=(()=>{const g=new THREE.Group(),bm=lam(0x2a2c2e,{roughness:.4,metalness:.4});const body=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.5),bm);g.add(body);
+  const rot=[];[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.6,.04,.06),bm);arm.position.set(a*.3,0,b*.3);arm.rotation.y=a*b>0?-Math.PI/4:Math.PI/4;g.add(arm);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.01,12),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.45}));r.position.set(a*.5,.08,b*.5);g.add(r);rot.push(r)});
+  const red=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xff2020}));red.position.set(0,-.1,.26);g.add(red);
+  const grn=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0x30ff60}));grn.position.set(0,-.1,-.26);g.add(grn);
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(6,24,16,1,true).translate(0,-12,0),new THREE.MeshBasicMaterial({map:beamTex,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));beam.rotation.x=Math.PI;beam.position.y=-.1;
+  beam.material.map=beamTex;g.add(beam);
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(7,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:poolTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));scene.add(pool);
+  scene.add(g);return{g,rot,red,grn,beam,pool,x:0,z:270,t:0,alertT:0,on:false}})();
+// the road checkpoint gets concertina wire, anti-tank hedgehogs and a stop sign
+{const cz=roadZ(0);const hedge=()=>{const g=new THREE.Group(),m=lam(0x4a3a30,{roughness:.7,metalness:.5});for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.12),m);b.rotation.set(i==0?0:i==1?0:Math.PI/2,i==1?Math.PI/2:0,i==2?0:.6);g.add(b)}
+    const b2=new THREE.Mesh(new THREE.BoxGeometry(.12,1.6,.12),m);b2.rotation.z=.6;g.add(b2);g.traverse(o=>o.castShadow=true);return g};
+  [[-22,-3],[-24,3],[30,-2.5],[33,2.8],[-5,12],[18,12]].forEach(([x,o])=>{const h=hedge();const z=roadZ(x)+o;h.position.set(x,H(x,z)+.55,z);h.rotation.y=rnd()*3;scene.add(h)});
+  const coilG=(()=>{const pts=[];for(let i=0;i<=200;i++){const t=i/200,a=t*Math.PI*2*16;pts.push(new THREE.Vector3(-6+t*12,.45+Math.sin(a)*.42,Math.cos(a)*.42))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),400,.01,3)})();
+  [[-30,-6.5],[38,-6],[-30,6.5],[38,6.2]].forEach(([x,o])=>{const c=new THREE.Mesh(coilG,metal);const z=roadZ(x)+o;c.position.set(x,H(x,z),z);c.rotation.y=Math.atan2(roadZ(x+1)-roadZ(x),1)*-1;scene.add(c)});
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:textTex('БЛОКПОСТ · СТІЙ','#fff','#b5121b',512,256,56)}));const sz=roadZ(-26)-4.5;st.position.set(-26,H(-26,sz)+1.6,sz);st.rotation.y=-Math.PI/2;scene.add(st);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.6,6),metal);pole.position.set(-26,H(-26,sz)+.8,sz);scene.add(pole)}
+
 /* ---------- state ---------- */
 const P={x:0,z:-370,y:0,yaw:0,pitch:0,crouch:false,sprint:false,noise:0,hidden:false,flash:false,moving:false,bob:0};
 let S;
 function freshState(){return{food:80,warm:92,stam:100,time:15,day:1,wanted:0,hits:0,spent:0,reveal:0,q:0,distract:0,petroT:0,
-  inv:{money:1200,mush:0,berry:0,wood:0,salo:1,bread:0,kovb:0,thermo:0,stick:false,flash:false,route:false,journal:false,note:false,parcel:false},
-  f:{annaFed:0,stepanPaid:false,mironDone:false,stepanCalled:false,parcelDone:false,petroOk:false,petroCalled:false,vlad:false,blessed:false},dead:false}}
+  inv:{money:1200,mush:0,berry:0,wood:0,salo:1,bread:0,kovb:0,thermo:0,stick:false,flash:false,route:false,journal:false,note:false,parcel:false,cutters:false},
+  f:{annaFed:0,stepanPaid:false,mironDone:false,stepanCalled:false,parcelDone:false,petroOk:false,petroCalled:false,vlad:false,blessed:false,paraska:false,slavik:false},calm:0,dead:false}}
 S=freshState();
 
 /* ---------- pickups ---------- */
@@ -663,7 +743,7 @@ function addNpc(name,x,z,cfg,dlg,ry=0){const m=person(cfg);m.position.set(x,H(x,
 /* ---------- officers ---------- */
 const officers=[];
 const coneG=new THREE.ConeGeometry(3.2,13,14,1,true).translate(0,-6.5,0).rotateX(-Math.PI/2);
-const coneM=new THREE.MeshBasicMaterial({color:lin(0xfff1b0),transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+const coneM=new THREE.MeshBasicMaterial({color:lin(0xfff1b0),transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,map:beamTex});
 function mkOfficer(kind,way,extra){const m=person(kind=='b'?BRD:UNI);scene.add(m);
   const ind=new THREE.Sprite(new THREE.SpriteMaterial({map:texQ,depthTest:false,transparent:true}));ind.scale.set(.7,.7,1);ind.position.y=2.55;ind.visible=false;m.add(ind);
   const cn=new THREE.Mesh(coneG,coneM);cn.position.set(.3,1.3,.3);cn.rotation.x=.08;m.add(cn);
@@ -679,6 +759,17 @@ function spawnInitial(){officers.forEach(o=>scene.remove(o.m));officers.length=0
   mkOfficer('t',[[-6,roadZ(-6)-7],[8,roadZ(8)-7]]);
   mkOfficer('b',[[-200,315],[-50,322],[100,312],[220,318]]);
   mkOfficer('b',[[210,300],[60,306],[-130,300]]);
+  // extra patrols; some walk in pairs, the second one follows the first
+  const pair=(k,w)=>{const a=mkOfficer(k,w);mkOfficer(k,w,{lead:a,x:w[0][0]+2,z:w[0][1]+2});return a};
+  pair('t',[[-205,-95],[-115,-82],[-108,-175],[-195,-185]]);
+  mkOfficer('t',[[115,-70],[232,-45],[225,40],[128,25]]);
+  pair('t',[[85,-255],[175,-255],[178,-185],[88,-182]]);
+  mkOfficer('t',[[-165,175],[-35,185],[-25,262],[-150,258]]);
+  mkOfficer('t',[[15,205],[125,195],[115,125]]);
+  pair('t',[[-330,-20],[-300,120],[-380,160],[-400,0]]);
+  mkOfficer('t',[[300,-300],[330,-120],[260,60],[320,200]]);
+  mkOfficer('b',[[-330,316],[-150,318]]);
+  pair('b',[[40,317],[235,314]]);
   BUS.x=-300;BUS.dir=1;BUS.stop=0;BUS.spawned=0}
 // bus
 {const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5.4,2.4,2.3),lam(0xf2f2ee));body.position.y=1.5;g.add(body);
@@ -697,7 +788,7 @@ let AC=null;
 function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
   const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.value=.045;
-  s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){AC=null}}
+  s.connect(f);f.connect(g);g.connect(AC.destination);s.start();g.gain.value=0;ambInit()}catch(e){AC=null}}
 function beep(fr,dur,vol=.1,type='sine',at=0){if(!AC)return;try{const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=fr;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
 const whistle=()=>{for(let i=0;i<6;i++)beep(i%2?2300:2600,.08,.05,'square',i*.07)};
@@ -826,6 +917,26 @@ function dIvan(){const o=[];
   o.push(['Ось 300 гривень.',()=>{if(S.inv.money<300)return{t:'Це не гроші, це чайові.',o:[bye]};S.inv.money-=300;S.spent+=300;setTimeout(()=>end('boat'),60);return null}],
     ['А вплав можна?',()=>({t:'Можна. Риби будуть вдячні. Вода зараз плюс три.',o:[bye]})],bye);
   return{t:S.inv.route?'Мирон казав, що прийдеш. Тиса сьогодні сердита. Як і я, коли без сала.':'Хто такий? Я тут рибу ловлю. Вночі. Без вудки. Не питай.',o}}
+function dZhora(){const o=[];
+  if(!S.inv.cutters)o.push([S.inv.money>=400?'Купити кусачки (400 грн)':'Кусачки? (треба 400 грн)',()=>{if(S.inv.money<400)return{t:'Без грошей тільки поради. Порада: заробляй.',o:[bye]};S.inv.money-=400;S.spent+=400;S.inv.cutters=true;
+    return{t:'Німецькі. Ну, як німецькі: з Чопа. Дріт ріже, як масло. Тільки ріж там, де вишки не дивляться, бо дзенькне на всю Тису.',o:[bye]}}]);
+  o.push(['Як тут з дроном?',()=>({t:'Дрон літає з дев\'ятої вечора до п\'ятої ранку. Тепловізор. Тебе бачить, ялинку бачить, а тебе під ялинкою вже ні. Технології, брат.',o:[bye]})]);
+  if(!GAPS[0].known)o.push(['Є інший шлях?',()=>{if(S.inv.money<150)return{t:'Інформація коштує 150. Безкоштовно тільки ТЦК розказує, і то не тобі.',o:[bye]};S.inv.money-=150;S.spent+=150;GAPS[0].known=true;
+    return{t:'Біля старої верби, на захід, де діда Івана хата, кабани підкопали дріт. Пролізеш, якщо пригнешся. Тільки вартовий там ходить, як годинник: туди-сюди.',o:[bye]}}]);
+  o.push(bye);return{t:'Тсс. Я тут не стою. Я взагалі в Польщі на заробітках. Чого треба?',o}}
+function dParaska(){if(S.wanted>0)return{t:'Ой, то ти отой, що палицею махав? Іди, іди. В мене зять у ТЦК, ще подумає, що ми знайомі.',o:[bye]};
+  if(S.f.paraska)return{t:'Гриби вже в банці. А ти тікай, тікай, сину. Тільки шапку вдягни.',o:[bye]};
+  const o=[];if(S.inv.mush>=4)o.push(['Віддати 4 гриби',()=>{S.inv.mush-=4;S.f.paraska=true;S.inv.thermo++;GAPS[0].known=true;S.food=Math.min(100,S.food+10);
+    return{t:'Ой, які білі! На, термос з чаєм. І слухай: під дротом біля верби, на захід від Іванової хати, кабани лаз вирили. Мій покійний Василь там цигарки носив. Кажуть, і досі пахне.',o:[bye]}}]);
+  o.push(['Що тут робите?',()=>({t:'Гриби збираю. Сорок років. Бачила і радянських прикордонників, і наших, і оцих нових. Гриби одні й ті самі, а прикордонники міняються.',o:[bye]})]);
+  o.push(bye);return{t:'Ти не бачив тут білих? Я вже мішок назбирала, а все мало. Принесеш чотири, віддячу. По-грибному.',o}}
+function dSlavik(){if(S.wanted>0)return{t:'Слухай, я тебе не бачив. Але ти вже трохи знаменитість, так що рацію я все-таки ввімкну. Біжи.',o:[['Бігти',()=>{alertAt(P.x,P.z,2);return null}]]};
+  if(S.f.slavik)return{t:'Я на перерві. Перерва в мене до кінця війни.',o:[bye]};
+  const o=[];if(S.inv.kovb>0)o.push(['Пригостити ковбасою',()=>{S.inv.kovb--;S.f.slavik=true;S.reveal=90;return{t:'О, «Докторська»! Ну, тоді дивись: я тобі нічого не казав, але маршрути наших у мене в телефоні. Глянь на мапу, поки я їм. Хвилини півтори.',o:[bye]}}]);
+  if(S.inv.money>=300)o.push(['Дати 300 грн, щоб «не помітив»',()=>{S.inv.money-=300;S.spent+=300;S.f.slavik=true;S.calm=150;return{t:'Я нічого не беру. Я позичаю. Без повернення. Хлопцям скажу, що в лісі ведмідь, хай пару хвилин не ходять, де темно.',o:[bye]}}]);
+  o.push(['Чого ти тут сидиш?',()=>({t:'План по повістках виконав ще в понеділок. Тепер сиджу біля вогню, щоб не перевиконати. За перевиконання дадуть ще один план.',o:[bye]})]);
+  o.push(bye);return{t:'Ти тільки не тікай одразу. Я ТЦК, але неофіційно. Тобто зараз я просто чоловік біля вогнища.',o}}
+
 function alertAt(x,z,n){officers.filter(o=>o.down<=0).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,n).forEach(o=>{o.st='inv';o.tx=x;o.tz=z});
   log('Хтось подзвонив куди треба. Патрулі йдуть сюди.','d')}
 
@@ -840,6 +951,10 @@ addNpc('Мисливець Богдан',-248,-48,{camo:CAMO_H,hat:'hat',hatCol:
 addNpc('Блогер Влад',122,-214,{top:0xe0582a,pants:0x2a2f3a,hair:0xd8c070,cam:true,bag:0x222222},dVlad,2.4);
 addNpc('Сусід Петро',-134,-145,{top:0x6a5a3a,pants:0x2e2e2e,hat:'cap',hatCol:0x2a3a5a},dPetro,-.6);
 addNpc('Дід Іван',-262,334,{top:0x3a3a30,pants:0x2a2a24,coat:true,hat:'hat',hatCol:0x2a2a24,beard:0xd8d8d0},dIvan,Math.PI*.9);
+addNpc('Контрабандист Жора',204,294,{top:0x2c3036,pants:0x22242a,hat:'beanie',hatCol:0x1a1a1a,beard:0x2a2018,bag:0x3a3a2a},dZhora,Math.PI*.2);
+addNpc('Грибниця Параска',-22,-112,{fem:1,top:0x4a5a3a,pants:0x3a2a22,coat:true,hat:'kerchief',hatCol:0x2a4a8a},dParaska,.5);
+addNpc('Славік (ТЦК, на перерві)',-205,36,{camo:CAMO_T,top:0x9a9a80,pants:0x9a9a80,hat:'cap',hatCol:0x464a30,beard:0x3a2a1a},dSlavik,1.2);
+addFire(-203,38.5,Infinity);
 
 /* ---------- visibility ---------- */
 let light=1;
@@ -848,7 +963,7 @@ function blocked(ax,az,bx,bz){const dx=bx-ax,dz=bz-az,d=Math.hypot(dx,dz),n=Math
     const a=trees.get(gk(x,z));if(a)for(const tr of a)if(tr.sp&&(tr.x-x)**2+(tr.z-z)**2<1.7){if(++hits>=2)return true;break}}
   return false}
 function visRange(chasing){let r=12+36*light;if(light<.5){if(P.flash)r=Math.max(r,44);if(fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<6))r+=22}
-  if(P.crouch)r*=.55;if(P.sprint)r*=1.2;if(chasing)r*=1.6;if(P.hidden)r=Math.min(r,3.5);return r}
+  r*=1-.45*WX.k;if(P.crouch)r*=.55;if(P.sprint)r*=1.2;if(chasing)r*=1.6;if(P.hidden)r=Math.min(r,3.5);return r}
 function canSee(o,d,dx,dz){const r=visRange(o.st=='chase');if(d>r)return false;
   if(d>2.5&&(dx*Math.sin(o.ry)+dz*Math.cos(o.ry))/d<.45)return false;return !blocked(o.x,o.z,P.x,P.z)}
 
@@ -865,20 +980,22 @@ function updOfficer(o,dt){o.bark-=dt;
     log('ТЦК підвівся: «Ну все, тепер це особисте!»','d')}return}
   const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz);
   const see=d<70&&canSee(o,d,dx,dz);
-  if(see){o.sus+=dt*(.45+2.6*Math.max(0,1-d/visRange()))}else o.sus=Math.max(0,o.sus-dt*.22);
+  if(see){o.sus+=dt*(.45+2.6*Math.max(0,1-d/visRange()))*(S.calm>0&&light<.6?.4:1)}else o.sus=Math.max(0,o.sus-dt*.22);
+  if(o.lead&&o.lead.down<=0){if(o.lead.st=='chase'&&o.st!='chase'){o.sus=1;startChase(o)}else if(o.st=='chase'&&o.lead.st!='chase'){o.lead.sus=1;startChase(o.lead)}}
   if(see&&o.sus>=1)startChase(o);
   else if(see&&o.sus>.3&&o.st=='patrol'){o.st='inv';o.tx=P.x;o.tz=P.z}
   if(!see&&o.st=='patrol'&&d<P.noise){o.st='inv';o.tx=P.x+(rnd()-.5)*8;o.tz=P.z+(rnd()-.5)*8}
   let tx,tz,sp;
-  if(o.st=='patrol'){const w=o.way[o.wi];tx=w[0];tz=w[1];sp=2;if(Math.hypot(tx-o.x,tz-o.z)<1.5)o.wi=(o.wi+1)%o.way.length}
+  if(o.st=='patrol'&&o.lead&&o.lead.down<=0&&o.lead.st=='patrol'){const L=o.lead;tx=L.x-Math.sin(L.ry)*1.6+Math.cos(L.ry)*1.3;tz=L.z-Math.cos(L.ry)*1.6-Math.sin(L.ry)*1.3;sp=Math.hypot(tx-o.x,tz-o.z)>3?2.8:2}
+  else if(o.st=='patrol'){const w=o.way[o.wi];tx=w[0];tz=w[1];sp=2;if(Math.hypot(tx-o.x,tz-o.z)<1.5)o.wi=(o.wi+1)%o.way.length}
   else if(o.st=='inv'){tx=o.tx;tz=o.tz;sp=3.3;if(Math.hypot(tx-o.x,tz-o.z)<2){o.st='search';o.search=9}}
   else if(o.st=='search'){o.search-=dt;o.wt-=dt;if(o.wt<=0){o.wx=o.tx+(rnd()-.5)*16;o.wz=o.tz+(rnd()-.5)*16;o.wt=2.5}tx=o.wx;tz=o.wz;sp=2.4;if(o.search<=0){o.st='patrol';o.sus=0}}
   else{if(see){o.lost=0;o.tx=P.x;o.tz=P.z}else o.lost+=dt;tx=o.tx;tz=o.tz;sp=5.3+.35*S.wanted;
     if(o.lost>4.5){o.st='search';o.search=12;log('Здається, тебе загубили.')}}
   if(d<1.3&&(o.st=='chase'||see)){end('caught');return}
   const ddx=tx-o.x,ddz=tz-o.z,dd=Math.hypot(ddx,ddz);
-  if(dd>.4){const a=Math.atan2(ddx,ddz);o.ry+=wrapA(a-o.ry)*Math.min(1,dt*5);const st=Math.min(dd,sp*dt);o.x+=Math.sin(o.ry)*st;o.z+=Math.cos(o.ry)*st;collide(o,.35);o.ph+=dt*sp*2.6;setAnim(o.m,sp>3.6?'run':'walk',sp)}
-  else{o.ry+=dt*.6;setAnim(o.m,'idle')}
+  if(dd>.4){const a=Math.atan2(ddx,ddz);o.ry+=wrapA(a-o.ry)*Math.min(1,dt*5);const st=Math.min(dd,sp*dt);o.x+=Math.sin(o.ry)*st;o.z+=Math.cos(o.ry)*st;collide(o,.35);o.ph+=dt*sp*2.6;o.moving=true;setAnim(o.m,sp>3.6?'run':'walk',sp)}
+  else{o.ry+=dt*.6;o.moving=false;setAnim(o.m,'idle')}
   o.m.position.set(o.x,H(o.x,o.z),o.z);o.m.rotation.y=o.ry;
   o.ind.visible=o.st!='patrol'||o.sus>.05;o.ind.material.map=o.st=='chase'?texX:texQ;
   o.cn.visible=light<.45}
@@ -928,7 +1045,7 @@ const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===J.id){J.id=nul
 tl.addEventListener('touchend',tEnd);tl.addEventListener('touchcancel',tEnd);
 document.querySelectorAll('#touch button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!playing||S.dead)return;const a=b.dataset.a;
   if(a=='pause'){setPause(!paused);return}if(paused||inDlg)return;
-  ({act:interact,hit:strike,eat,fire:makeFire,lamp:toggleLamp,crouch:()=>{P.crouch=!P.crouch},map:()=>{mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}})[a]();updHud()}));
+  ({act:interact,hit:strike,eat,fire:makeFire,lamp:toggleLamp,run:()=>{P.runT=!P.runT},crouch:()=>{P.crouch=!P.crouch;if(P.crouch)P.runT=false},map:()=>{mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}})[a]();updHud()}));
 function setPause(v){if(v){J.id=null;J.x=J.y=0;joy.style.display='none';LK.id=null}paused=v;$('pause').classList.toggle('on',v);if(v){try{document.exitPointerLock()}catch(e){}}else lock()}
 $('resume').onclick=()=>setPause(false);
 
@@ -937,9 +1054,11 @@ let focus=null;
 function findFocus(){focus=null;let best=1e9;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
   const test=(o,x,z,r)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<r&&(d<1.2||(dx*fx+dz*fz)/d>.5)&&d<best){best=d;focus=o}};
   pickups.forEach(p=>{if(!p.taken)test(p,p.x,p.z,2.6)});npcs.forEach(n=>test(n,n.x,n.z,3.6));
+  if(!focus&&S.inv.cutters&&Math.abs(P.z-fenceZ(P.x))<1.8&&!gapAt(P.x)&&Math.abs(P.x)<440)focus={cut:true};
   const p=$('prompt');if(!focus){p.style.display='none';return}
-  p.style.display='block';p.textContent=(TOUCH?'Дія — ':'E — ')+(focus.dlg?'говорити: '+focus.name:'підібрати: '+{mush:'гриби',wood:'дрова',berry:'ягоди',journal:'журнал лісника'}[focus.type])}
+  p.style.display='block';p.textContent=(TOUCH?'Дія — ':'E — ')+(focus.cut?'перекусити дріт':focus.dlg?'говорити: '+focus.name:'підібрати: '+{mush:'гриби',wood:'дрова',berry:'ягоди',journal:'журнал лісника'}[focus.type])}
 function interact(){if(!focus)return;
+  if(focus.cut){if(cutFence(P.x)){P.noiseBurst=22;beep(2600,.05,.08,'square');beep(2200,.05,.06,'square',.12);log('Дзень! Дріт перекушено. Дзенькнуло на пів кордону.','d');alertAt(P.x,P.z,1)}focus=null;return}
   if(focus.dlg){openDlg(focus.name,focus.dlg());return}
   focus.taken=true;focus.m.visible=false;beep(660,.08,.06);
   if(focus.type=='journal'){S.inv.journal=true;log('Журнал лісника у тебе. На обкладинці написано: «Зайці, дрова, ТЦК».');if(S.q==2)setQ(3);return}
@@ -986,7 +1105,7 @@ $('again').onclick=reset;
 
 /* ---------- hot reload state ---------- */
 {const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('fx').style.setProperty('--grain',`url(${cv.toDataURL()})`)}
-window.__g={P,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
+window.__g={P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
 try{window.claude?.hot?.snapshot(()=>({S,p:[P.x,P.z,P.yaw]}))}catch(e){}
 
 /* ---------- map ---------- */
@@ -1003,6 +1122,9 @@ const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=900;
   x.fillStyle='#e6ebee';x.font='800 20px Rubik';x.textAlign='right';x.fillText('→ Говерла',890,290);
   x.textAlign='left';x.font='800 26px Rubik';x.fillText('Пн ↑',14,34)}
 function drawMap(){const c=$('mapc').getContext('2d');c.drawImage(mapBase,0,0);
+  c.strokeStyle='rgba(200,200,200,.8)';c.lineWidth=2;c.setLineDash([3,4]);c.beginPath();c.moveTo(4,FZ+450);c.lineTo(896,FZ+450);c.stroke();c.setLineDash([]);
+  c.font='700 15px Rubik,sans-serif';c.textAlign='center';GAPS.forEach(g=>{if(!g.known)return;c.fillStyle='#7fffa0';c.beginPath();c.arc(g.x+450,FZ+450,6,0,7);c.fill();c.fillText(g.n,g.x+450,FZ+450-10)});
+  TOWERS.forEach(t=>{c.fillStyle='#ffcf6a';c.fillRect(t.x+450-4,t.z+450-4,8,8)});
   if(S.inv.route){c.strokeStyle='#3cff7a';c.lineWidth=4;c.setLineDash([10,8]);c.beginPath();ROUTE.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]+450,p[1]+450));c.stroke();c.setLineDash([])}
   if(S.reveal>0){c.fillStyle='#ff3b50';officers.forEach(o=>{c.beginPath();c.arc(o.x+450,o.z+450,6,0,7);c.fill()});c.fillRect(BUS.x+450-8,roadZ(BUS.x)+450-4,16,8)}
   {const o=objective();c.fillStyle='#ffd34d';c.strokeStyle='#000';c.lineWidth=3;c.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=i*Math.PI/5-Math.PI/2;c.lineTo(o.x+450+Math.cos(a)*r,o.z+450+Math.sin(a)*r)}c.closePath();c.stroke();c.fill()}
@@ -1015,9 +1137,9 @@ function updHud(){bar(hud.F,S.food,25);bar(hud.W,S.warm,25);bar(hud.S,S.stam,15)
   const h=Math.floor(S.time),m=Math.floor((S.time-h)*60);$('clock').firstChild.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
   $('clock').lastChild.textContent=`День ${S.day}`+(S.wanted?'':'');
   const I=S.inv,parts=[`${I.money} грн`];if(I.salo)parts.push(`сало ×${I.salo}`);if(I.bread)parts.push(`хліб ×${I.bread}`);if(I.mush)parts.push(`гриби ×${I.mush}`);
-  if(I.berry)parts.push(`ягоди ×${I.berry}`);if(I.wood)parts.push(`дрова ×${I.wood}`);if(I.kovb)parts.push(`ковбаса ×${I.kovb}`);if(I.thermo)parts.push(`термос ×${I.thermo}`);if(I.journal)parts.push('журнал');if(I.note)parts.push('записка');if(I.parcel)parts.push('передача');if(I.stick)parts.push('палиця');if(I.flash)parts.push(P.flash?'ліхтарик (ввімк.)':'ліхтарик');
+  if(I.berry)parts.push(`ягоди ×${I.berry}`);if(I.wood)parts.push(`дрова ×${I.wood}`);if(I.kovb)parts.push(`ковбаса ×${I.kovb}`);if(I.thermo)parts.push(`термос ×${I.thermo}`);if(I.journal)parts.push('журнал');if(I.note)parts.push('записка');if(I.parcel)parts.push('передача');if(I.stick)parts.push('палиця');if(I.cutters)parts.push('кусачки');if(I.flash)parts.push(P.flash?'ліхтарик (ввімк.)':'ліхтарик');
   $('inv').innerHTML=(S.wanted?`<div id="want">Розшук: ${'★'.repeat(S.wanted)}</div>`:'')+parts.join(' · ')+(P.crouch?'<div>пригнувся</div>':'');
-  $('hid').style.display=P.hidden?'block':'none';$('bC').classList.toggle('on',P.crouch);$('touch').querySelector('[data-a=lamp]').classList.toggle('on',P.flash);
+  $('hid').style.display=P.hidden?'block':'none';$('bC').classList.toggle('on',P.crouch);updCtx();
   // compass
   let html='';const marks=[['Пн',0,-1,'c'],['Сх',1,0,'c'],['Пд',0,1,'c'],['Зх',-1,0,'c']].map(a=>({n:a[0],a:Math.atan2(-a[1],-a[2]),c:a[3]}));
   PLACES.forEach(p=>{if(p.g||Math.hypot(p.x-P.x,p.z-P.z)<230)marks.push({n:p.n,a:Math.atan2(-(p.x-P.x),-(p.z-P.z)),c:p.g?'g':''})});
@@ -1039,12 +1161,12 @@ function updEnv(dt){const ang=(S.time-6)/12*Math.PI,el=Math.sin(ang);light=sm((e
   sky.position.copy(cam.position);stars.position.copy(cam.position);stars.material.opacity=Math.max(0,1-light*1.8);
   moon.position.copy(cam.position).addScaledVector(moonV,900);moon.material.opacity=Math.max(0,1-light*1.5);
   envTimer-=dt;if(envTimer<=0||Math.abs(sunV.y-lastSunY)>.04){envTimer=5;lastSunY=sunV.y;updEnvMap()}
-  scene.environmentIntensity=.12+.55*light;
+  scene.environmentIntensity=.22+.45*light;
   cB.copy(COL.nB).lerp(COL.dB,light).lerp(COL.duskB,dusk*.55);fog.color.copy(cB);
-  fog.density=lerp(.0105,Q=='hi'?.0036:.0048,light);FAR.uHaze.value.copy(cB);FAR.uHazeK.value=lerp(.0018,.0011,light);
-  cA.copy(COL.nT).lerp(COL.dT,light).lerp(COL.duskT,dusk*.35);hemi.color.copy(cA).lerp(COL.dB,.55);hemi.groundColor.copy(COL.gnd);hemi.intensity=.35+1.25*light;
+  fog.density=lerp(.0105,Q=='hi'?.0036:.0048,light)*(1+2.2*WX.k);coneM.opacity=.05+.1*(1-light);FAR.uHaze.value.copy(cB);FAR.uHazeK.value=lerp(.0018,.0011,light);
+  cA.copy(COL.nT).lerp(COL.dT,light).lerp(COL.duskT,dusk*.35);hemi.color.copy(cA).lerp(COL.dB,.55);hemi.groundColor.copy(COL.gnd);hemi.intensity=.62+1.0*light;R.toneMappingExposure=.82+.45*(1-light);
   const useSun=el>-.03,dir=useSun?sunV:moonV;
-  if(useSun){sun.color.copy(COL.warm).lerp(COL.red,dusk*.8);sun.intensity=3.4*sm((el+.03)/.25)}else{sun.color.copy(COL.moon);sun.intensity=.5}
+  if(useSun){sun.color.copy(COL.warm).lerp(COL.red,dusk*.8);sun.intensity=3.4*sm((el+.03)/.25)}else{sun.color.copy(COL.moon);sun.intensity=1.1}
   const sx=Math.round(P.x/2)*2,sz=Math.round(P.z/2)*2,sy=H(sx,sz);
   sun.position.set(sx+dir.x*240,sy+dir.y*240,sz+dir.z*240);sun.target.position.set(sx,sy,sz);
   // impostors share the lighting of the real trees
@@ -1056,6 +1178,86 @@ function updEnv(dt){const ang=(S.time-6)/12*Math.PI,el=Math.sin(ang);light=sm((e
   gT.value+=dt;updGrass();updSnow(dt);updDecor()}
 const _c2=new THREE.Color();
 
+/* ---------- border logic, drone, towers, weather ---------- */
+let fenceMsgT=0;
+function fencePass(x){const g=gapAt(x);return g&&(g.type!='crawl'||P.crouch)}
+function fenceBlock(ox,oz){if(Math.abs(P.x)>446)return;const fz=fenceZ(P.x),s0=Math.sign(oz-fz)||1,inBand=Math.abs(P.z-fz)<.45,crossed=Math.sign(P.z-fz)!=s0;
+  if((inBand||crossed)&&!fencePass(P.x)){P.z=fz+s0*.46;if(fenceMsgT<=0){fenceMsgT=6;const g=gapAt(P.x);
+      log(g?'Лаз низький. Пригнись, щоб пролізти під дротом.':S.inv.cutters?'Колючий дріт. Кусачки в тебе є: підійди й натисни «Дія».':'Колючий дріт. Треба шукати лаз або кусачки.')}}
+  else if(inBand){const g=gapAt(P.x);if(g&&!g.known){g.known=true;log('Ти знайшов лаз під дротом. Запам\'ятай це місце.','r')}}}
+function seenBy(x,z,eyeH,range){const d=Math.hypot(P.x-x,P.z-z);if(d>range||P.hidden)return false;return !blocked(x,z,P.x,P.z)}
+function updTowers(dt){const nightK=1-light;
+  for(const t of TOWERS){t.ph+=dt*.35;t.a=t.base+Math.sin(t.ph)*.9;t.lamp.rotation.set(-.22,t.a,0);const on=nightK>.35;t.beam.visible=t.pool.visible=on;
+    const dx=Math.sin(t.a),dz=Math.cos(t.a),L=36;const px=t.x+dx*L,pz=t.z+dz*L;t.pool.position.set(px,H(px,pz)+.15,pz);t.beam.material.opacity=.11*nightK;t.pool.material.opacity=.6*nightK;
+    t.alertT-=dt;
+    // the beam sees what it lights; by day the guard on top just looks along the fence
+    const vx=P.x-t.x,vz=P.z-t.z,vd=Math.hypot(vx,vz);if(vd<1)continue;const ang=Math.abs(wrapA(Math.atan2(vx,vz)-t.a));
+    const hit=on?(ang<.16&&vd<62):(ang<.5&&vd<38&&!P.crouch);
+    if(hit&&!P.hidden&&!blocked(t.x,t.z,P.x,P.z)&&t.alertT<=0){t.alertT=12;alertAt(P.x,P.z,3);whistle();log(on?'Прожектор вихопив тебе з темряви! Прикордонники біжать.':'Вартовий на вишці тебе помітив!','d');
+      officers.filter(o=>o.kind=='b'&&o.down<=0&&Math.hypot(o.x-P.x,o.z-P.z)<70).slice(0,2).forEach(o=>{o.sus=1;startChase(o)})}}}
+function updDrone(dt){const D=DRONE,on=S.time>=21||S.time<5;D.g.visible=D.pool.visible=on;D.on=on;if(!on)return;D.t+=dt*.045;
+  D.x=Math.sin(D.t)*360;D.z=262+Math.sin(D.t*2.3)*38;const y=H(D.x,D.z)+24;D.g.position.set(D.x,y+Math.sin(D.t*40)*.15,D.z);D.g.rotation.y=Math.atan2(Math.cos(D.t)*360,Math.cos(D.t*2.3)*2.3*38);
+  D.rot.forEach(r=>r.rotation.y+=dt*60);const bl=Math.sin(performance.now()*.008)>0;D.red.visible=bl;D.grn.visible=!bl;
+  D.pool.position.set(D.x,H(D.x,D.z)+.15,D.z);D.alertT-=dt;
+  const d=Math.hypot(P.x-D.x,P.z-D.z);if(AC&&d<70)droneBuzz(1-d/70);
+  // thermal camera: trees above you hide you, crouching helps
+  const cover=gNear(trees,P.x,P.z).some(t=>t.sp&&Math.hypot(t.x-P.x,t.z-P.z)<3.2);
+  if(d<(P.crouch?5:8)&&!cover&&!P.hidden&&D.alertT<=0){D.alertT=15;alertAt(P.x,P.z,3);log('Дрон завис над тобою. Тепловізор не обдуриш, тільки ялинкою.','d');
+    officers.filter(o=>o.down<=0&&Math.hypot(o.x-P.x,o.z-P.z)<90).slice(0,2).forEach(o=>{o.sus=1;startChase(o)})}}
+// weather: now and then a snowstorm rolls in; it hides you but freezes you
+function updWeather(dt){WX.t-=dt;if(WX.t<=0){if(WX.storm){WX.storm=0;WX.t=160+rnd()*200;log('Хуртовина вщухла. Видно знову далеко. І тебе теж.')}else{WX.storm=1;WX.t=60+rnd()*50;log('Почалась хуртовина. Нічого не видно: ні тебе, ні тобі.','r')}}
+  WX.k+=((WX.storm?1:0)-WX.k)*Math.min(1,dt*.3)}
+
+/* ---------- audio ambience ---------- */
+let AMB=null;
+function ambInit(){if(!AC||AMB)return;try{const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=(f,type,fr,q)=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=fr;if(q)fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start();return{g,fl}};
+  AMB={nb,wind:src(0,'lowpass',420),river:src(0,'bandpass',700,.6),buzz:null,birdT:3,owlT:20};
+  const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=190;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=AC.createGain();g.gain.value=0;o.connect(f);f.connect(g);g.connect(AC.destination);o.start();AMB.buzz=g}catch(e){AMB=null}}
+function droneBuzz(v){if(AMB)AMB.buzz.gain.setTargetAtTime(v*.05,AC.currentTime,.1)}
+function noiseHit(dur,fr,vol,pan=0,type='lowpass'){if(!AMB)return;try{const t=AC.currentTime,s=AC.createBufferSource();s.buffer=AMB.nb;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fr;const g=AC.createGain();
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);const p=AC.createStereoPanner?AC.createStereoPanner():null;s.connect(f);f.connect(g);if(p){p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(AC.destination)}else g.connect(AC.destination);s.start(t,Math.random());s.stop(t+dur)}catch(e){}}
+function chirp(pan){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),p=AC.createStereoPanner();const f0=2400+Math.random()*1800;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.5,t+.08);
+  g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);p.pan.value=pan;o.connect(g);g.connect(p);p.connect(AC.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+function updAudio(dt){if(!AMB)return;const t=AC.currentTime;
+  AMB.wind.g.gain.setTargetAtTime(.03+.05*WX.k+.015*Math.sin(t*.3),t,.5);AMB.wind.fl.frequency.setTargetAtTime(380+300*WX.k+120*Math.sin(t*.17),t,.5);
+  const rv=Math.max(0,1-Math.abs(P.z-RIVER)/90);AMB.river.g.gain.setTargetAtTime(rv*rv*.09,t,.4);
+  if(!(DRONE.on&&Math.hypot(P.x-DRONE.x,P.z-DRONE.z)<70))AMB.buzz.gain.setTargetAtTime(0,t,.2);
+  AMB.birdT-=dt;if(AMB.birdT<=0){AMB.birdT=1.5+Math.random()*5;if(light>.6&&!WX.storm){const pn=Math.random()*2-1;for(let i=0;i<2+Math.random()*4;i++)setTimeout(()=>chirp(pn),i*140)}}
+  AMB.owlT-=dt;if(AMB.owlT<=0){AMB.owlT=18+Math.random()*25;if(light<.3){beep(400,.35,.03,'sine');beep(380,.5,.03,'sine',.5)}}}
+// footsteps of the player, and of recruiters nearby so you hear them coming
+let stepPh=0;
+function stepSound(sprint){const onRoad=Math.abs(P.z-roadZ(P.x))<4.5,wet=P.z>RIVER-12;noiseHit(sprint?.09:.07,wet?2400:onRoad?1600:650,(sprint?.11:P.crouch?.025:.06)*(1+WX.k*.3),0,wet?'bandpass':'lowpass')}
+function officerSounds(dt){for(const o of officers){if(o.down>0)continue;const dx=o.x-P.x,dz=o.z-P.z,d=Math.hypot(dx,dz);if(d>30)continue;
+  const pan=-Math.sin(wrapA(Math.atan2(-dx,-dz)-P.yaw)),v=(1-d/30);
+  o.stepT=(o.stepT||0)-dt*(o.moving?(o.st=='chase'?3.2:1.8):0);if(o.stepT<=0&&o.moving){o.stepT=1;noiseHit(.06,800,.07*v*v,pan)}
+  o.radioT=(o.radioT??(3+rnd()*8))-dt;if(o.radioT<=0){o.radioT=7+rnd()*10;noiseHit(.5,1800,.05*v,pan,'bandpass');setTimeout(()=>beep(1250,.06,.04*v),520)}}}
+
+/* ---------- threat indicators (like the detection arrows in stealth games) ---------- */
+const thr=$('thr'),thx=thr.getContext('2d');
+function drawThreats(){const W=thr.clientWidth,Hh=thr.clientHeight,dpr=Math.min(2,devicePixelRatio);if(thr.width!=Math.round(W*dpr)){thr.width=Math.round(W*dpr);thr.height=Math.round(Hh*dpr)}
+  thx.setTransform(dpr,0,0,dpr,0,0);thx.clearRect(0,0,W,Hh);if(!playing||S.dead)return;const cx=W/2,cy=Hh/2,R=Math.min(W,Hh)*.24;let near=null,nd=1e9;
+  const mark=(x,z,sus,chase,kind)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<nd&&kind!='drone'){nd=d;near={d,chase}}
+    const r=wrapA(Math.atan2(-dx,-dz)-P.yaw),sx=cx-Math.sin(r)*R,sy=cy-Math.cos(r)*R,al=Math.min(1,1.15-d/(chase?90:45));if(al<=0)return;
+    thx.save();thx.translate(sx,sy);thx.rotate(-r);thx.globalAlpha=al;
+    const col=chase?'#ff2e43':sus>.3?'#ffb020':kind=='drone'?'#7fd4ff':'#f4efe0';
+    thx.beginPath();thx.moveTo(0,-15);thx.lineTo(13,6);thx.lineTo(0,1);thx.lineTo(-13,6);thx.closePath();thx.fillStyle='rgba(0,0,0,.45)';thx.fill();thx.lineWidth=2;thx.strokeStyle=col;thx.stroke();
+    if(sus>0){thx.save();thx.clip();thx.fillStyle=col;thx.fillRect(-14,6-21*Math.min(1,chase?1:sus),28,24);thx.restore()}
+    thx.restore()};
+  for(const o of officers)if(o.down<=0)mark(o.x,o.z,o.sus,o.st=='chase',o.kind);
+  if(Math.hypot(BUS.x-P.x,roadZ(BUS.x)-P.z)<80)mark(BUS.x,roadZ(BUS.x),.35,false,'bus');
+  if(DRONE.on)mark(DRONE.x,DRONE.z,.2,false,'drone');
+  const tl=$('tcz');if(near&&near.d<38){tl.style.display='block';tl.textContent=(near.chase?'Погоня · ':'ТЦК поруч · ')+Math.round(near.d)+' м';tl.className=near.chase?'ch':''}else tl.style.display='none'}
+
+/* ---------- contextual buttons and hints ---------- */
+function ctxState(){const st={};const nearOff=S.inv.stick&&officers.some(o=>o.down<=0&&Math.hypot(o.x-P.x,o.z-P.z)<3.4);
+  st.act=!!focus;st.hit=nearOff;st.eat=(S.food<60&&(S.inv.salo||S.inv.kovb||S.inv.bread||S.inv.mush||S.inv.berry)>0)||(S.warm<65&&S.inv.thermo>0);
+  st.fire=S.inv.wood>=2&&(S.warm<75||light<.5)&&!fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<4);st.lamp=S.inv.flash&&(light<.6||P.flash);return st}
+function updCtx(){const st=ctxState();
+  if(TOUCH){for(const [k,id] of [['act','bA'],['hit','bH'],['eat','bE'],['fire','bF'],['lamp','bL']])$(id).classList.toggle('show',!!st[k]);
+    if(focus)$('bA').textContent=focus.cut?'Різати':focus.dlg?'Говорити':'Взяти';$('bR').classList.toggle('on',P.runT);$('bL').classList.toggle('on',P.flash)}
+  else{const h=[];if(st.hit)h.push('Пробіл — вдарити');if(st.eat)h.push('Q — поїсти');if(st.fire)h.push('F — вогнище');if(st.lamp)h.push('L — ліхтарик');$('hint').textContent=h.join('   ·   ')}}
+
 /* ---------- main loop ---------- */
 let last=performance.now(),acc=0,radioT=25,hbT=0,hudT=0;
 function stepWorld(dt){
@@ -1064,21 +1266,28 @@ function stepWorld(dt){
   // player
   let fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),mag=1;
   if(J.id!=null){fw=-J.y;st=J.x;mag=Math.min(1,Math.hypot(fw,st));if(mag<.15)fw=st=0}
-  P.moving=!!(fw||st);P.sprint=(!!(K.ShiftLeft||K.ShiftRight)||(J.id!=null&&mag>.93))&&P.moving&&S.stam>3&&!P.crouch;
+  P.moving=!!(fw||st);if(!P.moving){P.idleT=(P.idleT||0)+dt;if(P.idleT>1.2)P.runT=false}else P.idleT=0;if(S.stam<=3)P.runT=false;
+  P.sprint=(!!(K.ShiftLeft||K.ShiftRight)||P.runT||(J.id!=null&&mag>.95))&&P.moving&&S.stam>3&&!P.crouch;
   const sp=(P.crouch?2.1:P.sprint?7.6:4.2)*(J.id!=null&&!P.sprint?Math.max(.45,mag):1);
+  const ox=P.x,oz=P.z;
   if(P.moving){const l=Math.hypot(fw,st),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
     const nx=P.x+((-sy*fw+cy*st)/l)*sp*dt,nz=P.z+((-cy*fw-sy*st)/l)*sp*dt;
-    if(H(nx,nz)<54){P.x=nx;P.z=nz}collide(P,.4);P.x=Math.max(-440,Math.min(440,P.x));P.z=Math.max(-440,Math.min(RIVER+12,P.z));P.bob+=dt*sp*1.8}
+    if(H(nx,nz)<54){P.x=nx;P.z=nz}collide(P,.4);P.x=Math.max(-440,Math.min(440,P.x));P.z=Math.max(-440,Math.min(RIVER+12,P.z));P.bob+=dt*sp*1.8;const ph=Math.floor(P.bob/Math.PI);if(ph!=stepPh){stepPh=ph;stepSound(P.sprint)}}
+  fenceBlock(ox,oz);fenceMsgT-=dt;S.calm=Math.max(0,(S.calm||0)-dt);
   P.hidden=P.crouch&&gNear(bushes,P.x,P.z).some(b=>Math.hypot(b.x-P.x,b.z-P.z)<1.9*b.s);
   P.noiseBurst=Math.max(0,(P.noiseBurst||0)-dt*20);
   P.noise=Math.max(P.noiseBurst,!P.moving?0:P.crouch?1.5:P.sprint?20:7);
   const eh=P.crouch?1.0:1.65;P.y=H(P.x,P.z)+eh;
-  cam.position.set(P.x,P.y+(P.moving?Math.sin(P.bob)*.05:0),P.z);cam.rotation.set(P.pitch,P.yaw,0);
+  const bobA=P.sprint?.09:.05;P.roll=lerp(P.roll||0,-st*(P.sprint?.03:.015),Math.min(1,dt*6));
+  cam.position.set(P.x+(P.moving?Math.cos(P.bob*.5)*bobA*.5:0),P.y+(P.moving?Math.sin(P.bob)*bobA:0),P.z);cam.rotation.set(P.pitch,P.yaw,P.roll);
+  const fov=P.sprint?79:70;if(Math.abs(cam.fov-fov)>.05){cam.fov=lerp(cam.fov,fov,Math.min(1,dt*5));cam.updateProjectionMatrix()}
+  if(S.stam<35&&P.moving){P.breathT=(P.breathT||0)-dt;if(P.breathT<=0){P.breathT=.9;noiseHit(.35,900,.035,0,'bandpass')}}
   // stats
   const nearFire=fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<5);
   S.food-=dt*.2*(P.sprint?1.6:1);
   S.warm+=nearFire?dt*7:-dt*(.12+.4*(1-light))*(P.moving?.8:1.1);
   if(P.z>RIVER-10)S.warm-=dt*.3;
+  S.warm-=dt*.25*WX.k;
   S.stam+=P.sprint?-dt*18:dt*(S.food<15?5:11);
   S.food=Math.min(100,S.food);S.warm=Math.min(100,S.warm);S.stam=Math.max(0,Math.min(100,S.stam));
   if(S.warm<=0)return end('cold');if(S.food<=0)return end('hunger');
@@ -1092,7 +1301,7 @@ function stepWorld(dt){
   if(nf&&nd<40){fireL.position.set(nf.x,H(nf.x,nf.z)+1.5,nf.z);fireL.intensity=1.4+Math.random()*.4}else fireL.intensity=0;
   // AI
   for(const o of officers){updOfficer(o,dt);if(S.dead)return}
-  updBus(dt);
+  updBus(dt);updTowers(dt);updDrone(dt);updWeather(dt);updAudio(dt);officerSounds(dt);
   npcs.forEach(n=>{const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<8)n.m.rotation.y=Math.atan2(dx,dz);n.lb.visible=d<16&&!inDlg});
   // radio, heartbeat
   if(S.distract>0){S.distract-=dt;const o=officers[0];if(o&&o.down<=0&&o.st!='chase'){o.st='inv';o.tx=-3;o.tz=-360}}
@@ -1104,6 +1313,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(playing&&!paused&&!inDlg&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
   else updPeople(dt*.0);
+  drawThreats();
   if(usePost)composer.render(dt);else R.render(scene,cam)}
 
 function start(data){
