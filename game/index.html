@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Не вручено</title>
-<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Реалістичний ліс, фототекстури, фізичне небо, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом і спіралями, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Багато патрулів ТЦК парами, індикатор загрози зі стрілками і відстанню, біг. На телефоні мало кнопок: дії з'являються лише коли потрібні. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
+<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з кіносцени: тебе везуть у бусику ТЦК, аварія на ожеледі, ти вилазиш з перевернутого бусика і тікаєш. Реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, обшук бусика, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,14 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 .qual button{background:#d8d1bf;color:var(--ink);min-height:40px;padding:6px 12px;font-size:14px}
 .qual button.on{background:var(--ink);color:var(--paper)}
 .note{font-size:13px;color:#5b5b50;margin-top:12px}
+body.cine #touch{display:none!important}
+#cine{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}#cine.on{display:block}
+#cine:before,#cine:after{content:'';position:absolute;left:0;right:0;height:11vh;background:#000}#cine:before{top:0}#cine:after{bottom:0}
+#cap{position:absolute;left:50%;bottom:15vh;transform:translateX(-50%);width:min(780px,86%);text-align:center;font-size:clamp(16px,2.5vw,25px);line-height:1.35;color:#f3efe2;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .7s}
+#cap.show{opacity:1}
+#skip{position:absolute;right:18px;top:calc(11vh + 12px);pointer-events:auto;background:rgba(0,0,0,.45);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:7px 16px;font:inherit;font-size:14px;z-index:2}
+#fade{position:absolute;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none}
+#vig{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 52%,rgba(8,10,6,.38) 100%)}
 #hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:5;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #hud.on{display:block}
 #clock{position:absolute;left:16px;top:14px;font:800 22px Rubik}
@@ -118,6 +126,7 @@ body.touch #bars{top:118px}
 <div id="chap"><small></small><b></b><span></span></div>
 <div id="load">Завантаження лісу…</div>
 
+<div id="vig"></div><div id="fade"></div><div id="cine"><div id="cap"></div><button id="skip">Пропустити ›</button></div>
 <div id="hud">
   <div id="vig"></div>
   <div id="clock">15:00<small>День 1</small></div>
@@ -143,7 +152,7 @@ body.touch #bars{top:118px}
   <div id="joy"><i></i></div>
   <div id="tt"><button data-a="pause" aria-label="Пауза">II</button><button data-a="map">Мапа</button></div>
   <div id="tb">
-    <div class="ctxs"><button data-a="act" id="bA" class="big ctx">Дія</button><button data-a="hit" id="bH" class="ctx">Удар</button><button data-a="eat" id="bE" class="ctx">Їсти</button><button data-a="fire" id="bF" class="ctx">Вогонь</button><button data-a="lamp" id="bL" class="ctx">Ліхтар</button></div>
+    <div class="ctxs"><button data-a="act" id="bA" class="big ctx">Дія</button><button data-a="hit" id="bH" class="ctx">Удар</button><button data-a="eat" id="bE" class="ctx">Їсти</button><button data-a="fire" id="bF" class="ctx">Вогонь</button><button data-a="lamp" id="bL" class="ctx">Ліхтар</button><button data-a="throw" id="bT" class="ctx">Кинути</button></div>
     <div class="fix"><button data-a="run" id="bR">Біг</button><button data-a="crouch" id="bC">Присісти</button></div>
   </div>
 </div>
@@ -195,6 +204,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {N8AOPass} from 'n8ao';
 import {Tree} from 'ez-tree';
 import {makeRetargeter} from './js/retarget.js';
@@ -272,7 +282,7 @@ function layout(){const W=innerWidth,Hh=innerHeight;ROT=TOUCH&&Hh>W;document.bod
 let composer=null,aoPass=null;
 function ensureComposer(){if(composer)return;composer=new EffectComposer(R);aoPass=new N8AOPass(scene,cam,16,16);
   Object.assign(aoPass.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false,aoSamples:12,denoiseSamples:6,denoiseRadius:10});
-  composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16))}
+  composer.addPass(aoPass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,1.05));composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16))}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();
 
 /* ---------- assets ---------- */
@@ -292,7 +302,7 @@ function noiseTex(sz,fn){const cv=document.createElement('canvas');cv.width=cv.h
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t}
 const plank=noiseTex(128,(i,j)=>{const seam=i%32<2?.5:1,g=150+Math.sin(j*.35+Math.floor(i/32)*9)*14+Math.random()*26;const v=g*seam;return[v,v*.9,v*.78]});plank.repeat.set(2,1);
 const _v=new THREE.Vector3(),cA=new THREE.Color(),cB=new THREE.Color(),cC=new THREE.Color();
-const COL={nT:lin(0x03050c),dT:lin(0x4a82c0),nB:lin(0x0b1222),dB:lin(0xc9d7dd),duskB:lin(0xe8925e),duskT:lin(0x4a5888),warm:lin(0xffe4bc),red:lin(0xff8a48),moon:lin(0x9fb6ea),gnd:lin(0x2c3121),winOn:lin(0xffc35a),winOff:lin(0x2e353c)};
+const COL={nT:lin(0x0a1022),dT:lin(0x4a82c0),nB:lin(0x18223a),dB:lin(0xc9d7dd),duskB:lin(0xe8925e),duskT:lin(0x4a5888),warm:lin(0xffe4bc),red:lin(0xff8a48),moon:lin(0x9fb6ea),gnd:lin(0x2c3121),winOn:lin(0xffc35a),winOff:lin(0x2e353c)};
 
 /* ---------- terrain ---------- */
 const SZ=900,SEG=300;
@@ -466,18 +476,19 @@ buildImpostors();
 // grass tufts (photo-scanned blades) that follow the player and sway in the wind
 const GR_HI=18000,GR_LO=7000,GR=32;
 const grassSrc=grassGL.scene.children[0];const grassG=grassSrc.geometry.clone();{grassSrc.updateMatrixWorld(true);grassG.applyMatrix4(grassSrc.matrixWorld);grassG.computeBoundingBox();const hb=grassG.boundingBox;grassG.translate(0,-hb.min.y,0);grassG.scale(1/(hb.max.y-hb.min.y),1/(hb.max.y-hb.min.y),1/(hb.max.y-hb.min.y))}
-const grassM=new THREE.MeshStandardMaterial({map:grassSrc.material.map,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:lin(0xc4b890),envMapIntensity:.4});
+const grassM=new THREE.MeshStandardMaterial({map:grassSrc.material.map,alphaTest:.5,side:THREE.DoubleSide,roughness:1,color:lin(0x84935a),envMapIntensity:.25});
 grassM.onBeforeCompile=sh=>{sh.uniforms.uT=gT;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(1.,0.,0.);\n#endif')
-  .replace('#include <begin_vertex>','#include <begin_vertex>\nvec3 ip=instanceMatrix[3].xyz;float sw=sin(uT*1.9+ip.x*.35+ip.z*.25)+.5*sin(uT*3.3+ip.z*.6);transformed.x+=sw*.16*position.y*position.y;transformed.z+=cos(uT*1.5+ip.x*.3)*.1*position.y*position.y;')};
+  .replace('#include <begin_vertex>','#include <begin_vertex>\nvec3 ip=instanceMatrix[3].xyz;float sw=sin(uT*1.9+ip.x*.35+ip.z*.25)+.5*sin(uT*3.3+ip.z*.6);transformed.x+=sw*.16*position.y*position.y;transformed.z+=cos(uT*1.5+ip.x*.3)*.1*position.y*position.y;vGH=position.y;').replace('void main() {','varying float vGH;\nvoid main() {');
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','varying float vGH;\nvoid main() {').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.38,1.,smoothstep(0.,.8,vGH));')};
 const grass=new THREE.InstancedMesh(grassG,grassM,GR_HI);grass.frustumCulled=false;grass.receiveShadow=true;scene.add(grass);
-{const c=new THREE.Color();for(let i=0;i<GR_HI;i++){const v=.75+rnd()*.4;grass.setColorAt(i,c.setRGB(v,v*(.92+rnd()*.12),v*(.8+rnd()*.15)))}}
+{const c=new THREE.Color();for(let i=0;i<GR_HI;i++){const v=.62+rnd()*.3;grass.setColorAt(i,c.setRGB(v*(.85+rnd()*.15),v,v*(.7+rnd()*.15)))}}
 const gOff=[];for(let i=0;i<GR_HI;i++)gOff.push([(rnd()-.5)*2*GR,(rnd()-.5)*2*GR,.55+rnd()*.6,rnd()*6.28]);
 let gcx=1e9,gcz=1e9;
 function updGrass(force){if(!force&&Math.hypot(P.x-gcx,P.z-gcz)<4)return;gcx=P.x;gcz=P.z;const d=new THREE.Object3D(),T=2*GR;
   for(let i=0;i<grass.count;i++){const o=gOff[i],x=o[0]+T*Math.round((P.x-o[0])/T),z=o[1]+T*Math.round((P.z-o[1])/T),h=H(x,z);let s=o[2];
     if(z>RIVER-12||Math.abs(z-roadZ(x))<4.2||h>44||boxes.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1))s=0;
     else if(SITES.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*.6))s*=.5;
-    d.position.set(x,h-.03,z);d.rotation.set(0,o[3],0);d.scale.set(s*1.1,s,s*1.1);d.updateMatrix();grass.setMatrixAt(i,d.matrix)}
+    {const ed=Math.max(Math.abs(x-P.x),Math.abs(z-P.z));s*=Math.min(1,(GR-ed)/7)}if(s<.05)s=0;d.position.set(x,h-.03,z);d.rotation.set(0,o[3],0);d.scale.set(s*1.1,s,s*1.1);d.updateMatrix();grass.setMatrixAt(i,d.matrix)}
   grass.instanceMatrix.needsUpdate=true}
 // falling snow around the camera
 const SNOW=2400,snowP=new Float32Array(SNOW*3);for(let i=0;i<SNOW;i++)snowP.set([(rnd()-.5)*50,rnd()*20,(rnd()-.5)*50],i*3);
@@ -705,12 +716,12 @@ const DRONE=(()=>{const g=new THREE.Group(),bm=lam(0x2a2c2e,{roughness:.4,metaln
 const P={x:0,z:-370,y:0,yaw:0,pitch:0,crouch:false,sprint:false,noise:0,hidden:false,flash:false,moving:false,bob:0};
 let S;
 function freshState(){return{food:80,warm:92,stam:100,time:15,day:1,wanted:0,hits:0,spent:0,reveal:0,q:0,distract:0,petroT:0,
-  inv:{money:1200,mush:0,berry:0,wood:0,salo:1,bread:0,kovb:0,thermo:0,stick:false,flash:false,route:false,journal:false,note:false,parcel:false,cutters:false},
-  f:{annaFed:0,stepanPaid:false,mironDone:false,stepanCalled:false,parcelDone:false,petroOk:false,petroCalled:false,vlad:false,blessed:false,paraska:false,slavik:false},calm:0,dead:false}}
+  inv:{money:1200,mush:0,berry:0,wood:0,salo:1,bread:0,kovb:0,thermo:0,stick:false,flash:false,route:false,journal:false,note:false,parcel:false,cutters:false,stone:3},
+  f:{annaFed:0,stepanPaid:false,mironDone:false,stepanCalled:false,parcelDone:false,petroOk:false,petroCalled:false,vlad:false,blessed:false,paraska:false,slavik:false,wreckOut:false,wreckLoot:false},calm:0,dead:false}}
 S=freshState();
 
 /* ---------- pickups ---------- */
-const pickups=[];
+const pickups=[];const stoneG0=new THREE.DodecahedronGeometry(.08,0);
 const pg={mush:[new THREE.CylinderGeometry(.06,.08,.22,6).translate(0,.11,0),new THREE.SphereGeometry(.18,8,6,0,6.3,0,1.6).translate(0,.22,0)],
   wood:new THREE.CylinderGeometry(.12,.12,1.1,6).rotateZ(Math.PI/2),berry:new THREE.SphereGeometry(.08,6,5)};
 function addPick(type,x,z){const g=new THREE.Group(),h=H(x,z);
@@ -718,11 +729,14 @@ function addPick(type,x,z){const g=new THREE.Group(),h=H(x,z);
   if(type=='wood'){for(let i=0;i<3;i++){const m=new THREE.Mesh(pg.wood,lam(0x6b4a2e));m.position.set(0,.12+i*.2*(i==2?1:.5),(i-1)*.22*(i==2?0:1));g.add(m)}}
   if(type=='berry'){const bb=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),lam(0x2a4a22));bb.position.y=.35;g.add(bb);
     for(let i=0;i<9;i++){const m=new THREE.Mesh(pg.berry,new THREE.MeshBasicMaterial({color:lin(0x2c3d8f)}));const a=i*.7;m.position.set(Math.cos(a)*.45,.3+(i%3)*.15,Math.sin(a)*.45);g.add(m)}}
+  if(type=='bread'){const m=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.32,4,8).rotateZ(Math.PI/2),lam(0xb07a3a));m.position.y=.08;m.rotation.y=.7;g.add(m)}
+  if(type=='stone'){for(let i=0;i<4;i++){const m=new THREE.Mesh(stoneG0,lam(0x86827a));m.position.set((i%2-.5)*.22,.06,(i>>1)*.2-.1);m.rotation.set(i,i*2,0);m.scale.setScalar(1+i*.25);g.add(m)}}
   g.position.set(x,h,z);scene.add(g);pickups.push({type,x,z,m:g,taken:false})}
 {const spot=()=>{for(let k=0;k<50;k++){const x=(rnd()-.5)*820,z=-420+rnd()*740;if(Math.abs(z-roadZ(x))<8||H(x,z)>45||z>RIVER-15)continue;return[x,z]}return[0,0]};
   for(let i=0;i<70;i++){const[x,z]=spot();addPick('mush',x,z)}
   for(let i=0;i<55;i++){const[x,z]=spot();addPick('wood',x,z)}
   for(let i=0;i<40;i++){const[x,z]=spot();addPick('berry',x,z)}
+  for(let i=0;i<40;i++){const[x,z]=spot();addPick('stone',x,z)}addPick('stone',-3,-366);addPick('bread',27,-385.5);addPick('stone',12,-366);
   addPick('wood',8,-372);addPick('mush',-4,-352);
   const jg=new THREE.Group();const bk=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.46),lam(0x6a2a1a));bk.position.y=.92;bk.rotation.y=.3;jg.add(bk);
   jg.position.set(JX,H(JX,JZ),JZ);scene.add(jg);pickups.push({type:'journal',x:JX,z:JZ,m:jg,taken:false})}
@@ -1012,7 +1026,8 @@ const K={};let locked=false,drag=false,playing=false,paused=false,mapOn=false;
 function lock(){if(!playing||S.dead||TOUCH)return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;
   if(was&&!locked&&playing&&!inDlg&&!paused&&!S.dead){for(const k in K)K[k]=false;setPause(true)}});
-addEventListener('keydown',e=>{if(!playing)return;const k=e.code;
+addEventListener('keydown',e=>{if(!playing)return;const k=e.code;if(INTRO.on){if(k=='Space'||k=='Enter'||k=='Escape')endIntro();return}
+  if(k=='KeyG')throwStone();
   if(inDlg){const n=parseInt(e.key);if(n>0){const b=$('opts').children[n-1];b&&b.click()}if(k=='Escape')closeDlg();return}
   if(S.dead)return;
   K[k]=true;
@@ -1045,7 +1060,7 @@ const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===J.id){J.id=nul
 tl.addEventListener('touchend',tEnd);tl.addEventListener('touchcancel',tEnd);
 document.querySelectorAll('#touch button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!playing||S.dead)return;const a=b.dataset.a;
   if(a=='pause'){setPause(!paused);return}if(paused||inDlg)return;
-  ({act:interact,hit:strike,eat,fire:makeFire,lamp:toggleLamp,run:()=>{P.runT=!P.runT},crouch:()=>{P.crouch=!P.crouch;if(P.crouch)P.runT=false},map:()=>{mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}})[a]();updHud()}));
+  ({act:interact,hit:strike,eat,fire:makeFire,lamp:toggleLamp,throw:throwStone,run:()=>{P.runT=!P.runT},crouch:()=>{P.crouch=!P.crouch;if(P.crouch)P.runT=false},map:()=>{mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}})[a]();updHud()}));
 function setPause(v){if(v){J.id=null;J.x=J.y=0;joy.style.display='none';LK.id=null}paused=v;$('pause').classList.toggle('on',v);if(v){try{document.exitPointerLock()}catch(e){}}else lock()}
 $('resume').onclick=()=>setPause(false);
 
@@ -1054,15 +1069,19 @@ let focus=null;
 function findFocus(){focus=null;let best=1e9;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
   const test=(o,x,z,r)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<r&&(d<1.2||(dx*fx+dz*fz)/d>.5)&&d<best){best=d;focus=o}};
   pickups.forEach(p=>{if(!p.taken)test(p,p.x,p.z,2.6)});npcs.forEach(n=>test(n,n.x,n.z,3.6));
+  if(!focus&&IB.userData.wrecked&&!S.f.wreckLoot&&Math.hypot(P.x-WRECK.x,P.z-WRECK.z)<5.4)focus={wreck:true};
   if(!focus&&S.inv.cutters&&Math.abs(P.z-fenceZ(P.x))<1.8&&!gapAt(P.x)&&Math.abs(P.x)<440)focus={cut:true};
   const p=$('prompt');if(!focus){p.style.display='none';return}
-  p.style.display='block';p.textContent=(TOUCH?'Дія — ':'E — ')+(focus.cut?'перекусити дріт':focus.dlg?'говорити: '+focus.name:'підібрати: '+{mush:'гриби',wood:'дрова',berry:'ягоди',journal:'журнал лісника'}[focus.type])}
+  p.style.display='block';p.textContent=(TOUCH?'Дія — ':'E — ')+(focus.cut?'перекусити дріт':focus.wreck?'обшукати бусик':focus.dlg?'говорити: '+focus.name:'підібрати: '+{mush:'гриби',wood:'дрова',berry:'ягоди',journal:'журнал лісника',stone:'камінці',bread:'батон'}[focus.type])}
 function interact(){if(!focus)return;
   if(focus.cut){if(cutFence(P.x)){P.noiseBurst=22;beep(2600,.05,.08,'square');beep(2200,.05,.06,'square',.12);log('Дзень! Дріт перекушено. Дзенькнуло на пів кордону.','d');alertAt(P.x,P.z,1)}focus=null;return}
+  if(focus.wreck){S.f.wreckLoot=true;S.inv.money+=180;S.inv.wood+=2;S.inv.bread++;S.inv.stone+=2;P.noiseBurst=9;beep(420,.08,.06);
+    log('У бардачку: 180 грн, бутерброд і пачка повісток. Повістки — чудова розпалка (+2 дрова).');log('Ще жменя камінців з-під сидіння. Кинь — і патруль піде дивитись туди.','r');focus=null;return}
   if(focus.dlg){openDlg(focus.name,focus.dlg());return}
   focus.taken=true;focus.m.visible=false;beep(660,.08,.06);
   if(focus.type=='journal'){S.inv.journal=true;log('Журнал лісника у тебе. На обкладинці написано: «Зайці, дрова, ТЦК».');if(S.q==2)setQ(3);return}
-  S.inv[focus.type]++;
+  S.inv[focus.type]+=focus.type=='stone'?2:1;
+  if(focus.type=='bread')log('Той самий батон з АТБ. Пережив аварію краще за бусик.');
   if(focus.type=='mush'&&rnd()<.15)log('Гриб якийсь підозрілий. Як і ти.')}
 function eat(){if(S.inv.thermo>0&&S.warm<70){S.inv.thermo--;S.warm=Math.min(100,S.warm+30);log('Чай з термоса. Трави невідомі, тепло справжнє.');return}
   const order=[['salo',35,'Сало. Смак дитинства і національної безпеки.'],['kovb',30,'Ковбаса з сільмагу. Склад невідомий, як і твоє майбутнє.'],['bread',25,'Хліб від бабці. Ще теплий, на відміну від тебе.'],['mush',12,''],['berry',8,'']];
@@ -1096,16 +1115,16 @@ function end(kind){if(S.dead)return;S.dead=true;try{document.exitPointerLock()}c
   const hrs=Math.round((S.day-1)*24+S.time-15);
   $('es').textContent=`У лісі: ${hrs} год · Витрачено: ${S.spent} грн · Ударів палицею: ${S.hits} · До Тиси лишалось: ${Math.max(0,Math.round(RIVER-P.z))} м`;
   $('end').classList.add('on');const good=kind=='win'||kind=='boat';beep(good?523:110,.6,.2,good?'sine':'sawtooth')}
-function reset(){S=freshState();P.x=0;P.z=-370;P.yaw=0;P.pitch=0;P.crouch=false;P.flash=false;
+function reset(){S=freshState();P.x=39;P.z=-374;P.yaw=.59;P.pitch=0;P.crouch=false;P.flash=false;
   pickups.forEach(p=>{p.taken=false;p.m.visible=true});
   for(let i=fires.length-1;i>=0;i--)if(!fires[i].perm){scene.remove(fires[i].m);fires.splice(i,1)}
   ribbons.visible=false;spawnInitial();$('end').classList.remove('on');$('log').innerHTML='';
-  log('Ти вийшов з маршрутки в Ясінях. Тиса на півдні. Бусик теж десь тут.');showChap(0);lock()}
+  log('Ще раз. Бусик лежить на боці, ті троє скоро отямляться. Тиса на півдні.','d');showChap(0);lock()}
 $('again').onclick=reset;
 
 /* ---------- hot reload state ---------- */
 {const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('fx').style.setProperty('--grain',`url(${cv.toDataURL()})`)}
-window.__g={P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
+window.__g={get INTRO(){return INTRO},endIntro,throwStone,updStones,updWreck,get IB(){return IB},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
 try{window.claude?.hot?.snapshot(()=>({S,p:[P.x,P.z,P.yaw]}))}catch(e){}
 
 /* ---------- map ---------- */
@@ -1137,7 +1156,7 @@ function updHud(){bar(hud.F,S.food,25);bar(hud.W,S.warm,25);bar(hud.S,S.stam,15)
   const h=Math.floor(S.time),m=Math.floor((S.time-h)*60);$('clock').firstChild.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
   $('clock').lastChild.textContent=`День ${S.day}`+(S.wanted?'':'');
   const I=S.inv,parts=[`${I.money} грн`];if(I.salo)parts.push(`сало ×${I.salo}`);if(I.bread)parts.push(`хліб ×${I.bread}`);if(I.mush)parts.push(`гриби ×${I.mush}`);
-  if(I.berry)parts.push(`ягоди ×${I.berry}`);if(I.wood)parts.push(`дрова ×${I.wood}`);if(I.kovb)parts.push(`ковбаса ×${I.kovb}`);if(I.thermo)parts.push(`термос ×${I.thermo}`);if(I.journal)parts.push('журнал');if(I.note)parts.push('записка');if(I.parcel)parts.push('передача');if(I.stick)parts.push('палиця');if(I.cutters)parts.push('кусачки');if(I.flash)parts.push(P.flash?'ліхтарик (ввімк.)':'ліхтарик');
+  if(I.berry)parts.push(`ягоди ×${I.berry}`);if(I.stone)parts.push(`камінці ×${I.stone}`);if(I.wood)parts.push(`дрова ×${I.wood}`);if(I.kovb)parts.push(`ковбаса ×${I.kovb}`);if(I.thermo)parts.push(`термос ×${I.thermo}`);if(I.journal)parts.push('журнал');if(I.note)parts.push('записка');if(I.parcel)parts.push('передача');if(I.stick)parts.push('палиця');if(I.cutters)parts.push('кусачки');if(I.flash)parts.push(P.flash?'ліхтарик (ввімк.)':'ліхтарик');
   $('inv').innerHTML=(S.wanted?`<div id="want">Розшук: ${'★'.repeat(S.wanted)}</div>`:'')+parts.join(' · ')+(P.crouch?'<div>пригнувся</div>':'');
   $('hid').style.display=P.hidden?'block':'none';$('bC').classList.toggle('on',P.crouch);updCtx();
   // compass
@@ -1161,12 +1180,12 @@ function updEnv(dt){const ang=(S.time-6)/12*Math.PI,el=Math.sin(ang);light=sm((e
   sky.position.copy(cam.position);stars.position.copy(cam.position);stars.material.opacity=Math.max(0,1-light*1.8);
   moon.position.copy(cam.position).addScaledVector(moonV,900);moon.material.opacity=Math.max(0,1-light*1.5);
   envTimer-=dt;if(envTimer<=0||Math.abs(sunV.y-lastSunY)>.04){envTimer=5;lastSunY=sunV.y;updEnvMap()}
-  scene.environmentIntensity=.22+.45*light;
+  scene.environmentIntensity=.32+.35*light;
   cB.copy(COL.nB).lerp(COL.dB,light).lerp(COL.duskB,dusk*.55);fog.color.copy(cB);
   fog.density=lerp(.0105,Q=='hi'?.0036:.0048,light)*(1+2.2*WX.k);coneM.opacity=.05+.1*(1-light);FAR.uHaze.value.copy(cB);FAR.uHazeK.value=lerp(.0018,.0011,light);
-  cA.copy(COL.nT).lerp(COL.dT,light).lerp(COL.duskT,dusk*.35);hemi.color.copy(cA).lerp(COL.dB,.55);hemi.groundColor.copy(COL.gnd);hemi.intensity=.62+1.0*light;R.toneMappingExposure=.82+.45*(1-light);
+  cA.copy(COL.nT).lerp(COL.dT,light).lerp(COL.duskT,dusk*.35);hemi.color.copy(cA).lerp(COL.dB,.55);hemi.groundColor.copy(COL.gnd);hemi.intensity=.95+.67*light;R.toneMappingExposure=.82+.45*(1-light);
   const useSun=el>-.03,dir=useSun?sunV:moonV;
-  if(useSun){sun.color.copy(COL.warm).lerp(COL.red,dusk*.8);sun.intensity=3.4*sm((el+.03)/.25)}else{sun.color.copy(COL.moon);sun.intensity=1.1}
+  if(useSun){sun.color.copy(COL.warm).lerp(COL.red,dusk*.8);sun.intensity=3.4*sm((el+.03)/.25)}else{sun.color.copy(COL.moon);sun.intensity=1.7}
   const sx=Math.round(P.x/2)*2,sz=Math.round(P.z/2)*2,sy=H(sx,sz);
   sun.position.set(sx+dir.x*240,sy+dir.y*240,sz+dir.z*240);sun.target.position.set(sx,sy,sz);
   // impostors share the lighting of the real trees
@@ -1199,7 +1218,7 @@ function updDrone(dt){const D=DRONE,on=S.time>=21||S.time<5;D.g.visible=D.pool.v
   D.x=Math.sin(D.t)*360;D.z=262+Math.sin(D.t*2.3)*38;const y=H(D.x,D.z)+24;D.g.position.set(D.x,y+Math.sin(D.t*40)*.15,D.z);D.g.rotation.y=Math.atan2(Math.cos(D.t)*360,Math.cos(D.t*2.3)*2.3*38);
   D.rot.forEach(r=>r.rotation.y+=dt*60);const bl=Math.sin(performance.now()*.008)>0;D.red.visible=bl;D.grn.visible=!bl;
   D.pool.position.set(D.x,H(D.x,D.z)+.15,D.z);D.alertT-=dt;
-  const d=Math.hypot(P.x-D.x,P.z-D.z);if(AC&&d<70)droneBuzz(1-d/70);
+  const d=Math.hypot(P.x-D.x,P.z-D.z);if(AC&&d<70)droneBuzz(1-d/70);D.beam.material.opacity=.18*Math.min(1,Math.max(0,(d-5)/9));D.beam.visible=d>5;
   // thermal camera: trees above you hide you, crouching helps
   const cover=gNear(trees,P.x,P.z).some(t=>t.sp&&Math.hypot(t.x-P.x,t.z-P.z)<3.2);
   if(d<(P.crouch?5:8)&&!cover&&!P.hidden&&D.alertT<=0){D.alertT=15;alertAt(P.x,P.z,3);log('Дрон завис над тобою. Тепловізор не обдуриш, тільки ялинкою.','d');
@@ -1252,11 +1271,106 @@ function drawThreats(){const W=thr.clientWidth,Hh=thr.clientHeight,dpr=Math.min(
 /* ---------- contextual buttons and hints ---------- */
 function ctxState(){const st={};const nearOff=S.inv.stick&&officers.some(o=>o.down<=0&&Math.hypot(o.x-P.x,o.z-P.z)<3.4);
   st.act=!!focus;st.hit=nearOff;st.eat=(S.food<60&&(S.inv.salo||S.inv.kovb||S.inv.bread||S.inv.mush||S.inv.berry)>0)||(S.warm<65&&S.inv.thermo>0);
-  st.fire=S.inv.wood>=2&&(S.warm<75||light<.5)&&!fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<4);st.lamp=S.inv.flash&&(light<.6||P.flash);return st}
+  st.fire=S.inv.wood>=2&&(S.warm<75||light<.5)&&!fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<4);st.lamp=S.inv.flash&&(light<.6||P.flash);st.thr=S.inv.stone>0&&officers.some(o=>o.down<=0&&o.st!='chase'&&Math.hypot(o.x-P.x,o.z-P.z)<45);return st}
 function updCtx(){const st=ctxState();
-  if(TOUCH){for(const [k,id] of [['act','bA'],['hit','bH'],['eat','bE'],['fire','bF'],['lamp','bL']])$(id).classList.toggle('show',!!st[k]);
-    if(focus)$('bA').textContent=focus.cut?'Різати':focus.dlg?'Говорити':'Взяти';$('bR').classList.toggle('on',P.runT);$('bL').classList.toggle('on',P.flash)}
-  else{const h=[];if(st.hit)h.push('Пробіл — вдарити');if(st.eat)h.push('Q — поїсти');if(st.fire)h.push('F — вогнище');if(st.lamp)h.push('L — ліхтарик');$('hint').textContent=h.join('   ·   ')}}
+  if(TOUCH){for(const [k,id] of [['act','bA'],['hit','bH'],['eat','bE'],['fire','bF'],['lamp','bL'],['thr','bT']])$(id).classList.toggle('show',!!st[k]);
+    if(focus)$('bA').textContent=focus.cut?'Різати':focus.wreck?'Обшукати':focus.dlg?'Говорити':'Взяти';$('bR').classList.toggle('on',P.runT);$('bL').classList.toggle('on',P.flash)}
+  else{const h=[];if(st.hit)h.push('Пробіл — вдарити');if(st.eat)h.push('Q — поїсти');if(st.fire)h.push('F — вогнище');if(st.lamp)h.push('L — ліхтарик');if(st.thr)h.push('G — кинути камінь (відволікти)');$('hint').textContent=h.join('   ·   ')}}
+
+/* ---------- opening cutscene: the TCC van, the crash, waking up next to the wreck ---------- */
+const WRECK={x:33,z:-383};
+const IB=(()=>{const g=new THREE.Group(),white=lam(0xeeeeea),dark=lam(0x26292c),seatM=lam(0x343a42,{map:clothTex}),
+  glass=new THREE.MeshStandardMaterial({color:0x1a2a33,transparent:true,opacity:.32,roughness:.05,metalness:.2,depthWrite:false,side:THREE.DoubleSide});
+  const L=5.6,W=2.3,T=2.7;const inner=lam(0xa9aba6);
+  const add=(geo,m,x,y,z)=>{const k=new THREE.Mesh(geo,m);k.position.set(x,y,z);k.castShadow=m!==glass;k.receiveShadow=true;g.add(k);return k};
+  add(new THREE.BoxGeometry(L,.12,W),dark,0,.32,0);add(new THREE.BoxGeometry(L,.1,W),white,0,T,0);
+  [1,-1].forEach(s=>{add(new THREE.BoxGeometry(L,1.05,.06),white,0,.75,s*W/2);add(new THREE.BoxGeometry(L,.32,.06),white,0,T-.16,s*W/2);
+    for(let i=-2;i<=2;i++)add(new THREE.BoxGeometry(.14,1.1,.08),inner,i*1.35,1.82,s*W/2);
+    add(new THREE.PlaneGeometry(L,1.1),glass,0,1.82,s*(W/2+.01))});
+  add(new THREE.BoxGeometry(.08,1.05,W),white,L/2,.75,0);add(new THREE.BoxGeometry(.08,2.4,W),white,-L/2,1.5,0);
+  add(new THREE.BoxGeometry(.08,.3,W),white,L/2,T-.15,0);add(new THREE.PlaneGeometry(W,1.12).rotateY(Math.PI/2),glass,L/2+.01,1.82,0);
+  add(new THREE.BoxGeometry(.6,.25,W-.1),dark,L/2-.35,1.35,0); // dashboard
+  add(new THREE.BoxGeometry(L-.5,.22,W-.4),lam(0x1c1b1a),0,.17,0);add(new THREE.BoxGeometry(.2,.12,1.9),lam(0x2a2826),1.85,.42,0);add(new THREE.BoxGeometry(.2,.12,1.9),lam(0x2a2826),-1.85,.42,0);
+  for(let i=0;i<3;i++)[.55,-.55].forEach(s=>{add(new THREE.BoxGeometry(.5,.14,.85),seatM,-1.9+i*1.25,.72,s);add(new THREE.BoxGeometry(.1,.5,.85),seatM,-2.15+i*1.25,1.02,s)});
+  add(new THREE.BoxGeometry(.5,.14,.7),seatM,1.75,.72,.55);add(new THREE.BoxGeometry(.12,.75,.7),seatM,1.5,1.12,.55);
+  const side=textTex('ПЕРЕВЕЗЕННЯ ЛЮДЕЙ','#c8102e','#eeeeea',512,64,40);
+  [1,-1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.42),new THREE.MeshBasicMaterial({map:side}));p.position.set(-.5,.95,s*(W/2+.04));if(s<0)p.rotation.y=Math.PI;g.add(p)});
+  [[1.85,1],[1.85,-1],[-1.85,1],[-1.85,-1]].forEach(a=>add(new THREE.CylinderGeometry(.42,.42,.3,12).rotateX(Math.PI/2),lam(0x111111),a[0],.42,a[1]*1.12));
+  const hl=new THREE.MeshBasicMaterial({color:lin(0xfff6c8)});[.75,-.75].forEach(s=>add(new THREE.BoxGeometry(.05,.22,.38),hl,L/2+.05,.95,s));
+  g.visible=false;scene.add(g);return g})();
+const SMOKE=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,31);
+  gr.addColorStop(0,'rgba(90,90,90,.55)');gr.addColorStop(1,'rgba(90,90,90,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(cv);
+  const arr=[];for(let i=0;i<16;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);arr.push({s,t:i/16*5})}return arr})();
+function updSmoke(dt){if(!IB.userData.wrecked)return;const bx=WRECK.x+1.6,bz=WRECK.z-.4,by=H(bx,bz)+.6;
+  for(const p of SMOKE){p.t+=dt;if(p.t>5)p.t-=5;const k=p.t/5;p.s.visible=true;p.s.position.set(bx+Math.sin(p.t*1.3+k*4)*.3+k*1.2,by+k*6,bz+k*.8);const sc=.8+k*3.5;p.s.scale.set(sc,sc,1);p.s.material.opacity=.5*Math.sin(Math.PI*k)}}
+const INTRO={on:false,t:0,pax:[],caps:[[.3,'Ясіня. Ти вийшов з АТБ з батоном. Батон не допоміг.'],[2.8,'Тебе «запросили» до бусика. Ввічливо. Вчотирьох.'],
+  [5.4,'У бусику пахне бензином, сигаретами і безвихіддю.'],[7.9,'Водій: «Не переживай, малий. У ВЛК всі придатні. Навіть я».'],
+  [10.1,'Ожеледь. Поворот. Хтось кричить «тримайся!», і бусик слухається не того.'],[12.4,''],[15.6,'Тиша. Двері вибиті. Ті троє ще не ворушаться.'],
+  [18.6,'До Тиси сорок кілометрів лісу. Біжи.']],END:21.6};
+// van pose along the scripted path; returns world transform for time t
+function vanPose(t){const sp=6.5;let x=-44+sp*Math.min(t,10),z=-386,yaw=0,roll=0;
+  if(t>10){const k=Math.min(1,(t-10)/2.2),e=1-(1-k)*(1-k);x=21+12*e;z=-386+3*e;yaw=-.7*e;roll=-(Math.min(1,Math.max(0,(t-10.7)/1.1))**1.6)*Math.PI/2}
+  return{x,z,yaw,roll}}
+function placeVan(t){const v=vanPose(t);IB.rotation.order='YXZ';IB.rotation.set(v.roll,v.yaw,0);
+  IB.position.set(v.x,H(v.x,v.z)+.04+1.2*Math.abs(Math.sin(v.roll))+(t<10?Math.sin(t*11)*.015:0),v.z);IB.updateMatrixWorld(true)}
+const PAXL=[[1.75,.55,Math.PI/2],[-.65,-.55,Math.PI/2],[.6,.55,Math.PI/2]];
+function placePax(){const q=new THREE.Quaternion(),e=new THREE.Euler();INTRO.pax.forEach((m,i)=>{const[a,b,r]=PAXL[i];m.position.copy(IB.localToWorld(new THREE.Vector3(a,0,b)));
+  m.quaternion.copy(IB.quaternion).multiply(q.setFromEuler(e.set(0,r,0)))})}
+let introAud=null;
+function introSound(on){if(!AC)return;try{if(on&&!introAud){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=48;f.type='lowpass';f.frequency.value=260;g.gain.value=.06;o.connect(f).connect(g).connect(AC.destination);o.start();
+    const r=AC.createOscillator(),rf=AC.createBiquadFilter(),rg=AC.createGain();r.type='square';rf.type='bandpass';rf.frequency.value=1400;rf.Q.value=3;rg.gain.value=.025;r.connect(rf).connect(rg).connect(AC.destination);r.start();
+    const mel=[523,659,784,659,523,587,659,523,440,523,659,523];mel.forEach((fr,i)=>{for(let k=0;k<4;k++)r.frequency.setValueAtTime(fr,AC.currentTime+k*mel.length*.22+i*.22)});
+    introAud={o,g,r,rg}}
+  if(!on&&introAud){const t=AC.currentTime;introAud.g.gain.setTargetAtTime(0,t,.05);introAud.rg.gain.setTargetAtTime(0,t,.02);introAud.o.stop(t+.5);introAud.r.stop(t+.5);introAud=null}}catch(e){}}
+function crashSound(){noiseHit(1.6,700,.6);noiseHit(.9,3200,.35,0,'highpass');beep(90,.6,.3,'sawtooth');setTimeout(()=>{noiseHit(.7,1800,.3,.3,'bandpass');beep(2800,.05,.05,'square')},350);setTimeout(()=>noiseHit(1.2,300,.4),700)}
+function startIntro(){INTRO.on=true;INTRO.t=0;INTRO.ci=-1;IB.visible=true;IB.userData.wrecked=false;
+  INTRO.pax=PAXL.map(()=>{const m=person(UNI);scene.add(m);setAnim(m,'idle',0);return m});
+  $('cine').classList.add('on');document.body.classList.add('cine');$('hud').classList.remove('on');introSound(true);placeVan(0);placePax()}
+function endIntro(){if(!INTRO.on)return;INTRO.on=false;introSound(false);$('cine').classList.remove('on');document.body.classList.remove('cine');$('fade').style.opacity=0;canvas.style.filter='';
+  INTRO.pax.forEach(m=>scene.remove(m));INTRO.pax=[];placeVan(14);IB.userData.wrecked=true;IB.visible=true;
+  if(!IB.userData.box){IB.userData.box=1;boxes.push({x0:WRECK.x-3.4,x1:WRECK.x+3.4,z0:WRECK.z-2.6,z1:WRECK.z+2.6})}
+  P.x=39;P.z=-374;P.yaw=.59;P.pitch=-.05;P.roll=0;S.wreckT=0;
+  $('hud').classList.add('on');log('Бусик лежить на боці. Ті троє скоро отямляться.','d');log('Порада: присядь у кущах, і тебе не побачать навіть з трьох метрів.');showChap(0);lock()}
+function updIntro(dt){const I=INTRO;I.t+=dt;const t=I.t;
+  for(let i=I.caps.length-1;i>=0;i--)if(t>=I.caps[i][0]){if(I.ci!=i){I.ci=i;const c=$('cap');c.classList.remove('show');void c.offsetWidth;c.textContent=I.caps[i][1];if(I.caps[i][1])c.classList.add('show')}break}
+  const vt=Math.min(t,12.3);placeVan(vt);placePax();const fade=$('fade');
+  if(t<5){const v=vanPose(t);cam.up.set(0,1,0);cam.position.set(-20,H(-20,-377)+1.7,-377);cam.lookAt(v.x,H(v.x,v.z)+1.3,v.z)}
+  else if(t<12.3){const up=new THREE.Vector3(0,1,0).applyQuaternion(IB.quaternion);cam.up.copy(up);
+    const sh=t>10.6?(Math.random()-.5)*.12*Math.min(1,(t-10.6)*2):0;cam.position.copy(IB.localToWorld(new THREE.Vector3(-2.45,1.72+sh,-.45)));
+    cam.lookAt(IB.localToWorld(new THREE.Vector3(3,1.45+sh,-.15+Math.sin(t*.9)*.6)));
+    if(t>11.3&&!I.crashed){I.crashed=true;crashSound();introSound(false)}
+    fade.style.background=t>11.3?'#fff':'#000';fade.style.opacity=t>11.3?Math.min(1,(t-11.3)*1.4):0}
+  else if(t<15){fade.style.background='#000';fade.style.opacity=1;if(!I.hb||t-I.hb>.9){I.hb=t;beep(58,.14,.3);beep(52,.14,.22,'sine',.16)}}
+  else{if(!I.wr){I.wr=true;IB.userData.wrecked=true;INTRO.pax.forEach(m=>m.visible=false)}
+    const k=Math.min(1,(t-15)/1.6);fade.style.opacity=1-k;const r=Math.max(0,1-(t-18.2)/2.2),u=Math.max(0,Math.min(1,(t-18.4)/2.4));
+    canvas.style.filter=`blur(${(Math.max(0,1-(t-15)/3.5)*6).toFixed(1)}px)`;cam.up.set(0,1,0);
+    const ex=39,ez=-374;cam.rotation.order='YXZ';cam.position.set(ex,H(ex,ez)+.3+1.35*(u*u*(3-2*u)),ez);cam.rotation.set(-.05+.15*r*Math.sin(t*.7),.59+.2*r,1.25*r*r);
+    if(!I.hb2||t-I.hb2>1.1){I.hb2=t;beep(58,.14,.2)}}
+  updSmoke(dt);if(t>=I.END)endIntro()}
+// small story beats along the way, each fires once
+const BEATS=[
+  [()=>P.z>-330,'Телефон вібрує. СМС від Дії: «Ваші дані оновлено. Дякуємо, що ви з нами». Ти поки що не з ними.','r'],
+  [()=>P.z>-230,'Мама: «Синку, ти шапку вдягнув? Бо по телевізору кажуть, у горах холодно». Шапки нема. Телевізор правий.','r'],
+  [()=>S.time>=20.5||S.day>1,'Сутеніє. Прожектори на кордоні вмикаються раніше за ліхтарі в Ясінях.',''],
+  [()=>S.time>=21.2||S.day>1,'Над лісом дзижчить дрон. Ховайся під ялинами, тепловізор їх не просвічує.','d'],
+  [()=>P.z>60,'Остання риска зв\'язку. Чат «Ясіня ТЦК де стоять»: «Бусик на мосту, обходьте лісом». Дякую, чат.','r'],
+  [()=>P.z>200,'Пахне рікою. І дизелем прикордонного «Хайлакса». До Тиси вже близько.',''],
+  [()=>P.z>290,'Дріт. Спіралі. Табличка «Прикордонна зона». Пригнись або шукай діру — третього не дано. Хіба кусачки.','d']];
+function updBeats(){S.beats=S.beats||[];BEATS.forEach((b,i)=>{if(!S.beats[i]&&b[0]()){S.beats[i]=1;log(b[1],b[2]);if(b[2]=='r')beep(880,.05,.04,'square')}})}
+// officers climbing out of the wreck, once
+function updWreck(dt){if(!IB.userData.wrecked)return;updSmoke(dt);if(S.f.wreckOut)return;S.wreckT=(S.wreckT||0)+dt;
+  if(S.wreckT>32){S.f.wreckOut=true;log('Позаду грюкнули двері бусика. «Де він?! Він же був тут!»','d');whistle();
+    for(let i=0;i<2;i++){const o=mkOfficer('t',[[WRECK.x-6,WRECK.z+6],[WRECK.x+14,WRECK.z+20],[WRECK.x-18,WRECK.z+26]],{x:WRECK.x-3+i*2,z:WRECK.z+3});o.st='inv';o.tx=P.x+(rnd()-.5)*14;o.tz=P.z+(rnd()-.5)*14;o.sus=.45}}}
+// thrown stones: a distraction that pulls nearby patrols to the impact point
+const stoneG=new THREE.DodecahedronGeometry(.07,0),stoneM=lam(0x77736c);const flying=[];
+function throwStone(){if(!S.inv.stone)return;S.inv.stone--;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),dist=12+8*Math.max(0,Math.min(1,P.pitch+.5));
+  let tx=P.x+fx*dist,tz=P.z+fz*dist;const m=new THREE.Mesh(stoneG,stoneM);scene.add(m);flying.push({m,t:0,x0:P.x,z0:P.z,y0:P.y-.2,tx,tz,ty:H(tx,tz)+.05});beep(300,.06,.04,'triangle')}
+function updStones(dt){for(let i=flying.length-1;i>=0;i--){const s=flying[i];s.t+=dt/.75;const k=Math.min(1,s.t);
+  s.m.position.set(s.x0+(s.tx-s.x0)*k,s.y0+(s.ty-s.y0)*k+Math.sin(Math.PI*k)*3.2,s.z0+(s.tz-s.z0)*k);s.m.rotation.x+=dt*12;
+  if(k>=1){flying.splice(i,1);scene.remove(s.m);const dx=s.tx-P.x,dz=s.tz-P.z,pan=Math.max(-1,Math.min(1,(dx*Math.cos(P.yaw)-dz*Math.sin(P.yaw))/15));
+    noiseHit(.25,500,.4,pan,'bandpass');let n=0;
+    for(const o of officers)if(o.down<=0&&o.st!='chase'&&Math.hypot(o.x-s.tx,o.z-s.tz)<28){o.st='inv';o.tx=s.tx;o.tz=s.tz;o.search=0;n++}
+    if(n)log(n>1?'ТЦК: «Чуєте? Там, у кущах!» Пішли дивитись.':'ТЦК: «Хто там?» Пішов дивитись.','r')}}}
 
 /* ---------- main loop ---------- */
 let last=performance.now(),acc=0,radioT=25,hbT=0,hudT=0;
@@ -1278,9 +1392,9 @@ function stepWorld(dt){
   P.noiseBurst=Math.max(0,(P.noiseBurst||0)-dt*20);
   P.noise=Math.max(P.noiseBurst,!P.moving?0:P.crouch?1.5:P.sprint?20:7);
   const eh=P.crouch?1.0:1.65;P.y=H(P.x,P.z)+eh;
-  const bobA=P.sprint?.09:.05;P.roll=lerp(P.roll||0,-st*(P.sprint?.03:.015),Math.min(1,dt*6));
-  cam.position.set(P.x+(P.moving?Math.cos(P.bob*.5)*bobA*.5:0),P.y+(P.moving?Math.sin(P.bob)*bobA:0),P.z);cam.rotation.set(P.pitch,P.yaw,P.roll);
-  const fov=P.sprint?79:70;if(Math.abs(cam.fov-fov)>.05){cam.fov=lerp(cam.fov,fov,Math.min(1,dt*5));cam.updateProjectionMatrix()}
+  const bobA=P.sprint?.022:.014;P.roll=lerp(P.roll||0,-st*.006,Math.min(1,dt*3));
+  P.bobS=lerp(P.bobS||0,P.moving?1:0,Math.min(1,dt*4));cam.position.set(P.x+Math.cos(P.bob*.5)*bobA*.4*P.bobS,P.y+Math.sin(P.bob)*bobA*P.bobS,P.z);cam.rotation.set(P.pitch,P.yaw,P.roll);
+  const fov=P.sprint?73:70;if(Math.abs(cam.fov-fov)>.05){cam.fov=lerp(cam.fov,fov,Math.min(1,dt*5));cam.updateProjectionMatrix()}
   if(S.stam<35&&P.moving){P.breathT=(P.breathT||0)-dt;if(P.breathT<=0){P.breathT=.9;noiseHit(.35,900,.035,0,'bandpass')}}
   // stats
   const nearFire=fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<5);
@@ -1301,6 +1415,7 @@ function stepWorld(dt){
   if(nf&&nd<40){fireL.position.set(nf.x,H(nf.x,nf.z)+1.5,nf.z);fireL.intensity=1.4+Math.random()*.4}else fireL.intensity=0;
   // AI
   for(const o of officers){updOfficer(o,dt);if(S.dead)return}
+  updWreck(dt);updStones(dt);if((S.bt=(S.bt||0)+dt)>1){S.bt=0;updBeats()}
   updBus(dt);updTowers(dt);updDrone(dt);updWeather(dt);updAudio(dt);officerSounds(dt);
   npcs.forEach(n=>{const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<8)n.m.rotation.y=Math.atan2(dx,dz);n.lb.visible=d<16&&!inDlg});
   // radio, heartbeat
@@ -1310,7 +1425,8 @@ function stepWorld(dt){
   hbT-=dt;if(officers.some(o=>o.st=='chase')&&hbT<=0){hbT=.55;beep(58,.14,.35);beep(52,.14,.25,'sine',.16)}
 }
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;
-  if(playing&&!paused&&!inDlg&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
+  if(INTRO.on){updIntro(dt);P.x=cam.position.x;P.z=cam.position.z;S.time+=dt*24/480;updEnv(dt);updPeople(dt)}
+  else if(playing&&!paused&&!inDlg&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
   else updPeople(dt*.0);
   drawThreats();
@@ -1326,8 +1442,9 @@ function start(data){
   $('load').remove();requestAnimationFrame(frame)}
 $('go').onclick=()=>{audio();document.body.classList.add('playing');
   if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
-  $('start').classList.remove('on');$('hud').classList.add('on');playing=true;P.yaw=Math.PI*.05;
-  log('Ти вийшов з маршрутки в Ясінях. Тиса на півдні. Бусик теж десь тут.');log('Порада: пригнись у кущах, і тебе не побачать навіть з трьох метрів.');showChap(0);lock()};
+  $('start').classList.remove('on');playing=true;
+  if(S.f.wreckOut||S.time>15.6){IB.userData.wrecked=true;IB.userData.box=1;boxes.push({x0:WRECK.x-3.4,x1:WRECK.x+3.4,z0:WRECK.z-2.6,z1:WRECK.z+2.6});placeVan(14);IB.visible=true;$('hud').classList.add('on');showChap(0);lock()}else startIntro()};
+$('skip').onclick=e=>{e.stopPropagation();endIntro()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
