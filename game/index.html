@@ -208,6 +208,8 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {N8AOPass} from 'n8ao';
 import {Tree} from 'ez-tree';
 import {makeRetargeter} from './js/retarget.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {StyleShader,STYLE_NAMES} from './js/styles.js';
 const $=id=>document.getElementById(id);
 {
 
@@ -278,11 +280,13 @@ const moon=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=12
 let ROT=false;
 function layout(){const W=innerWidth,Hh=innerHeight;ROT=TOUCH&&Hh>W;document.body.classList.toggle('rot',ROT);
   const aw=ROT?Hh:W,ah=ROT?W:Hh;app.style.width=aw+'px';app.style.height=ah+'px';app.style.left=(ROT?W:0)+'px';
-  R.setSize(aw,ah,false);cam.aspect=aw/ah;cam.updateProjectionMatrix();if(composer){composer.setSize(aw,ah)}}
-let composer=null,aoPass=null;
+  R.setSize(aw,ah,false);cam.aspect=aw/ah;cam.updateProjectionMatrix();if(composer){composer.setSize(aw,ah);if(stylePass)stylePass.uniforms.uRes.value=[aw*R.getPixelRatio(),ah*R.getPixelRatio()]}}
+let composer=null,aoPass=null,stylePass=null;
+// per-style scene tuning: exposure, fog amount, sky clarity
+const STY={exp:1,fog:1};const STYLE_SCENE=[[1,1,6.5,1.5],[1.25,.55,2.2,2.6],[1.3,.5,2,3],[1.05,.9,6.5,1.5],[1.15,.9,6.5,1.5],[1.3,.7,3,2],[1.25,.6,2.5,2.5],[1.2,.7,3,2.2],[1.35,.8,3,1.8],[1.2,.8,4,1.8],[1.1,1,6.5,1.5]];
 function ensureComposer(){if(composer)return;composer=new EffectComposer(R);aoPass=new N8AOPass(scene,cam,16,16);
   Object.assign(aoPass.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false,aoSamples:12,denoiseSamples:6,denoiseRadius:10});
-  composer.addPass(aoPass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,1.05));composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16))}
+  composer.addPass(aoPass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,1.05));composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16));stylePass=new ShaderPass(StyleShader);stylePass.enabled=false;composer.addPass(stylePass)}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();
 
 /* ---------- assets ---------- */
@@ -1121,7 +1125,7 @@ $('again').onclick=reset;
 
 /* ---------- hot reload state ---------- */
 {const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('fx').style.setProperty('--grain',`url(${cv.toDataURL()})`)}
-window.__g={get INTRO(){return INTRO},endIntro,throwStone,updStones,get CAR(){return CAR},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
+window.__g={setStyle(n){ensureComposer();stylePass.uniforms.uMode.value=n;stylePass.enabled=n>0;const q=STYLE_SCENE[n];STY.exp=q[0];STY.fog=q[1];SU.turbidity.value=q[2];SU.rayleigh.value=q[3];envTimer=0},STYLE_NAMES,get INTRO(){return INTRO},endIntro,throwStone,updStones,get CAR(){return CAR},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
 try{window.claude?.hot?.snapshot(()=>({S,p:[P.x,P.z,P.yaw]}))}catch(e){}
 
 /* ---------- map ---------- */
@@ -1179,8 +1183,8 @@ function updEnv(dt){const ang=(S.time-6)/12*Math.PI,el=Math.sin(ang);light=sm((e
   envTimer-=dt;if(envTimer<=0||Math.abs(sunV.y-lastSunY)>.04){envTimer=5;lastSunY=sunV.y;updEnvMap()}
   scene.environmentIntensity=.32+.35*light;
   cB.copy(COL.nB).lerp(COL.dB,light).lerp(COL.duskB,dusk*.55);fog.color.copy(cB);
-  fog.density=lerp(.0105,Q=='hi'?.0036:.0048,light)*(1+2.2*WX.k);coneM.opacity=.05+.1*(1-light);FAR.uHaze.value.copy(cB);FAR.uHazeK.value=lerp(.0018,.0011,light);
-  cA.copy(COL.nT).lerp(COL.dT,light).lerp(COL.duskT,dusk*.35);hemi.color.copy(cA).lerp(COL.dB,.55);hemi.groundColor.copy(COL.gnd);hemi.intensity=.95+.67*light;R.toneMappingExposure=.82+.45*(1-light);
+  fog.density=lerp(.0105,Q=='hi'?.0036:.0048,light)*(1+2.2*WX.k)*STY.fog;coneM.opacity=.05+.1*(1-light);FAR.uHaze.value.copy(cB);FAR.uHazeK.value=lerp(.0018,.0011,light);
+  cA.copy(COL.nT).lerp(COL.dT,light).lerp(COL.duskT,dusk*.35);hemi.color.copy(cA).lerp(COL.dB,.55);hemi.groundColor.copy(COL.gnd);hemi.intensity=.95+.67*light;R.toneMappingExposure=(.82+.45*(1-light))*STY.exp;
   const useSun=el>-.03,dir=useSun?sunV:moonV;
   if(useSun){sun.color.copy(COL.warm).lerp(COL.red,dusk*.8);sun.intensity=3.4*sm((el+.03)/.25)}else{sun.color.copy(COL.moon);sun.intensity=1.7}
   const sx=Math.round(P.x/2)*2,sz=Math.round(P.z/2)*2,sy=H(sx,sz);
@@ -1448,6 +1452,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
   else updPeople(dt*.0);
   drawThreats();
+  if(stylePass&&stylePass.enabled){stylePass.uniforms.uTime.value=now/1000;const v=new THREE.Vector2();R.getDrawingBufferSize(v);stylePass.uniforms.uRes.value=[v.x,v.y]}
   if(usePost)composer.render(dt);else R.render(scene,cam)}
 
 function start(data){
