@@ -7,7 +7,9 @@ export async function loadPeople(url){
   const r=await fetch(url);if(!r.ok)throw new Error(url);const b=atob((await r.text()).trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   const d=gunzipSync(u),hl=new DataView(d.buffer,d.byteOffset).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(d.subarray(8,8+hl))),B=d.slice(8+hl).buffer;
   const arr=(t,[o,n])=>new TA[t](B,o,n);
-  const tex=(ref,cb)=>{const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const url=URL.createObjectURL(new Blob([arr('u1',ref)],{type:'image/webp'}));const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;URL.revokeObjectURL(url);if(cb)cb()};im.src=url;return t};
+  const tex=(ref,cb)=>{const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const bl=new Blob([arr('u1',ref)],{type:'image/webp'}),ok=im=>{t.image=im;t.needsUpdate=true;if(cb)cb()};
+    const viaImg=()=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{ok(im);URL.revokeObjectURL(u)};im.src=u};
+    if(self.createImageBitmap)createImageBitmap(bl,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(ok,viaImg);else viaImg();return t};
   let alphaTex=null;const cache={};
   // merge the stored parts into one geometry; fur parts are grown into layered shells here
   const geo=(parts,furry)=>{const reps=parts.map(e=>furry?e.L:1),N=parts.reduce((s,e,i)=>s+e.n*reps[i],0),NI=parts.reduce((s,e,i)=>s+e.i[1]*reps[i],0);
