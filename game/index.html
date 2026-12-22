@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Не вручено</title>
-<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з кіносцени: втеча з ТЦК через вікно туалету, погоня, дядько Микола на старій «Ниві» везе тебе в Карпати і висаджує біля Ясіні. Реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, пакет від Миколи, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
+<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з кіносцени: втеча з ТЦК через вікно туалету, погоня, дядько Микола на старій «Ниві» везе тебе в Карпати і висаджує біля Ясіні. Кінематографічна картинка з кольоровим грейдингом і зерном, реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, пакет від Миколи, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. Персонажі самі заговорюють, коли підходиш, і мають кілька тем для розмови. Рюкзак з 3D-моделлю героя (Олег, 34, повнуватий бородань) і предметами. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
@@ -17,6 +17,22 @@ body.rot #app{transform-origin:0 0;transform:rotate(90deg)}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .ov.on{display:flex}
+#bag .box{background:rgba(18,20,17,.94);color:var(--hud);border:1px solid rgba(239,233,218,.18);border-radius:14px;width:min(980px,100%);max-height:100%;display:grid;grid-template-columns:minmax(200px,38%) 1fr;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#bag .who{background:radial-gradient(ellipse at 50% 60%,#3a3f36 0%,#151713 75%);position:relative;min-height:300px}
+#bagc{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#bag .tag{position:absolute;left:14px;right:14px;bottom:12px;font-size:13px;line-height:1.35;color:#d8d2c2;text-shadow:0 1px 3px #000}
+#bag .tag b{display:block;font:800 20px Rubik,system-ui;color:#fff}
+#bag .side{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#bag h2{margin:0;font:800 22px Rubik,system-ui;display:flex;justify-content:space-between;align-items:center}
+#bag h2 button{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 12px;font:inherit;font-size:15px}
+#bagi{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#bagi .it{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 4px;color:#eee;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer}
+#bagi .it:active{background:rgba(255,255,255,.16)}#bagi .ic{font-size:26px}#bagi .nm{font-size:12px;text-align:center}#bagi .ct{font-size:12px;color:#f2c14e}
+#bagd{font-size:14px;color:#cfc8b6;min-height:38px}
+#bags div{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}
+#bags div i{display:block;height:6px;border-radius:3px;background:#e6dfc8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+#bags p{margin:6px 0 0;font-size:13px;color:#bdb7a6}
+@media (max-height:500px){#bag .box{grid-template-columns:34% 1fr}#bag .who{min-height:0}}
 #start{background:linear-gradient(90deg,rgba(8,14,8,.92) 0%,rgba(8,14,8,.7) 55%,rgba(8,14,8,.1) 100%);justify-content:flex-start}
 .sheet{background:var(--paper);color:var(--ink);max-width:560px;width:100%;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative;transform:rotate(-1deg);max-height:100%;overflow:auto;touch-action:pan-y}
 .sheet h1{font:400 46px/1.05 'Rubik Dirt',Rubik,sans-serif;margin:0 0 6px;color:var(--ink)}
@@ -150,7 +166,7 @@ body.touch #bars{top:118px}
 <div id="touch">
   <div id="tl"></div>
   <div id="joy"><i></i></div>
-  <div id="tt"><button data-a="pause" aria-label="Пауза">II</button><button data-a="map">Мапа</button></div>
+  <div id="tt"><button data-a="pause" aria-label="Пауза">II</button><button data-a="map">Мапа</button><button data-a="bag" style="width:auto;padding:0 10px">Рюкзак</button></div>
   <div id="tb">
     <div class="ctxs"><button data-a="act" id="bA" class="big ctx">Дія</button><button data-a="hit" id="bH" class="ctx">Удар</button><button data-a="eat" id="bE" class="ctx">Їсти</button><button data-a="fire" id="bF" class="ctx">Вогонь</button><button data-a="lamp" id="bL" class="ctx">Ліхтар</button><button data-a="throw" id="bT" class="ctx">Кинути</button></div>
     <div class="fix"><button data-a="run" id="bR">Біг</button><button data-a="crouch" id="bC">Присісти</button></div>
@@ -183,6 +199,8 @@ body.touch #bars{top:118px}
 </div>
 
 <div id="dlg" class="ov"><div class="box"><h2 id="dn"></h2><p id="dt"></p><div id="opts"></div></div></div>
+<div id="bag" class="ov"><div class="box"><div class="who"><canvas id="bagc"></canvas><div class="tag"><b>Олег, 34</b>Айтішник з Франика. Два роки працював з дому, потім просто сидів удома. Борода стратегічна, живіт тактичний. Вирішив, що краще в гори, ніж у бусик.</div></div>
+<div class="side"><h2>Рюкзак <button id="bagx">Закрити ✕</button></h2><div id="bagi"></div><div id="bagd"></div><div id="bags"></div></div></div></div>
 <div id="mapv" class="ov"><canvas id="mapc" width="900" height="900"></canvas></div>
 <div id="pause" class="ov"><div class="box"><h2>Пауза</h2><p>Патрулі теж відпочивають. Недовго.</p><div class="row"><button id="resume">Продовжити</button></div></div></div>
 <div id="end" class="ov"><div class="box"><h2 id="et"></h2><p id="ex"></p><div class="st" id="es"></div><div class="row"><button id="again">Ще раз</button></div></div></div>
@@ -204,6 +222,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {N8AOPass} from 'n8ao';
 import {Tree} from 'ez-tree';
@@ -280,13 +299,15 @@ const moon=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=12
 let ROT=false;
 function layout(){const W=innerWidth,Hh=innerHeight;ROT=TOUCH&&Hh>W;document.body.classList.toggle('rot',ROT);
   const aw=ROT?Hh:W,ah=ROT?W:Hh;app.style.width=aw+'px';app.style.height=ah+'px';app.style.left=(ROT?W:0)+'px';
-  R.setSize(aw,ah,false);cam.aspect=aw/ah;cam.updateProjectionMatrix();if(composer){composer.setSize(aw,ah);if(stylePass)stylePass.uniforms.uRes.value=[aw*R.getPixelRatio(),ah*R.getPixelRatio()]}}
-let composer=null,aoPass=null,stylePass=null;
+  R.setSize(aw,ah,false);cam.aspect=aw/ah;cam.updateProjectionMatrix();if(composerLo)composerLo.setSize(aw,ah);if(composer){composer.setSize(aw,ah);if(stylePass)stylePass.uniforms.uRes.value=[aw*R.getPixelRatio(),ah*R.getPixelRatio()]}}
+let composer=null,aoPass=null,stylePass=null,composerLo=null,stylePassLo=null,STYLE=3;
 // per-style scene tuning: exposure, fog amount, sky clarity
 const STY={exp:1,fog:1};const STYLE_SCENE=[[1,1,6.5,1.5],[1.25,.55,2.2,2.6],[1.3,.5,2,3],[1.05,.9,6.5,1.5],[1.15,.9,6.5,1.5],[1.3,.7,3,2],[1.25,.6,2.5,2.5],[1.2,.7,3,2.2],[1.35,.8,3,1.8],[1.2,.8,4,1.8],[1.1,1,6.5,1.5]];
 function ensureComposer(){if(composer)return;composer=new EffectComposer(R);aoPass=new N8AOPass(scene,cam,16,16);
   Object.assign(aoPass.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false,aoSamples:12,denoiseSamples:6,denoiseRadius:10});
-  composer.addPass(aoPass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,1.05));composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16));stylePass=new ShaderPass(StyleShader);stylePass.enabled=false;composer.addPass(stylePass)}
+  composer.addPass(aoPass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,1.05));composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16));stylePass=new ShaderPass(StyleShader);composer.addPass(stylePass);applyStyle()}
+function ensureLo(){if(composerLo)return;composerLo=new EffectComposer(R);composerLo.addPass(new RenderPass(scene,cam));composerLo.addPass(new OutputPass());stylePassLo=new ShaderPass(StyleShader);composerLo.addPass(stylePassLo);const v=new THREE.Vector2();R.getSize(v);composerLo.setSize(v.x,v.y);applyStyle()}
+function applyStyle(){for(const sp of [stylePass,stylePassLo])if(sp){sp.uniforms.uMode.value=STYLE;sp.enabled=STYLE>0}const q=STYLE_SCENE[STYLE];STY.exp=q[0];STY.fog=q[1];SU.turbidity.value=q[2];SU.rayleigh.value=q[3];envTimer=0}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();
 
 /* ---------- assets ---------- */
@@ -599,6 +620,7 @@ const clipOf=n=>solGL.animations.find(a=>a.name==n);
 const RTG=makeRetargeter(SkeletonUtils.clone(solGL.scene),clipOf('TPose'));
 const CLIPS={s:{idle:clipOf('Idle'),walk:clipOf('Walk'),run:clipOf('Run')},m:{},w:{}};
 for(const [k,gl] of [['m',manGL],['w',micGL]]){const tgt=SkeletonUtils.clone(gl.scene);for(const n of ['idle','walk','run'])CLIPS[k][n]=RTG(CLIPS.s[n],tgt)}
+for(const k in CLIPS)for(const n in CLIPS[k]){const c=CLIPS[k][n];if(c)c.tracks=c.tracks.filter(t=>!/\.scale$/.test(t.name))}
 const findBone=(root,n)=>{let b=null;root.traverse(o=>{if(!b&&o.isBone&&o.name.replace(/^mixamorig:?/,'')==n)b=o});return b};
 // put a rigid mesh on a bone, given its pose in the model's rest space
 function attach(root,bn,mesh){root.updateMatrixWorld(true);const b=findBone(root,bn);if(!b)return;mesh.updateMatrix();mesh.applyMatrix4(b.matrixWorld.clone().invert());mesh.castShadow=true;b.add(mesh);return mesh}
@@ -608,6 +630,18 @@ function boneTube(root,bn,cn,r0,r1,mat,ext=0){root.updateMatrixWorld(true);const
 function headPos(root){root.updateMatrixWorld(true);const b=findBone(root,'Head');return b.getWorldPosition(new THREE.Vector3())}
 // desaturate a texture in the shader and tint it, so one outfit can be recoloured per character
 function tinted(src,col,map){const m=src.clone();m.color=lin(col);if(map){m.map=map}else m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat lm=dot(diffuseColor.rgb/max(diffuse,vec3(.001)),vec3(.3,.59,.11));diffuseColor.rgb=diffuse*(.35+lm*1.3);')};m.roughness=.9;m.metalness=0;return m}
+const hairTex=noiseTex(64,(i,j)=>{const v=150+Math.sin(i*1.9+Math.sin(j*.3)*2)*40+Math.random()*30;return[v,v,v]});
+// folded skirt: a lathe from waist to hem with soft radial folds
+function skirtGeo(top){const pts=[];for(let i=0;i<=10;i++){const k=i/10;pts.push(new THREE.Vector2(.155+.15*Math.pow(k,1.25),top-k*(top-.1)))}
+  const g=new THREE.LatheGeometry(pts,56);const p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.atan2(v.z,v.x),k=(top-v.y)/(top-.1);
+    const f=1+(.03+.06*k)*Math.sin(a*11+k*1.5)+.02*Math.sin(a*23);p.setXYZ(i,v.x*f,v.y+(k>.95?.01*Math.sin(a*7):0),v.z*f)}g.computeVertexNormals();return g}
+// hide the base model's own hair outside the skull so a scarf or hair cap can sit on it
+function cutHair(root,hp){root.updateMatrixWorld(true);const C=new THREE.Vector3(hp.x,hp.y+.075,hp.z-.01);root.traverse(o=>{if(!o.isSkinnedMesh)return;
+  const G=o.geometry;if(!G.attributes.aCut){const P=G.attributes.position,a=new Float32Array(P.count),v=new THREE.Vector3();o.skeleton.update();
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);a[i]=(v.distanceTo(C)>.118&&v.y>C.y-.13)?1:0}
+    G.setAttribute('aCut',new THREE.BufferAttribute(a,1))}
+  o.material=o.material.clone();o.material.onBeforeCompile=sh=>{sh.vertexShader='attribute float aCut;varying float vCut;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=aCut;');
+    sh.fragmentShader='varying float vCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vCut>.5)discard;')};o.material.customProgramCacheKey=()=>'cuthair'})}
 const people=[];
 function person(c){const g=new THREE.Group();let kind=c.kind||(c.fem?'w':'m');const src=kind=='s'?solGL:kind=='w'?micGL:manGL;
   const b=SkeletonUtils.clone(src.scene);g.add(b);
@@ -619,18 +653,22 @@ function person(c){const g=new THREE.Group();let kind=c.kind||(c.fem?'w':'m');co
       else if(/Headwear/.test(n)){if(c.hat=='hat')o.material=tinted(o.material,c.hatCol||0x333333);else o.visible=false}
       else if(/Beard/.test(n)){if(c.beard)o.material=tinted(o.material,c.beard);else o.visible=false}});
     const hp=headPos(b);
-    if(c.hat!='hat'&&c.hat!='beanie'){const hr=new THREE.Mesh(new THREE.SphereGeometry(.104,16,10,0,6.29,0,1.75),lam(c.hair||0x2a2018,{roughness:.95}));hr.scale.set(1,1,1.08);hr.position.set(hp.x,hp.y+.085,hp.z-.012);hr.rotation.x=-.25;attach(b,'Head',hr)}
-    if(c.hat=='cap'){const cap=new THREE.Group();const cr=new THREE.Mesh(new THREE.CylinderGeometry(.105,.112,.075,16),hm);cr.position.y=.03;cap.add(cr);const vz=new THREE.Mesh(new THREE.BoxGeometry(.17,.014,.09),hm);vz.position.set(0,0,.11);cap.add(vz);cap.position.set(hp.x,hp.y+.14,hp.z+.005);cap.rotation.x=-.08;attach(b,'Head',cap)}
+    if(c.hat!='hat'&&c.hat!='beanie'){const hr=new THREE.Mesh(new THREE.SphereGeometry(.104,24,14,0,6.29,0,1.75),lam(c.hair||0x2a2018,{roughness:.8,map:hairTex}));hr.scale.set(1,1,1.08);hr.position.set(hp.x,hp.y+.085,hp.z-.012);hr.rotation.x=-.25;attach(b,'Head',hr)}
+    if(c.hat=='cap'){const cap=new THREE.Group();const cr=new THREE.Mesh(new THREE.SphereGeometry(.112,24,12,0,6.29,0,1.45),hm);cr.scale.set(1,.62,1.06);cr.position.y=-.02;cap.add(cr);const vz=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.012,20,1,false,-.9,1.8).scale(1,1,.85),hm);vz.position.set(0,-.015,.035);vz.rotation.x=.12;cap.add(vz);cap.position.set(hp.x,hp.y+.14,hp.z+.005);cap.rotation.x=-.08;attach(b,'Head',cap)}
     if(c.hat=='beanie'){const bn=new THREE.Mesh(new THREE.SphereGeometry(.112,16,10,0,6.29,0,1.7),hm);bn.scale.set(1,1.05,1.08);bn.position.set(hp.x,hp.y+.1,hp.z-.005);attach(b,'Head',bn)}
-    if(c.vest){const v=new THREE.Mesh(new THREE.BoxGeometry(.4,.42,.27),lam(c.vest,{roughness:.8,map:clothTex}));const sp=findBone(b,'Spine2').getWorldPosition(new THREE.Vector3());v.position.set(sp.x,sp.y-.06,sp.z+.01);attach(b,'Spine2',v)}}
+    if(c.vest){const v=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.16,6,16).scale(1.28,1,.88),lam(c.vest,{roughness:.8,map:clothTex}));const sp=findBone(b,'Spine2').getWorldPosition(new THREE.Vector3());v.position.set(sp.x,sp.y-.06,sp.z+.01);attach(b,'Spine2',v)}}
   if(kind=='w'){const cm=lam(c.top||0x555555,{map:clothTex}),sk=lam(c.pants||0x2a2a30,{map:clothTex});
     boneTube(b,'Spine','Neck',.16,.15,cm,.05);boneTube(b,'LeftArm','LeftForeArm',.058,.05,cm);boneTube(b,'RightArm','RightForeArm',.058,.05,cm);
     boneTube(b,'LeftForeArm','LeftHand',.05,.042,cm,-.05);boneTube(b,'RightForeArm','RightHand',.05,.042,cm,-.05);
-    const hp0=findBone(b,'Hips').getWorldPosition(new THREE.Vector3());const sk1=new THREE.Mesh(new THREE.CylinderGeometry(.17,.29,hp0.y-.12,16,1,true),sk);sk1.position.set(hp0.x,(hp0.y+.12)/2+.06,hp0.z);attach(b,'Hips',sk1);
+    const hp0=findBone(b,'Hips').getWorldPosition(new THREE.Vector3());const sk1=new THREE.Mesh(skirtGeo(hp0.y+.08),lam(c.pants||0x2a2a30,{map:clothTex,side:THREE.DoubleSide}));sk1.position.set(hp0.x,0,hp0.z);attach(b,'Hips',sk1);
     const tor=new THREE.Mesh(new THREE.CylinderGeometry(.165,.17,.2,16,1,true),cm);tor.position.set(hp0.x,hp0.y+.06,hp0.z);attach(b,'Hips',tor);
-    const hp=headPos(b);const kc=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12,0,6.29,0,1.75),c.hat?hm:lam(c.hair||0x3a2a1a,{roughness:.9}));kc.scale.set(1.62,1.15,1.35);kc.position.set(hp.x,hp.y+.07,hp.z-.035);kc.rotation.x=-.45;attach(b,'Head',kc);
-    if(c.hat=='kerchief'){const kn=new THREE.Mesh(new THREE.ConeGeometry(.07,.15,8),hm);kn.position.set(hp.x,hp.y-.02,hp.z-.12);kn.rotation.x=-2.5;attach(b,'Head',kn)}}
-  if(c.bag){const bg=new THREE.Mesh(new THREE.BoxGeometry(.3,.4,.16),lam(c.bag,{map:clothTex}));const sp=findBone(b,'Spine2').getWorldPosition(new THREE.Vector3());bg.position.set(sp.x,sp.y-.05,sp.z-.2);attach(b,'Spine2',bg)}
+    const hp=headPos(b);cutHair(b,hp);const HC=new THREE.Vector3(hp.x,hp.y+.075,hp.z-.01);
+    if(c.hat=='kerchief'){const sc=new THREE.Mesh(new THREE.SphereGeometry(.122,24,16,0,6.29,0,2.05),hm);sc.scale.set(1.0,1.04,1.1);sc.position.copy(HC);sc.rotation.x=-.55;attach(b,'Head',sc);
+      const tail=new THREE.Mesh(new THREE.ConeGeometry(.1,.2,3,1,true),hm);tail.position.set(HC.x,HC.y-.1,HC.z-.1);tail.rotation.x=.35;attach(b,'Head',tail);
+      const kn=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),hm);kn.position.set(HC.x,HC.y-.135,HC.z+.06);attach(b,'Head',kn)}
+    else{const hm2=lam(c.hair||0x3a2a1a,{roughness:.75,map:hairTex});const hr=new THREE.Mesh(new THREE.SphereGeometry(.118,24,16,0,6.29,0,1.95),hm2);hr.scale.set(1.0,1.02,1.1);hr.position.copy(HC);hr.rotation.x=-.5;attach(b,'Head',hr);
+      const bun=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),hm2);bun.scale.set(1,.85,.9);bun.position.set(HC.x,HC.y-.01,HC.z-.13);attach(b,'Head',bun)}}
+  if(c.bag){const bg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.2,6,14).scale(1.2,1,.7),lam(c.bag,{map:clothTex}));const sp=findBone(b,'Spine2').getWorldPosition(new THREE.Vector3());bg.position.set(sp.x,sp.y-.05,sp.z-.2);attach(b,'Spine2',bg)}
   if(c.cam){const cm=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.07),lam(0x151515,{roughness:.3}));const h=findBone(b,'RightHand').getWorldPosition(new THREE.Vector3());cm.position.set(h.x,h.y-.04,h.z+.05);attach(b,'RightHand',cm)}
   b.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   const mixer=new THREE.AnimationMixer(b),acts={};for(const n of ['idle','walk','run'])acts[n]=mixer.clipAction(CLIPS[kind][n]);
@@ -756,7 +794,7 @@ addFire(62,153,Infinity);
 
 /* ---------- NPCs ---------- */
 const npcs=[];
-function addNpc(name,x,z,cfg,dlg,ry=0){const m=person(cfg);m.position.set(x,H(x,z),z);m.rotation.y=ry;scene.add(m);const lb=label(name,2.25);m.add(lb);npcs.push({name,x,z,m,dlg,lb})}
+function addNpc(name,x,z,cfg,dlg,ry=0){const m=person(cfg);m.position.set(x,H(x,z),z);m.rotation.y=ry;scene.add(m);const lb=label(name,2.25);m.add(lb);npcs.push({name,x,z,m,dlg,lb,fem:!!cfg.fem})}
 
 /* ---------- officers ---------- */
 const officers=[];
@@ -827,7 +865,9 @@ const CAUGHT=['Тобі вручили повістку. Розписався н
 
 /* ---------- dialogs ---------- */
 let inDlg=false,dlgEnd=null;
-function openDlg(name,node){inDlg=true;for(const k in K)K[k]=false;$('dlg').classList.add('on');try{document.exitPointerLock()}catch(e){}$('dn').textContent=name;showNode(node)}
+function openDlg(name,node){inDlg=true;for(const k in K)K[k]=false;$('dlg').classList.add('on');try{document.exitPointerLock()}catch(e){}$('dn').textContent=name;
+  if(talkKey(name)&&node&&node.o&&!node.o.some(o=>o[0]=='Поговорити ще…')){node.o.splice(Math.max(0,node.o.length-1),0,['Поговорити ще…',()=>chatNode(name)])}
+  const nn=npcs.find(n=>n.name==name);if(nn&&nn.bub){nn.bub.visible=false;nn.bubT=0}showNode(node)}
 function showNode(n){$('dt').textContent=n.t;const O=$('opts');O.innerHTML='';
   n.o.forEach((o,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+o[0];b.onclick=()=>{const nx=o[1]();if(nx)showNode(nx);else closeDlg()};O.appendChild(b)});
   O.firstChild&&O.firstChild.focus()}
@@ -1029,7 +1069,7 @@ function updBus(dt){const b=BUS;if(b.stop>0){b.stop-=dt}else{b.x+=b.dir*9*dt;if(
 const K={};let locked=false,drag=false,playing=false,paused=false,mapOn=false;
 function lock(){if(!playing||S.dead||TOUCH)return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;
-  if(was&&!locked&&playing&&!inDlg&&!paused&&!S.dead){for(const k in K)K[k]=false;setPause(true)}});
+  if(was&&!locked&&playing&&!inDlg&&!bagOn&&!INTRO.on&&!paused&&!S.dead){for(const k in K)K[k]=false;setPause(true)}});
 addEventListener('keydown',e=>{if(!playing)return;const k=e.code;if(INTRO.on){if(k=='Space'||k=='Enter'||k=='Escape')endIntro();return}
   if(k=='KeyG')throwStone();
   if(inDlg){const n=parseInt(e.key);if(n>0){const b=$('opts').children[n-1];b&&b.click()}if(k=='Escape')closeDlg();return}
@@ -1042,6 +1082,8 @@ addEventListener('keydown',e=>{if(!playing)return;const k=e.code;if(INTRO.on){if
   if(k=='KeyQ')eat();
   if(k=='KeyF')makeFire();
   if(k=='KeyL')toggleLamp();
+  if(k=='KeyI'||k=='Tab'){e.preventDefault();toggleBag();return}
+  if(bagOn){if(k=='Escape')toggleBag(false);return}
   if(k=='KeyM'){mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}
   if(k=='Space'){e.preventDefault();strike()}});
 addEventListener('keyup',e=>{K[e.code]=false});
@@ -1064,7 +1106,7 @@ const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===J.id){J.id=nul
 tl.addEventListener('touchend',tEnd);tl.addEventListener('touchcancel',tEnd);
 document.querySelectorAll('#touch button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!playing||S.dead)return;const a=b.dataset.a;
   if(a=='pause'){setPause(!paused);return}if(paused||inDlg)return;
-  ({act:interact,hit:strike,eat,fire:makeFire,lamp:toggleLamp,throw:throwStone,run:()=>{P.runT=!P.runT},crouch:()=>{P.crouch=!P.crouch;if(P.crouch)P.runT=false},map:()=>{mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}})[a]();updHud()}));
+  ({act:interact,hit:strike,eat,fire:makeFire,lamp:toggleLamp,throw:throwStone,bag:()=>toggleBag(),run:()=>{P.runT=!P.runT},crouch:()=>{P.crouch=!P.crouch;if(P.crouch)P.runT=false},map:()=>{mapOn=!mapOn;$('mapv').classList.toggle('on',mapOn)}})[a]();updHud()}));
 function setPause(v){if(v){J.id=null;J.x=J.y=0;joy.style.display='none';LK.id=null}paused=v;$('pause').classList.toggle('on',v);if(v){try{document.exitPointerLock()}catch(e){}}else lock()}
 $('resume').onclick=()=>setPause(false);
 
@@ -1125,7 +1167,7 @@ $('again').onclick=reset;
 
 /* ---------- hot reload state ---------- */
 {const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('fx').style.setProperty('--grain',`url(${cv.toDataURL()})`)}
-window.__g={setStyle(n){ensureComposer();stylePass.uniforms.uMode.value=n;stylePass.enabled=n>0;const q=STYLE_SCENE[n];STY.exp=q[0];STY.fog=q[1];SU.turbidity.value=q[2];SU.rayleigh.value=q[3];envTimer=0},STYLE_NAMES,get INTRO(){return INTRO},endIntro,throwStone,updStones,get CAR(){return CAR},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
+window.__g={THREE,setStyle(n){STYLE=n;applyStyle()},STYLE_NAMES,get INTRO(){return INTRO},endIntro,throwStone,updStones,get CAR(){return CAR},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
 try{window.claude?.hot?.snapshot(()=>({S,p:[P.x,P.z,P.yaw]}))}catch(e){}
 
 /* ---------- map ---------- */
@@ -1276,7 +1318,7 @@ function ctxState(){const st={};const nearOff=S.inv.stick&&officers.some(o=>o.do
 function updCtx(){const st=ctxState();
   if(TOUCH){for(const [k,id] of [['act','bA'],['hit','bH'],['eat','bE'],['fire','bF'],['lamp','bL'],['thr','bT']])$(id).classList.toggle('show',!!st[k]);
     if(focus)$('bA').textContent=focus.cut?'Різати':focus.dlg?'Говорити':'Взяти';$('bR').classList.toggle('on',P.runT);$('bL').classList.toggle('on',P.flash)}
-  else{const h=[];if(st.hit)h.push('Пробіл — вдарити');if(st.eat)h.push('Q — поїсти');if(st.fire)h.push('F — вогнище');if(st.lamp)h.push('L — ліхтарик');if(st.thr)h.push('G — кинути камінь (відволікти)');$('hint').textContent=h.join('   ·   ')}}
+  else{const h=[];if(st.hit)h.push('Пробіл — вдарити');if(st.eat)h.push('Q — поїсти');if(st.fire)h.push('F — вогнище');if(st.lamp)h.push('L — ліхтарик');if(st.thr)h.push('G — кинути камінь (відволікти)');h.push('I — рюкзак');$('hint').textContent=h.join('   ·   ')}}
 
 /* ---------- opening cutscene: escape through the TCC toilet window, a ride with uncle Mykola, drop-off near Yasinia ---------- */
 const DROP={x:12,z:-390};
@@ -1394,6 +1436,89 @@ function updStones(dt){for(let i=flying.length-1;i>=0;i--){const s=flying[i];s.t
     for(const o of officers)if(o.down<=0&&o.st!='chase'&&Math.hypot(o.x-s.tx,o.z-s.tz)<28){o.st='inv';o.tx=s.tx;o.tz=s.tz;o.search=0;n++}
     if(n)log(n>1?'ТЦК: «Чуєте? Там, у кущах!» Пішли дивитись.':'ТЦК: «Хто там?» Пішов дивитись.','r')}}}
 
+/* ---------- NPCs speak up on their own, and have more to say ---------- */
+const TALK={
+ 'Ганна':{b:['Онучку, ти? А, ні. Але теж худенький... ну, не дуже худенький.','Борщ на плиті, ТЦК на дорозі. Отаке село.','Сідай, сідай. Тільки не на кота.'],
+  c:[['Бабцю, а ви не боїтеся мене ховати?','Я, синку, вісімдесят років нічого не боюся. Окрім тиску. І Петра-сусіда.'],['Як там ваш онук?','У Польщі. Полуницю збирає. Каже, там спокійно. Тільки полуниця не наша.'],['Що порадите в дорогу?','Сухі шкарпетки. І не довіряй людям, які дуже бадьорі зранку.']]},
+ 'Степан':{b:['Хто там шурхотить? А, ти. Думав, кабан.','Ліс усе бачить. Я теж. Але мовчу.','Дрова самі себе не нарубають. Ти теж сам себе не врятуєш.'],
+  c:[['Давно ви лісником?','Двадцять років. Бачив браконьєрів, туристів, ведмедя. ТЦК бачу вперше: найнахабніші з усіх.'],['Як тут не заблукати?','Мох росте з півночі. Тиса тече з півдня. А ТЦК стоїть там, де кава.'],['Ведмеді тут є?','Є. Але ведмідь чесний: він тобі повістку не дає. Просто їсть.']]},
+ 'Толік':{b:['Брат! Свій! Тільки тихо, білки підслуховують.','Я тут з весни. Вчора побачив свій відбиток у калюжі. Не впізнав.','У тебе сала нема? Ну хоч ковбаса?'],
+  c:[['Як ти тут живеш?','Ялинка — дах, мох — матрац, білка — сусідка. Іпотеки нема. Краще, ніж у Франику.'],['Чого не перейдеш кордон?','Я двічі доходив до Тиси. Вода холодна. Повертався подумати. Думаю досі.'],['Що чути від людей?','Кажуть, на кордоні дрон з тепловізором. Ховайся під ялинами, від них він сліпий, як мій дядько.']]},
+ 'Мирон':{b:['Не стій на відкритому. Тебе з Говерли видно.','Свої в цю пору спать лягають. Чужі ходять.','Тихіше ступай. Ліс любить тишу. І я теж.'],
+  c:[['Багатьох ви перевели?','Не рахую. Рахувати — то прикмета погана. І статті в кодексі теж.'],['Як переходять Тису?','Вночі, де мілко, і не на очах у вишки. Решта — віра і сухі штани.'],['Ви не боїтесь?','Боюсь. Але дід мій водив людей через ці гори від інших людей. Сімейна справа.']]},
+ 'Оксана':{b:['Хліб свіжий! А ти чого такий спітнілий?','ТЦК теж хліб купує. Тому давай швиденько.','Кава три в одному. Як і моє життя: робота, діти, ТЦК під вікном.'],
+  c:[['ТЦК часто заходять?','Щодня о дев\'ятій. Беруть енергетики і питають, хто новий у селі. Я кажу: тільки ціни.'],['Що в селі нового?','Петро знову все бачить, Юра знову співає, а ти знову тут. Стабільність.'],['Можна в долг?','Можна в долг. Але тоді я тебе запам\'ятаю. А пам\'ять у мене гірша за ТЦК: я пробачаю рідше.']]},
+ 'Юра':{b:['Співати? Можу. За сотню — цілу пісню.','О, турист! Я теж турист. Сорок років уже.','Чуєш? То не грім. То в мене живіт.'],
+  c:[['Дядьку, ви тут давно?','Народився тут. Хотів поїхати, але маршрутка вже пішла. У дев\'яносто третьому.'],['Ви знаєте, де патрулі?','Знаю. Вони там, де я співаю. Бо прибігають сказати, що я фальшивлю.'],['Як жити далі?','Ніхто не знає. Але я точно знаю, що з піснею ти бігаєш швидше.']]},
+ 'Василь':{b:['Мир тобі, сину.','Бог бачить усіх. ТЦК — тільки тих, хто не ховається.','Свічку поставиш? Можна й подумки, свічки подорожчали.'],
+  c:[['Отче, це гріх — тікати?','Гріх — то коли брешеш собі. А куди ти біжиш, то між тобою, Богом і прикордонниками.'],['Ви допомагаєте таким, як я?','Я допомагаю людям. А люди, бачу, останнім часом усі такі, як ти.'],['Помоліться за мене.','Вже. Ще вчора. Я наперед молюся, у мене графік.']]},
+ 'Богдан':{b:['Тссс! Олень десь тут. Або ТЦК. По звуку однаково.','Не стій на лінії вогню, хлопче.','Ти пахнеш страхом і ковбасою. Звірі таке чують.'],
+  c:[['На кого полюєте?','На оленя. Восьмий рік. Він мене теж. Поки нічия.'],['Як ховатися в лісі?','Присядь, не рухайся, дихай носом. Звір пройде повз. ТЦКшник теж, якщо він не з собакою.'],['Чути щось про кордон?','Прожектори крутяться по колу. Рахуй до десяти, коли промінь пройшов, і йди.']]},
+ 'Влад':{b:['Всім привіт, з вами Влад! О, ти в кадрі!','Лайк, підписка, дзвіночок. Ти чого втікаєш?','Сьогодні у нас челендж: вижити в Карпатах на одному павербанку.'],
+  c:[['Ти що, знімаєш мене?','Не бійся, я тобі обличчя блюром замажу. І голос змінимо. І ходу. Ти будеш як невідомий герой.'],['Скільки в тебе підписників?','Чотириста двадцять. Половина з ТЦК. Вони дивляться, куди я ходжу. Тому я ходжу в інший бік.'],['Що порадиш?','Не світись. Ну, крім як у мене в сторіз. Там можна.']]},
+ 'Петро':{b:['Ага-а-а. Знову хтось ходить.','Я все бачу. Все записую. В зошит.','А ти чий будеш?'],
+  c:[['Ви що, на всіх доносите?','Не доношу. Інформую. Громадянська позиція, називається.'],['А вам за це що?','Повага. І торік дали грамоту. Висить у сараї, поруч з граблями.'],['Не треба нікого інформувати.','А ти мені що? Ну... Подумаю. Якщо ти мені щось принесеш, у мене може зламатися телефон.']]},
+ 'Іван':{b:['Тиса сьогодні сердита.','Човен є. Весла є. Сала нема.','Не поспішай. Ріка не любить поспіху.'],
+  c:[['Діду, скільки ви людей перевезли?','Більше, ніж риби впіймав. А риби я впіймав багато.'],['Що там, на тому березі?','Румунія. Там теж гори, теж ліс, теж люди. Тільки тебе там ніхто не шукає.'],['Не страшно вам?','Мені дев\'яносто. Мені вже нічого не страшно, крім магазину без хліба.']]},
+ 'Жора':{b:['Тсс. Мене тут нема.','Кусачки, ліхтарики, заспокійливе. Все з Чопа.','Я не контрабандист. Я логіст з нетрадиційними маршрутами.'],
+  c:[['Звідки у вас усе?','Звідусіль. Головне — не питати. Друге головне — платити.'],['Як ви не попадаєтесь?','Я знаю, коли в них зміна. А ще я знаю, як звуть їхніх жінок.'],['Можна знижку?','Знижка — для постійних клієнтів. Постійні клієнти — ті, хто повертається. А звідси не повертаються.']]},
+ 'Параска':{b:['Білі тут не ростуть! Ну, ростуть, але я вже зібрала.','Ти гриби топчеш, як ТЦК — людей.','Синку, нахилися, тут лисички.'],
+  c:[['Багато грибів назбирали?','Повний кошик. Сорок років одне й те саме: гриби, ліс, мовчання. Найкраща робота.'],['Ви тут усе знаєте?','Знаю, де гриби, де дріт, де діра в дроті. Гриби там, до речі, найкращі.'],['Як вам ТЦК?','Вони мені гриби топчуть. А більше мені від них нічого не треба.']]},
+ 'Славік':{b:['Не тікай. Я на перерві.','Мені теж не подобається ця робота. Але на ній годують.','Будеш ковбасу? Ні? А я буду.'],
+  c:[['Нащо ти в ТЦК пішов?','Казали, буде офіс і кава. Офіс є: бусик. Кава є: з термоса.'],['Ти мене не здаси?','На перерві я не працюю. Профспілка. Але через двадцять хвилин — не знаю.'],['Скільки вас тут?','Багато. Більше, ніж тих, кого ловимо. Іноді ловимо одне одного. Темно в лісі.']]}};
+const talkKey=name=>Object.keys(TALK).find(k=>name.includes(k));
+function bubbleTex(t){const cv=document.createElement('canvas');cv.width=640;cv.height=200;const x=cv.getContext('2d');x.font='500 30px system-ui,sans-serif';
+  const words=t.split(' '),lines=[];let ln='';for(const w of words){const tr=ln?ln+' '+w:w;if(x.measureText(tr).width>560&&ln){lines.push(ln);ln=w}else ln=tr}lines.push(ln);
+  const L=lines.slice(0,4),h=24+L.length*38;x.fillStyle='rgba(16,18,16,.78)';x.beginPath();x.roundRect(10,200-h-22,620,h,18);x.fill();x.beginPath();x.moveTo(300,200-22);x.lineTo(320,198);x.lineTo(340,200-22);x.fill();
+  x.fillStyle='#f3efe2';x.textAlign='center';L.forEach((l,i)=>x.fillText(l,320,200-h-22+46+i*38));const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return tx}
+function say(n,t){if(!n.bub){n.bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));n.bub.scale.set(2.3,.72,1);n.bub.position.y=2.55;n.bub.renderOrder=5;n.m.add(n.bub)}
+  if(n.bub.material.map)n.bub.material.map.dispose();n.bub.material.map=bubbleTex(t);n.bub.material.needsUpdate=true;n.bub.visible=true;n.bubT=5.5;
+  const d=Math.hypot(P.x-n.x,P.z-n.z),v=.035*Math.max(.2,1-d/12),base=n.fem?260:150;for(let i=0;i<5+Math.floor(rnd()*4);i++)beep(base+rnd()*90,.06,v,'triangle',i*.085)}
+function updBarks(dt){for(const n of npcs){const k=talkKey(n.name);if(!k)continue;n.barkCd=(n.barkCd??(2+rnd()*3))-dt;if(n.bubT>0){n.bubT-=dt;if(n.bubT<=0&&n.bub)n.bub.visible=false}
+  if(n.bub&&n.bub.visible)n.lb.visible=false;const d=Math.hypot(P.x-n.x,P.z-n.z);
+  if(d<9&&!inDlg&&n.barkCd<=0&&!(n.bubT>0)){const L=TALK[k].b;n.bi=((n.bi??-1)+1)%L.length;say(n,L[n.bi]);n.barkCd=22+rnd()*12}
+  if(d>14)n.barkCd=Math.min(n.barkCd,1.5)}}
+function chatNode(name){const k=talkKey(name);const T=TALK[k].c;return{t:'Про що поговоримо?',o:T.map(([q,a])=>[q,()=>({t:a,o:[['Ще питання',()=>chatNode(name)],bye]})]).concat([bye])}}
+
+/* ---------- the backpack: you, your stuff, your stats ---------- */
+const HERO={top:0x47505a,pants:0x26282c,hair:0x2b2018,beard:0x3b2a1c,bag:0x3a4a35,hat:'beanie',hatCol:0x2a2c30,fat:1};
+const ITEMS=[['money','💵','Гроші',v=>v+' грн','Остання зарплата айтішника. Інфляція з\'їдає їх швидше, ніж ти сало.'],['salo','🥓','Сало',0,'Стратегічний запас. Ситість +35.'],['bread','🍞','Хліб',0,'Ситість +25.'],
+  ['kovb','🌭','Ковбаса',0,'З сільмагу. Ситість +30. Склад — державна таємниця.'],['mush','🍄','Гриби',0,'Ситість +15. Іноді з побічними ефектами.'],['berry','🫐','Чорниці',0,'Ситість +10.'],['thermo','🫖','Термос',0,'Тепло +30.'],
+  ['wood','🪵','Дрова',0,'Два оберемки на вогнище.'],['stone','🪨','Камінці',0,'Кинь, і патруль піде дивитись туди.'],['cutters','✂️','Кусачки',0,'Ріжуть дріт. Дзенькають на пів кордону.'],
+  ['flash','🔦','Ліхтарик',0,'Світить уночі. І тебе видно теж.'],['stick','🪵','Палиця',0,'На крайній випадок.'],['route','🗺️','Маршрут Мирона',0,'Зелені стрічки на деревах.'],
+  ['journal','📓','Журнал лісника',0,'«Зайці, дрова, ТЦК».'],['note','✉️','Записка Степана',0,'Для Мирона.'],['parcel','📦','Передача',0,'Шкарпетки й лист для Толіка.']];
+const FOOD={salo:1,bread:1,kovb:1,mush:1,berry:1,thermo:1};
+let bagOn=false,PR=null,pScene=null,pCam=null,hero=null,heroYaw=.4,pDrag=null;
+function heroModel(){const m=person(HERO);people.splice(people.indexOf(m),1);
+  // a softer, rounder build: wider belly, chest kept closer to normal
+  const b=m.userData.b;fatten(b);
+  const hp=headPos(b),bm=lam(HERO.beard,{roughness:.9,map:hairTex});const bd=new THREE.Mesh(new THREE.SphereGeometry(.094,24,14,0,Math.PI*2,Math.PI*.5,Math.PI*.36),bm);bd.scale.set(1.0,1.15,1.04);bd.position.set(hp.x,hp.y+.075,hp.z+.006);attach(b,'Head',bd);
+  const ch=new THREE.Mesh(new THREE.SphereGeometry(.04,14,10),bm);ch.scale.set(1.3,1,.8);ch.position.set(hp.x,hp.y+.0,hp.z+.07);attach(b,'Head',ch);return m}
+// a soft belly and fuller hips, pushed out along the normals in the rest pose (no bone scaling, so no shearing)
+function fatten(root){root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isSkinnedMesh||!/Body|Outfit_Top|Outfit_Bottom/.test(o.name))return;o.skeleton.update();
+  const G=o.geometry.clone(),P=G.attributes.position,N=G.attributes.normal,v=new THREE.Vector3(),n=new THREE.Vector3(),bump=(y,a,c,b)=>y<a||y>b?0:y<c?Math.sin((y-a)/(c-a)*Math.PI/2):Math.cos((y-c)/(b-c)*Math.PI/2);
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const w=v.clone();o.applyBoneTransform(i,w);w.applyMatrix4(o.matrixWorld);n.fromBufferAttribute(N,i);
+    const front=.45+.55*Math.max(0,n.z),side=Math.abs(w.x)<.24?1:0,amt=side*(.085*bump(w.y,.82,1.1,1.42)*front+.03*bump(w.y,.55,.86,1.0));if(amt>0)v.addScaledVector(n,amt);P.setXYZ(i,v.x,v.y,v.z)}
+  G.computeVertexNormals();o.geometry=G})}
+function initBagView(){if(PR)return;const cv=$('bagc');PR=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});PR.outputColorSpace=THREE.SRGBColorSpace;PR.toneMapping=THREE.ACESFilmicToneMapping;PR.toneMappingExposure=1.35;
+  pScene=new THREE.Scene();pScene.add(new THREE.HemisphereLight(0xdfe8f0,0x3a3428,1.6));const k=new THREE.DirectionalLight(0xffe6c8,2.4);k.position.set(2,3,3);pScene.add(k);const r=new THREE.DirectionalLight(0x9ab8ff,1.2);r.position.set(-3,2,-2);pScene.add(r);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(.7,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28}));pScene.add(fl);
+  pCam=new THREE.PerspectiveCamera(30,1,.1,20);pCam.position.set(0,1.2,3.3);pCam.lookAt(0,.92,0);hero=heroModel();pScene.add(hero);
+  cv.addEventListener('pointerdown',e=>{pDrag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(pDrag!=null){heroYaw+=(e.clientX-pDrag)*.012;pDrag=e.clientX}});cv.addEventListener('pointerup',()=>pDrag=null)}
+function renderBag(dt){if(!bagOn||!PR)return;const cv=$('bagc'),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=Math.round(w*Math.min(2,devicePixelRatio))){PR.setPixelRatio(Math.min(2,devicePixelRatio));PR.setSize(w,h,false);pCam.aspect=w/h;pCam.updateProjectionMatrix()}
+  if(pDrag==null)heroYaw+=dt*.35;hero.rotation.y=heroYaw;hero.userData.mixer.update(dt);hero.userData.b.rotation.x=.17;PR.render(pScene,pCam)}
+function fillBag(){const I=S.inv,G=$('bagi');G.innerHTML='';let any=0;
+  for(const [k,ic,nm,fmt,desc] of ITEMS){const v=I[k];if(!v)continue;any++;const d=document.createElement('button');d.className='it';
+    d.innerHTML=`<span class="ic">${ic}</span><span class="nm">${nm}</span><span class="ct">${fmt?fmt(v):v===true?'':'×'+v}</span>`;
+    d.onclick=()=>{$('bagd').textContent=nm+'. '+desc;if(FOOD[k]&&v>0){useItem(k);fillBag()}};G.appendChild(d)}
+  if(!any)G.innerHTML='<p>Порожньо. Як у холодильнику перед зарплатою.</p>';
+  const st=$('bags');st.innerHTML=[['Ситість',S.food],['Тепло',S.warm],['Сили',S.stam]].map(([n,v])=>`<div><span>${n}</span><i style="width:${Math.max(0,Math.min(100,v)).toFixed(0)}%"></i></div>`).join('')+
+    `<p>День ${S.day}, ${String(Math.floor(S.time)).padStart(2,'0')}:${String(Math.floor(S.time%1*60)).padStart(2,'0')}. ${S.wanted>0?'Тебе шукають.':'Поки ніхто не шукає.'}</p>`}
+function useItem(k){const T={salo:['food',35,'Сало. Смак дитинства і національної безпеки.'],bread:['food',25,'Хліб. Ще пахне Миколиною «Нивою».'],kovb:['food',30,'Ковбаса. Склад невідомий, як і твоє майбутнє.'],
+  mush:['food',15,'Гриби сирі. Ну, хоч не мухомори.'],berry:['food',10,'Чорниці. Язик синій, як у патріота.'],thermo:['warm',30,'Чай з термоса. Тепло пішло по животу. А живіт у тебе є.']}[k];
+  if(!T||!S.inv[k])return;S.inv[k]--;S[T[0]]=Math.min(100,S[T[0]]+T[1]);log(T[2]);$('bagd').textContent=T[2];beep(520,.06,.05)}
+function toggleBag(on){bagOn=on??!bagOn;$('bag').classList.toggle('on',bagOn);if(bagOn){initBagView();fillBag();$('bagd').textContent='Торкнись предмета, щоб прочитати. Їжу можна з\'їсти одразу.';try{document.exitPointerLock()}catch(e){}for(const k in K)K[k]=false}else lock()}
+
 /* ---------- main loop ---------- */
 let last=performance.now(),acc=0,radioT=25,hbT=0,hudT=0;
 function stepWorld(dt){
@@ -1439,7 +1564,7 @@ function stepWorld(dt){
   for(const o of officers){updOfficer(o,dt);if(S.dead)return}
   updStones(dt);if((S.bt=(S.bt||0)+dt)>1){S.bt=0;updBeats()}
   updBus(dt);updTowers(dt);updDrone(dt);updWeather(dt);updAudio(dt);officerSounds(dt);
-  npcs.forEach(n=>{const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<8)n.m.rotation.y=Math.atan2(dx,dz);n.lb.visible=d<16&&!inDlg});
+  npcs.forEach(n=>{const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<8)n.m.rotation.y=Math.atan2(dx,dz);n.lb.visible=d<16&&!inDlg});updBarks(dt);
   // radio, heartbeat
   if(S.distract>0){S.distract-=dt;const o=officers[0];if(o&&o.down<=0&&o.st!='chase'){o.st='inv';o.tx=-3;o.tz=-360}}
   if(!S.f.petroOk&&!S.f.petroCalled&&Math.hypot(P.x+134,P.z+145)<28){S.petroT+=dt;if(S.petroT>25){S.f.petroCalled=true;alertAt(-150,-135,3);log('Сусід Петро: «Алло? Тут у Ганни знову гості...»','d')}}
@@ -1448,12 +1573,13 @@ function stepWorld(dt){
 }
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;
   if(INTRO.on){updIntro(dt);P.x=cam.position.x;P.z=cam.position.z;S.time+=dt*24/480;updEnv(dt);updPeople(dt)}
-  else if(playing&&!paused&&!inDlg&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
+  else if(playing&&!paused&&!inDlg&&!bagOn&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
   else updPeople(dt*.0);
-  drawThreats();
-  if(stylePass&&stylePass.enabled){stylePass.uniforms.uTime.value=now/1000;const v=new THREE.Vector2();R.getDrawingBufferSize(v);stylePass.uniforms.uRes.value=[v.x,v.y]}
-  if(usePost)composer.render(dt);else R.render(scene,cam)}
+  drawThreats();renderBag(dt);
+  const sp=usePost?stylePass:stylePassLo;if(sp){sp.uniforms.uTime.value=now/1000;R.getDrawingBufferSize(_rs);sp.uniforms.uRes.value=[_rs.x,_rs.y];sp.uniforms.uBars.value=INTRO.on?0:0}
+  if(usePost)composer.render(dt);else if(STYLE>0){ensureLo();composerLo.render(dt)}else R.render(scene,cam)}
+const _rs=new THREE.Vector2();
 
 function start(data){
   spawnInitial();
@@ -1467,7 +1593,7 @@ $('go').onclick=()=>{audio();document.body.classList.add('playing');
   if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
   $('start').classList.remove('on');playing=true;
   if(S.time>15.6){$('hud').classList.add('on');showChap(0);lock()}else startIntro()};
-$('skip').onclick=e=>{e.stopPropagation();endIntro()};
+$('skip').onclick=e=>{e.stopPropagation();endIntro()};$('bagx').onclick=()=>toggleBag(false);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
