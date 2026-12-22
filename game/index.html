@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Не вручено</title>
-<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з кіносцени: втеча з ТЦК через вікно туалету, погоня, дядько Микола на старій «Ниві» везе тебе в Карпати і висаджує біля Ясіні. Кінематографічна картинка з кольоровим грейдингом і зерном, реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, пакет від Миколи, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. Персонажі самі заговорюють, коли підходиш, і мають кілька тем для розмови. Рюкзак з 3D-моделлю героя (Олег, 34, повнуватий бородань) і предметами. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
+<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з кіносцени: втеча з ТЦК через вікно туалету, погоня, дядько Микола на старій «Ниві» везе тебе в Карпати і висаджує біля Ясіні. Кінематографічна картинка з кольоровим грейдингом і зерном, реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, пакет від Миколи, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. Живіші персонажі: різна статура, повертають голову до тебе, ворушать губами під час розмови. Персонажі самі заговорюють, коли підходиш, і мають кілька тем для розмови. Рюкзак з 3D-моделлю героя (Олег, 34, повнуватий бородань) і предметами. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
@@ -629,19 +629,32 @@ function boneTube(root,bn,cn,r0,r1,mat,ext=0){root.updateMatrixWorld(true);const
   const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L*(1+ext),10,1,true),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return attach(root,bn,m)}
 function headPos(root){root.updateMatrixWorld(true);const b=findBone(root,'Head');return b.getWorldPosition(new THREE.Vector3())}
 // desaturate a texture in the shader and tint it, so one outfit can be recoloured per character
-function tinted(src,col,map){const m=src.clone();m.color=lin(col);if(map){m.map=map}else m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat lm=dot(diffuseColor.rgb/max(diffuse,vec3(.001)),vec3(.3,.59,.11));diffuseColor.rgb=diffuse*(.35+lm*1.3);')};m.roughness=.9;m.metalness=0;return m}
+function tinted(src,col,map){const m=new THREE.MeshPhysicalMaterial({map:src.map,normalMap:src.normalMap,normalScale:src.normalScale,sheen:.25,sheenRoughness:.8,sheenColor:lin(col).lerp(new THREE.Color(1,1,1),.12)});m.color=lin(col);if(map){m.map=map}else m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat lm=dot(diffuseColor.rgb/max(diffuse,vec3(.001)),vec3(.3,.59,.11));diffuseColor.rgb=diffuse*(.35+lm*1.3);')};m.roughness=.9;m.metalness=0;return m}
 const hairTex=noiseTex(64,(i,j)=>{const v=150+Math.sin(i*1.9+Math.sin(j*.3)*2)*40+Math.random()*30;return[v,v,v]});
 // folded skirt: a lathe from waist to hem with soft radial folds
 function skirtGeo(top){const pts=[];for(let i=0;i<=10;i++){const k=i/10;pts.push(new THREE.Vector2(.155+.15*Math.pow(k,1.25),top-k*(top-.1)))}
   const g=new THREE.LatheGeometry(pts,56);const p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.atan2(v.z,v.x),k=(top-v.y)/(top-.1);
     const f=1+(.03+.06*k)*Math.sin(a*11+k*1.5)+.02*Math.sin(a*23);p.setXYZ(i,v.x*f,v.y+(k>.95?.01*Math.sin(a*7):0),v.z*f)}g.computeVertexNormals();return g}
 // hide the base model's own hair outside the skull so a scarf or hair cap can sit on it
-function cutHair(root,hp){root.updateMatrixWorld(true);const C=new THREE.Vector3(hp.x,hp.y+.075,hp.z-.01);root.traverse(o=>{if(!o.isSkinnedMesh)return;
-  const G=o.geometry;if(!G.attributes.aCut){const P=G.attributes.position,a=new Float32Array(P.count),v=new THREE.Vector3();o.skeleton.update();
-    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);a[i]=(v.distanceTo(C)>.118&&v.y>C.y-.13)?1:0}
-    G.setAttribute('aCut',new THREE.BufferAttribute(a,1))}
-  o.material=o.material.clone();o.material.onBeforeCompile=sh=>{sh.vertexShader='attribute float aCut;varying float vCut;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=aCut;');
-    sh.fragmentShader='varying float vCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vCut>.5)discard;')};o.material.customProgramCacheKey=()=>'cuthair'})}
+// women: one painted cartoon texture, so repaint it by body region (from skin weights): clothes in outfit colours, natural skin, no hair outside the skull
+function womanize(root,hp,c){root.updateMatrixWorld(true);const C=new THREE.Vector3(hp.x,hp.y+.075,hp.z-.01);root.traverse(o=>{if(!o.isSkinnedMesh)return;
+  const G=o.geometry;if(!G.attributes.aCut){const P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,a=new Float32Array(P.count),r=new Float32Array(P.count),v=new THREE.Vector3();o.skeleton.update();
+    const reg=n=>{n=n.replace(/^mixamorig:?/,'');return /Head|Neck|Eye/.test(n)?0:/Hand/.test(n)?3:/Arm|Shoulder/.test(n)?2:/Leg|Foot|Toe/.test(n)?4:1};
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);a[i]=((v.distanceTo(C)>.118&&v.y>C.y-.13)||(Math.abs(v.x-C.x)>.074&&v.y>C.y-.15&&v.y<C.y+.06&&v.z>C.z-.06))?1:0;
+      let bi=0,bw=-1;for(let k=0;k<4;k++){const w=SW.getComponent(i,k);if(w>bw){bw=w;bi=SI.getComponent(i,k)}}r[i]=reg(o.skeleton.bones[bi].name);if(r[i]==4&&v.y<.12)r[i]=5}
+    G.setAttribute('aCut',new THREE.BufferAttribute(a,1));G.setAttribute('aReg',new THREE.BufferAttribute(r,1))}
+  const m=o.material.clone();m.metalness=0;m.roughness=.78;m.metalnessMap=null;m.roughnessMap=null;o.material=m;
+  const U={uTop:{value:lin(c.top||0x555555)},uLow:{value:lin(c.pants||0x2a2a30)},uSkin:{value:lin(c.skin||0xd9a88c)},uSleeve:{value:c.coat?1:0}};
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+    sh.vertexShader='attribute float aCut;attribute float aReg;varying float vCut;varying float vReg;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=aCut;vReg=aReg;');
+    sh.fragmentShader='uniform vec3 uTop,uLow,uSkin;uniform float uSleeve;varying float vCut;varying float vReg;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vCut>.5)discard;')
+      .replace('#include <map_fragment>',`#include <map_fragment>
+      vec3 t=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1./2.2));float mx=max(t.r,max(t.g,t.b)),mn=min(t.r,min(t.g,t.b)),st=(mx-mn)/max(mx,.001),L=dot(t,vec3(.3,.59,.11));
+      float skin=step(t.b,t.g)*step(t.g,t.r)*smoothstep(.12,.25,st)*(1.-smoothstep(.62,.75,st))*step(.18,mx)*step(t.g/max(t.r,.001),.86)*step(.5,t.g/max(t.r,.001));
+      vec3 cloth=(vReg<4.5?(vReg>3.5?uLow:uTop):vec3(.03))*(.45+L*1.25);vec3 sk=uSkin*clamp(L/.42,.65,1.25);
+      float r=floor(vReg+.5);float useSkin=r==3.?1.:r==2.?skin*(1.-uSleeve):0.;
+      diffuseColor.rgb=r==0.?uSkin*mix(.82,1.04,smoothstep(.1,.5,L)):mix(cloth,sk,useSkin);`)};
+  m.customProgramCacheKey=()=>'woman'})}
 const people=[];
 function person(c){const g=new THREE.Group();let kind=c.kind||(c.fem?'w':'m');const src=kind=='s'?solGL:kind=='w'?micGL:manGL;
   const b=SkeletonUtils.clone(src.scene);g.add(b);
@@ -657,12 +670,15 @@ function person(c){const g=new THREE.Group();let kind=c.kind||(c.fem?'w':'m');co
     if(c.hat=='cap'){const cap=new THREE.Group();const cr=new THREE.Mesh(new THREE.SphereGeometry(.112,24,12,0,6.29,0,1.45),hm);cr.scale.set(1,.62,1.06);cr.position.y=-.02;cap.add(cr);const vz=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.012,20,1,false,-.9,1.8).scale(1,1,.85),hm);vz.position.set(0,-.015,.035);vz.rotation.x=.12;cap.add(vz);cap.position.set(hp.x,hp.y+.14,hp.z+.005);cap.rotation.x=-.08;attach(b,'Head',cap)}
     if(c.hat=='beanie'){const bn=new THREE.Mesh(new THREE.SphereGeometry(.112,16,10,0,6.29,0,1.7),hm);bn.scale.set(1,1.05,1.08);bn.position.set(hp.x,hp.y+.1,hp.z-.005);attach(b,'Head',bn)}
     if(c.vest){const v=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.16,6,16).scale(1.28,1,.88),lam(c.vest,{roughness:.8,map:clothTex}));const sp=findBone(b,'Spine2').getWorldPosition(new THREE.Vector3());v.position.set(sp.x,sp.y-.06,sp.z+.01);attach(b,'Spine2',v)}}
-  if(kind=='w'){const cm=lam(c.top||0x555555,{map:clothTex}),sk=lam(c.pants||0x2a2a30,{map:clothTex});
-    boneTube(b,'Spine','Neck',.16,.15,cm,.05);boneTube(b,'LeftArm','LeftForeArm',.058,.05,cm);boneTube(b,'RightArm','RightForeArm',.058,.05,cm);
-    boneTube(b,'LeftForeArm','LeftHand',.05,.042,cm,-.05);boneTube(b,'RightForeArm','RightHand',.05,.042,cm,-.05);
+  if(kind=='w'){
     const hp0=findBone(b,'Hips').getWorldPosition(new THREE.Vector3());const sk1=new THREE.Mesh(skirtGeo(hp0.y+.08),lam(c.pants||0x2a2a30,{map:clothTex,side:THREE.DoubleSide}));sk1.position.set(hp0.x,0,hp0.z);attach(b,'Hips',sk1);
-    const tor=new THREE.Mesh(new THREE.CylinderGeometry(.165,.17,.2,16,1,true),cm);tor.position.set(hp0.x,hp0.y+.06,hp0.z);attach(b,'Hips',tor);
-    const hp=headPos(b);cutHair(b,hp);const HC=new THREE.Vector3(hp.x,hp.y+.075,hp.z-.01);
+    const hp=headPos(b);womanize(b,hp,c);const HC=new THREE.Vector3(hp.x,hp.y+.075,hp.z-.01);
+    {const em=lam(0x1a1410,{roughness:.25}),wm=lam(0xe8e2d8,{roughness:.4}),bm=lam(c.brow||0x3a2a20,{roughness:.9}),lm=lam(0xa0605a,{roughness:.6});
+     for(const sx of [-1,1]){const w=new THREE.Mesh(new THREE.SphereGeometry(.012,12,8),wm);w.scale.set(1.35,.8,.5);w.position.set(HC.x+sx*.033,HC.y-.012,HC.z+.103);attach(b,'Head',w);
+       const e=new THREE.Mesh(new THREE.SphereGeometry(.0068,10,8),em);e.position.set(HC.x+sx*.033,HC.y-.012,HC.z+.1095);attach(b,'Head',e);
+       const br=new THREE.Mesh(new THREE.CapsuleGeometry(.0035,.018,3,6),bm);br.rotation.z=Math.PI/2+sx*.12;br.position.set(HC.x+sx*.034,HC.y+.008,HC.z+.104);attach(b,'Head',br)}
+     const lp=new THREE.Mesh(new THREE.CapsuleGeometry(.004,.014,3,6),lm);lp.rotation.z=Math.PI/2;lp.position.set(HC.x,HC.y-.062,HC.z+.1);attach(b,'Head',lp);
+     const ns=new THREE.Mesh(new THREE.SphereGeometry(.011,10,8),lam(c.skin||0xd9a88c,{roughness:.7}));ns.scale.set(.9,1.3,1);ns.position.set(HC.x,HC.y-.035,HC.z+.112);attach(b,'Head',ns)}
     if(c.hat=='kerchief'){const sc=new THREE.Mesh(new THREE.SphereGeometry(.122,24,16,0,6.29,0,2.05),hm);sc.scale.set(1.0,1.04,1.1);sc.position.copy(HC);sc.rotation.x=-.55;attach(b,'Head',sc);
       const tail=new THREE.Mesh(new THREE.ConeGeometry(.1,.2,3,1,true),hm);tail.position.set(HC.x,HC.y-.1,HC.z-.1);tail.rotation.x=.35;attach(b,'Head',tail);
       const kn=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),hm);kn.position.set(HC.x,HC.y-.135,HC.z+.06);attach(b,'Head',kn)}
@@ -673,7 +689,15 @@ function person(c){const g=new THREE.Group();let kind=c.kind||(c.fem?'w':'m');co
   b.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   const mixer=new THREE.AnimationMixer(b),acts={};for(const n of ['idle','walk','run'])acts[n]=mixer.clipAction(CLIPS[kind][n]);
   for(const n in acts){const a=acts[n];a.play();a.weight=n=='idle'?1:0;a.setEffectiveWeight(a.weight);a.time=Math.random()*a.getClip().duration}
-  g.userData={b,mixer,acts,cur:'idle'};people.push(g);return g}
+  if(kind=='m'&&c.fat)fatten(b,c.fat);if(c.h)b.scale.setScalar(c.h);
+  const morph=[];b.traverse(o=>{if(o.morphTargetDictionary&&o.morphTargetDictionary.mouthOpen!=null)morph.push(o)});
+  g.userData={b,mixer,acts,cur:'idle',head:findBone(b,'Head'),neck:findBone(b,'Neck'),morph,talk:0,look:null,ly:0,mo:0,ph:Math.random()*9,smile:c.smile||0};people.push(g);return g}
+const _q=new THREE.Quaternion(),_ax=new THREE.Vector3(0,1,0);
+// after the clip: turn the head toward what the person looks at, move the lips while talking
+function faceLife(g,dt){const u=g.userData;let want=0;if(u.look){const dx=u.look.x-g.position.x,dz=u.look.z-g.position.z;let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));want=Math.max(-1.1,Math.min(1.1,a))}
+  u.ly+=(want-u.ly)*Math.min(1,dt*5);if(Math.abs(u.ly)>.01){if(u.neck)u.neck.quaternion.multiply(_q.setFromAxisAngle(_ax,u.ly*.4));if(u.head)u.head.quaternion.multiply(_q.setFromAxisAngle(_ax,u.ly*.6))}
+  u.ph+=dt;u.talk=Math.max(0,u.talk-dt);const tgt=u.talk>0?.12+.5*Math.abs(Math.sin(u.ph*12.5)*Math.sin(u.ph*4.7+1)):0;u.mo+=(tgt-u.mo)*Math.min(1,dt*18);
+  for(const o of u.morph){const D=o.morphTargetDictionary;o.morphTargetInfluences[D.mouthOpen]=u.mo;if(D.mouthSmile!=null)o.morphTargetInfluences[D.mouthSmile]=u.smile}}
 const UNI={camo:CAMO_T,top:0x9a9a80,pants:0x9a9a80,hat:'cap',hatCol:0x464a30,vest:0x3e4230};
 const BRD={kind:'s'};
 // all clips keep playing; weights ease toward the wanted one and always sum to 1
@@ -681,7 +705,7 @@ function setAnim(m,n,sp){const u=m.userData;u.cur=n;if(n=='walk')u.acts.walk.tim
 function walkAnim(m,ph,amp){setAnim(m,amp>0?'walk':'idle',2)}
 function updPeople(dt){for(const g of people){if(!g.parent)continue;const dx=g.position.x-P.x,dz=g.position.z-P.z;const far=dx*dx+dz*dz>=(Q=='hi'?140:95)**2;g.visible=!far;if(far)continue;const u=g.userData;
   let sum=0;for(const n in u.acts){const a=u.acts[n];a.weight+=((n==u.cur?1:0)-a.weight)*Math.min(1,dt*7);sum+=a.weight}
-  for(const n in u.acts){const a=u.acts[n];a.setEffectiveWeight(a.weight/sum)}u.mixer.update(dt)}}
+  for(const n in u.acts){const a=u.acts[n];a.setEffectiveWeight(a.weight/sum)}u.mixer.update(dt);faceLife(g,dt)}}
 
 /* ---------- the border: barbed-wire fence, crawl holes, watchtowers with searchlights, the drone ---------- */
 const FZ=308,SEGL=3.2;
@@ -800,7 +824,7 @@ function addNpc(name,x,z,cfg,dlg,ry=0){const m=person(cfg);m.position.set(x,H(x,
 const officers=[];
 const coneG=new THREE.ConeGeometry(3.2,13,14,1,true).translate(0,-6.5,0).rotateX(-Math.PI/2);
 const coneM=new THREE.MeshBasicMaterial({color:lin(0xfff1b0),transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,map:beamTex});
-function mkOfficer(kind,way,extra){const m=person(kind=='b'?BRD:UNI);scene.add(m);
+function mkOfficer(kind,way,extra){const m=person(kind=='b'?BRD:{...UNI,fat:rnd()*.5,h:.95+rnd()*.1});scene.add(m);
   const ind=new THREE.Sprite(new THREE.SpriteMaterial({map:texQ,depthTest:false,transparent:true}));ind.scale.set(.7,.7,1);ind.position.y=2.55;ind.visible=false;m.add(ind);
   const cn=new THREE.Mesh(coneG,coneM);cn.position.set(.3,1.3,.3);cn.rotation.x=.08;m.add(cn);
   const o=Object.assign({kind,m,ind,cn,way,wi:0,x:way[0][0],z:way[0][1],ry:0,st:'patrol',sus:0,lost:0,tx:0,tz:0,wx:0,wz:0,wt:0,down:0,search:0,ph:rnd()*6,bark:0},extra||{});
@@ -868,7 +892,7 @@ let inDlg=false,dlgEnd=null;
 function openDlg(name,node){inDlg=true;for(const k in K)K[k]=false;$('dlg').classList.add('on');try{document.exitPointerLock()}catch(e){}$('dn').textContent=name;
   if(talkKey(name)&&node&&node.o&&!node.o.some(o=>o[0]=='Поговорити ще…')){node.o.splice(Math.max(0,node.o.length-1),0,['Поговорити ще…',()=>chatNode(name)])}
   const nn=npcs.find(n=>n.name==name);if(nn&&nn.bub){nn.bub.visible=false;nn.bubT=0}showNode(node)}
-function showNode(n){$('dt').textContent=n.t;const O=$('opts');O.innerHTML='';
+function showNode(n){$('dt').textContent=n.t;{const nn=npcs.find(q=>q.name==$('dn').textContent);if(nn){nn.m.userData.talk=Math.min(6,n.t.length/15);nn.m.userData.look=P}}const O=$('opts');O.innerHTML='';
   n.o.forEach((o,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+o[0];b.onclick=()=>{const nx=o[1]();if(nx)showNode(nx);else closeDlg()};O.appendChild(b)});
   O.firstChild&&O.firstChild.focus()}
 function closeDlg(){inDlg=false;$('dlg').classList.remove('on');lock()}
@@ -999,19 +1023,19 @@ function alertAt(x,z,n){officers.filter(o=>o.down<=0).sort((a,b)=>Math.hypot(a.x
   log('Хтось подзвонив куди треба. Патрулі йдуть сюди.','d')}
 
 addNpc('Бабця Ганна',-156,-126,{fem:1,top:0x5a2630,pants:0x2a2a30,coat:true,hat:'kerchief',hatCol:0xa0182a,skin:0xc29a80},dAnna,Math.PI*.8);
-addNpc('Лісник Степан',166,-16,{top:0x4a3c2a,pants:0x2f2a22,hat:'hat',hatCol:0x2c3a26,beard:0x5a4a3a},dStepan,Math.PI*.7);
-addNpc('Толік',58,156,{top:0x2a4468,pants:0x2a2a2a,hat:'beanie',hatCol:0xd0601a,bag:0x3a4a2a,beard:0x4a3a2a},dTolik,Math.PI);
-addNpc('Провідник Мирон',-86,224,{top:0x1a1a1a,pants:0x262636,hair:0x1a1410,hat:'cap',hatCol:0x202020},dMiron,Math.PI*.9);
+addNpc('Лісник Степан',166,-16,{top:0x4a3c2a,pants:0x2f2a22,hat:'hat',hatCol:0x2c3a26,beard:0x5a4a3a,fat:.35,h:1.03},dStepan,Math.PI*.7);
+addNpc('Толік',58,156,{top:0x2a4468,pants:0x2a2a2a,hat:'beanie',hatCol:0xd0601a,bag:0x3a4a2a,beard:0x4a3a2a,h:1.02},dTolik,Math.PI);
+addNpc('Провідник Мирон',-86,224,{top:0x1a1a1a,pants:0x262636,hair:0x1a1410,hat:'cap',hatCol:0x202020,h:1.05},dMiron,Math.PI*.9);
 addNpc('Продавчиня Оксана',3,-412.6,{fem:1,top:0x7a8aa0,pants:0x303040,coat:true,hair:0x6a3a1a},dOksana,0);
-addNpc('Дядько Юра',-4,-363.6,{top:0x5a5a48,pants:0x3a3a40,hat:'beanie',hatCol:0x384868,beard:0x777060},dYura,.3);
-addNpc('Отець Василь',-60,-294,{top:0x121212,pants:0x121212,coat:true,beard:0x3a2a1a,hair:0x3a2a1a},dVasyl,0);
-addNpc('Мисливець Богдан',-248,-48,{camo:CAMO_H,hat:'hat',hatCol:0x3a3a2a,beard:0x5a4630},dBohdan,.6);
-addNpc('Блогер Влад',122,-214,{top:0xe0582a,pants:0x2a2f3a,hair:0xd8c070,cam:true,bag:0x222222},dVlad,2.4);
-addNpc('Сусід Петро',-134,-145,{top:0x6a5a3a,pants:0x2e2e2e,hat:'cap',hatCol:0x2a3a5a},dPetro,-.6);
-addNpc('Дід Іван',-262,334,{top:0x3a3a30,pants:0x2a2a24,coat:true,hat:'hat',hatCol:0x2a2a24,beard:0xd8d8d0},dIvan,Math.PI*.9);
-addNpc('Контрабандист Жора',204,294,{top:0x2c3036,pants:0x22242a,hat:'beanie',hatCol:0x1a1a1a,beard:0x2a2018,bag:0x3a3a2a},dZhora,Math.PI*.2);
+addNpc('Дядько Юра',-4,-363.6,{top:0x5a5a48,pants:0x3a3a40,hat:'beanie',hatCol:0x384868,beard:0x777060,fat:.8,h:.97,smile:.35},dYura,.3);
+addNpc('Отець Василь',-60,-294,{top:0x121212,pants:0x121212,coat:true,beard:0x3a2a1a,hair:0x3a2a1a,fat:.6},dVasyl,0);
+addNpc('Мисливець Богдан',-248,-48,{camo:CAMO_H,hat:'hat',hatCol:0x3a3a2a,beard:0x5a4630,fat:.3,h:1.04},dBohdan,.6);
+addNpc('Блогер Влад',122,-214,{top:0xe0582a,pants:0x2a2f3a,hair:0xd8c070,cam:true,bag:0x222222,smile:.5},dVlad,2.4);
+addNpc('Сусід Петро',-134,-145,{top:0x6a5a3a,pants:0x2e2e2e,hat:'cap',hatCol:0x2a3a5a,fat:.45,h:.96},dPetro,-.6);
+addNpc('Дід Іван',-262,334,{top:0x3a3a30,pants:0x2a2a24,coat:true,hat:'hat',hatCol:0x2a2a24,beard:0xd8d8d0,h:.95},dIvan,Math.PI*.9);
+addNpc('Контрабандист Жора',204,294,{top:0x2c3036,pants:0x22242a,hat:'beanie',hatCol:0x1a1a1a,beard:0x2a2018,bag:0x3a3a2a,fat:.45},dZhora,Math.PI*.2);
 addNpc('Грибниця Параска',-22,-112,{fem:1,top:0x4a5a3a,pants:0x3a2a22,coat:true,hat:'kerchief',hatCol:0x2a4a8a},dParaska,.5);
-addNpc('Славік (ТЦК, на перерві)',-205,36,{camo:CAMO_T,top:0x9a9a80,pants:0x9a9a80,hat:'cap',hatCol:0x464a30,beard:0x3a2a1a},dSlavik,1.2);
+addNpc('Славік (ТЦК, на перерві)',-205,36,{camo:CAMO_T,top:0x9a9a80,pants:0x9a9a80,hat:'cap',hatCol:0x464a30,beard:0x3a2a1a,fat:.5,smile:.25},dSlavik,1.2);
 addFire(-203,38.5,Infinity);
 
 /* ---------- visibility ---------- */
@@ -1472,7 +1496,7 @@ function bubbleTex(t){const cv=document.createElement('canvas');cv.width=640;cv.
   const L=lines.slice(0,4),h=24+L.length*38;x.fillStyle='rgba(16,18,16,.78)';x.beginPath();x.roundRect(10,200-h-22,620,h,18);x.fill();x.beginPath();x.moveTo(300,200-22);x.lineTo(320,198);x.lineTo(340,200-22);x.fill();
   x.fillStyle='#f3efe2';x.textAlign='center';L.forEach((l,i)=>x.fillText(l,320,200-h-22+46+i*38));const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return tx}
 function say(n,t){if(!n.bub){n.bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));n.bub.scale.set(2.3,.72,1);n.bub.position.y=2.55;n.bub.renderOrder=5;n.m.add(n.bub)}
-  if(n.bub.material.map)n.bub.material.map.dispose();n.bub.material.map=bubbleTex(t);n.bub.material.needsUpdate=true;n.bub.visible=true;n.bubT=5.5;
+  if(n.bub.material.map)n.bub.material.map.dispose();n.bub.material.map=bubbleTex(t);n.bub.material.needsUpdate=true;n.bub.visible=true;n.bubT=5.5;n.m.userData.talk=Math.min(4,t.length/16);
   const d=Math.hypot(P.x-n.x,P.z-n.z),v=.035*Math.max(.2,1-d/12),base=n.fem?260:150;for(let i=0;i<5+Math.floor(rnd()*4);i++)beep(base+rnd()*90,.06,v,'triangle',i*.085)}
 function updBarks(dt){for(const n of npcs){const k=talkKey(n.name);if(!k)continue;n.barkCd=(n.barkCd??(2+rnd()*3))-dt;if(n.bubT>0){n.bubT-=dt;if(n.bubT<=0&&n.bub)n.bub.visible=false}
   if(n.bub&&n.bub.visible)n.lb.visible=false;const d=Math.hypot(P.x-n.x,P.z-n.z);
@@ -1481,7 +1505,7 @@ function updBarks(dt){for(const n of npcs){const k=talkKey(n.name);if(!k)continu
 function chatNode(name){const k=talkKey(name);const T=TALK[k].c;return{t:'Про що поговоримо?',o:T.map(([q,a])=>[q,()=>({t:a,o:[['Ще питання',()=>chatNode(name)],bye]})]).concat([bye])}}
 
 /* ---------- the backpack: you, your stuff, your stats ---------- */
-const HERO={top:0x47505a,pants:0x26282c,hair:0x2b2018,beard:0x3b2a1c,bag:0x3a4a35,hat:'beanie',hatCol:0x2a2c30,fat:1};
+const HERO={top:0x47505a,pants:0x26282c,hair:0x2b2018,beard:0x3b2a1c,bag:0x3a4a35,hat:'beanie',hatCol:0x2a2c30,fat:1.1};
 const ITEMS=[['money','💵','Гроші',v=>v+' грн','Остання зарплата айтішника. Інфляція з\'їдає їх швидше, ніж ти сало.'],['salo','🥓','Сало',0,'Стратегічний запас. Ситість +35.'],['bread','🍞','Хліб',0,'Ситість +25.'],
   ['kovb','🌭','Ковбаса',0,'З сільмагу. Ситість +30. Склад — державна таємниця.'],['mush','🍄','Гриби',0,'Ситість +15. Іноді з побічними ефектами.'],['berry','🫐','Чорниці',0,'Ситість +10.'],['thermo','🫖','Термос',0,'Тепло +30.'],
   ['wood','🪵','Дрова',0,'Два оберемки на вогнище.'],['stone','🪨','Камінці',0,'Кинь, і патруль піде дивитись туди.'],['cutters','✂️','Кусачки',0,'Ріжуть дріт. Дзенькають на пів кордону.'],
@@ -1491,14 +1515,14 @@ const FOOD={salo:1,bread:1,kovb:1,mush:1,berry:1,thermo:1};
 let bagOn=false,PR=null,pScene=null,pCam=null,hero=null,heroYaw=.4,pDrag=null;
 function heroModel(){const m=person(HERO);people.splice(people.indexOf(m),1);
   // a softer, rounder build: wider belly, chest kept closer to normal
-  const b=m.userData.b;fatten(b);
+  const b=m.userData.b;
   const hp=headPos(b),bm=lam(HERO.beard,{roughness:.9,map:hairTex});const bd=new THREE.Mesh(new THREE.SphereGeometry(.094,24,14,0,Math.PI*2,Math.PI*.5,Math.PI*.36),bm);bd.scale.set(1.0,1.15,1.04);bd.position.set(hp.x,hp.y+.075,hp.z+.006);attach(b,'Head',bd);
   const ch=new THREE.Mesh(new THREE.SphereGeometry(.04,14,10),bm);ch.scale.set(1.3,1,.8);ch.position.set(hp.x,hp.y+.0,hp.z+.07);attach(b,'Head',ch);return m}
 // a soft belly and fuller hips, pushed out along the normals in the rest pose (no bone scaling, so no shearing)
-function fatten(root){root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isSkinnedMesh||!/Body|Outfit_Top|Outfit_Bottom/.test(o.name))return;o.skeleton.update();
+function fatten(root,k=1){root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isSkinnedMesh||!/Body|Outfit_Top|Outfit_Bottom/.test(o.name))return;o.skeleton.update();
   const G=o.geometry.clone(),P=G.attributes.position,N=G.attributes.normal,v=new THREE.Vector3(),n=new THREE.Vector3(),bump=(y,a,c,b)=>y<a||y>b?0:y<c?Math.sin((y-a)/(c-a)*Math.PI/2):Math.cos((y-c)/(b-c)*Math.PI/2);
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const w=v.clone();o.applyBoneTransform(i,w);w.applyMatrix4(o.matrixWorld);n.fromBufferAttribute(N,i);
-    const front=.45+.55*Math.max(0,n.z),side=Math.abs(w.x)<.24?1:0,amt=side*(.085*bump(w.y,.82,1.1,1.42)*front+.03*bump(w.y,.55,.86,1.0));if(amt>0)v.addScaledVector(n,amt);P.setXYZ(i,v.x,v.y,v.z)}
+    const front=.45+.55*Math.max(0,n.z),side=Math.abs(w.x)<.24?1:0,amt=k*side*(.085*bump(w.y,.82,1.1,1.42)*front+.03*bump(w.y,.55,.86,1.0));if(amt>0)v.addScaledVector(n,amt);P.setXYZ(i,v.x,v.y,v.z)}
   G.computeVertexNormals();o.geometry=G})}
 function initBagView(){if(PR)return;const cv=$('bagc');PR=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});PR.outputColorSpace=THREE.SRGBColorSpace;PR.toneMapping=THREE.ACESFilmicToneMapping;PR.toneMappingExposure=1.35;
   pScene=new THREE.Scene();pScene.add(new THREE.HemisphereLight(0xdfe8f0,0x3a3428,1.6));const k=new THREE.DirectionalLight(0xffe6c8,2.4);k.position.set(2,3,3);pScene.add(k);const r=new THREE.DirectionalLight(0x9ab8ff,1.2);r.position.set(-3,2,-2);pScene.add(r);
@@ -1564,7 +1588,7 @@ function stepWorld(dt){
   for(const o of officers){updOfficer(o,dt);if(S.dead)return}
   updStones(dt);if((S.bt=(S.bt||0)+dt)>1){S.bt=0;updBeats()}
   updBus(dt);updTowers(dt);updDrone(dt);updWeather(dt);updAudio(dt);officerSounds(dt);
-  npcs.forEach(n=>{const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<8)n.m.rotation.y=Math.atan2(dx,dz);n.lb.visible=d<16&&!inDlg});updBarks(dt);
+  npcs.forEach(n=>{const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz),u=n.m.userData;if(d<7){let a=Math.atan2(dx,dz)-n.m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>.9)n.m.rotation.y+=a*Math.min(1,dt*1.6)}u.look=d<10?P:null;n.lb.visible=d<16&&!inDlg});updBarks(dt);
   // radio, heartbeat
   if(S.distract>0){S.distract-=dt;const o=officers[0];if(o&&o.down<=0&&o.st!='chase'){o.st='inv';o.tx=-3;o.tz=-360}}
   if(!S.f.petroOk&&!S.f.petroCalled&&Math.hypot(P.x+134,P.z+145)<28){S.petroT+=dt;if(S.petroT>25){S.f.petroCalled=true;alertAt(-150,-135,3);log('Сусід Петро: «Алло? Тут у Ганни знову гості...»','d')}}
@@ -1575,7 +1599,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(INTRO.on){updIntro(dt);P.x=cam.position.x;P.z=cam.position.z;S.time+=dt*24/480;updEnv(dt);updPeople(dt)}
   else if(playing&&!paused&&!inDlg&&!bagOn&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
-  else updPeople(dt*.0);
+  else updPeople(inDlg?dt:0);
   drawThreats();renderBag(dt);
   const sp=usePost?stylePass:stylePassLo;if(sp){sp.uniforms.uTime.value=now/1000;R.getDrawingBufferSize(_rs);sp.uniforms.uRes.value=[_rs.x,_rs.y];sp.uniforms.uBars.value=INTRO.on?0:0}
   if(usePost)composer.render(dt);else if(STYLE>0){ensureLo();composerLo.render(dt)}else R.render(scene,cam)}
