@@ -30,3 +30,12 @@ P.update({
 'b2':off(age=.76,weight=.6,muscle=.7,height=.6,skin=[('middleage',.9),('old',.1)],camo='B',hatcamo='B',vest=(44,58,42),shirt=(40,60,44),eyes='grey',brow=(.2,.15,.12),beard=dict(L=.24,c=(.24,.18,.14),grey=.3),sl={'head-rectangular':.6,'nose-curve':.6,'cheek-bones':.6}),
 'b3':off(age=.52,weight=.4,muscle=.55,height=.55,skin=[('young2',1)],camo='B',hatcamo='B',vest=(44,58,42),shirt=(40,60,44),eyes='brown',brow=(.5,.36,.22),stubble=.1,beardc=(.4,.3,.2),hairc=(.45,.32,.2),sl={'head-round':.4,'ear-wing':.8,'nose-point':.6,'eye-scale':.3,'chin-width':-.4}),
 })
+
+H=dict(P['hero']);H.update(face='hero',hat=None,outfit='male_casualsuit02',top=(92,94,100),bottom=(70,74,84),long=1,plain=0,knit=1);P['oleh']=H
+P.update({
+'mama':dict(fem=1,age=.84,weight=.6,height=.45,skin=[('middleage',.65),('old',.35)],eyes='brownlight',brow=(.33,.25,.19),sl={'head-round':.4,'cheek-volume':.4,'eye-bag':.8,'mouth-laugh-lines':.5,'nose-volume':.2,'eyebrows-angle':.7},outfit='male_casualsuit02',top=(96,104,128),knit=1,skirt=(52,50,60),hatc=(96,104,128),hair='ponytail01',hairc=(.50,.40,.33)),
+'serhiy':dict(age=.66,weight=.5,muscle=.5,height=.5,skin=[('middleage',.6),('young',.4)],eyes='grey',brow=(.3,.22,.15),stubble=.4,beardc=(.3,.23,.17),hairc=(.3,.22,.15),sl={'head-oval':.5,'nose-scale-vert':.3,'ear-wing':.5,'chin-width':.2},outfit='male_casualsuit05',top=(84,40,38),shirt=(150,150,150),bottom=(58,62,72)),
+'kapitan':dict(age=.78,weight=.78,muscle=.5,height=.5,skin=[('middleage',.6),('old',.4)],redn=.25,eyes='blackbrown',brow=(.2,.16,.13),browt=1.3,stubble=.25,beardc=(.3,.27,.25),hairc=(.34,.31,.29),sl={'head-square':.6,'neck-double':.8,'cheek-volume':.5,'nose-width2':.6,'eye-bag':.7,'mouth-scale-horiz':-.2},outfit='male_casualsuit05',camo='T',shirt=(72,76,54)),
+'likar':dict(fem=1,age=.9,weight=.4,height=.5,skin=[('old',.6),('middleage',.4)],eyes='blue',brow=(.42,.36,.3),sl={'head-rectangular':.6,'nose-scale-vert':.5,'cheek-bones':.6,'mouth-scale-vert':-.4,'chin-prominent':.4,'eyebrows-angle':-.2},outfit='male_casualsuit05',top=(222,224,222),shirt=(120,150,150),bottom=(70,74,84),glasses=1,hair='ponytail01',hairc=(.72,.70,.66)),
+})
+P['stepan']['browt']=1.35;P['zhora']['browt']=1.3;P['ivan']['browt']=1.4;P['vasyl']['browt']=1.15;P['vlad']['faint']=.6

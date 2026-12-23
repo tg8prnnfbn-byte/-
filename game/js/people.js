@@ -25,7 +25,7 @@ export async function loadPeople(url){
         for(const m in e.m){const T=M[m]||(M[m]=new Float32Array(N*3)),mi=arr('u2',e.m[m][0]),mv=arr('i2',e.m[m][1]);for(let i=0;i<mi.length;i++)for(let a=0;a<3;a++)T[(o+mi[i])*3+a]=mv[i*3+a]/16000}
         o+=n;io+=ix.length}});
     const G=new THREE.BufferGeometry(),A=(n,a,s,z)=>G.setAttribute(n,new THREE.BufferAttribute(a,s,z));A('position',P,3);A('normal',Nr,3,true);A('uv',UV,2,!furry);A('skinIndex',SI,4);A('skinWeight',SW,4,true);G.setIndex(new THREE.BufferAttribute(I,1));if(col)A('color',col,3);if(F)A('aFur',F,3);
-    const nm=['open','blink','smile'].filter(k=>M[k]);if(nm.length){G.morphTargetsRelative=true;G.morphAttributes.position=nm.map(k=>{const t=new THREE.BufferAttribute(M[k],3);t.name=k;return t})}
+    const nm=['open','blink','smile','brow','frown','sad','wide','oo','squint'].filter(k=>M[k]);if(nm.length){G.morphTargetsRelative=true;G.morphAttributes.position=nm.map(k=>{const t=new THREE.BufferAttribute(M[k],3);t.name=k;return t})}
     return G};
   // hair strands for the shells: fine noise stretched along the strand
   const S=256,hd=new Uint8Array(S*S*4);{const rnd=[];for(let i=0;i<S*S;i++)rnd.push(Math.random());const at=(x,y)=>rnd[((y+S)%S)*S+((x+S)%S)];
@@ -36,19 +36,32 @@ export async function loadPeople(url){
     sh.fragmentShader='uniform sampler2D tStr;varying vec3 vFur;varying vec2 vFu;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec4 fs=texture2D(tStr,vFu*vec2(1.15,.9));float fl=texture2D(tStr,vFu*vec2(.17,.12)+.3).r;
       if(fs.r*(.75+.5*fl)<.16+.62*pow(vFur.x,1.25)+.75*(1.-smoothstep(0.,.65,vFur.y)))discard;
-      diffuseColor.rgb*=.72+.6*fs.r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.54,.52)*(.6+.6*fs.r),step(1.-vFur.z*.8,fs.b));`)};
+      diffuseColor.rgb*=.72+.6*fs.r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.40,.375)*(.55+.6*fs.r),.75*step(1.-vFur.z*.8,fs.b));`)};
   furM.customProgramCacheKey=()=>'fur';
   let alM=null;
+  // atlas areas as shader tests
+  const inR=n=>{const q=h.rc[n].map(v=>v.toFixed(5));return `(vMapUv.x>=${q[0]}&&vMapUv.y>=${q[1]}&&vMapUv.x<${q[2]}&&vMapUv.y<${q[3]})`};
   function make(look){const c=h.ch[look];if(!c)throw new Error('no person '+look);
     let k=cache[look];
     if(!k){if(!alM){alphaTex=tex(h.al);alM=new THREE.MeshStandardMaterial({map:alphaTex,alphaTest:.42,vertexColors:true,roughness:.6,metalness:0,side:THREE.DoubleSide})}
-      const m=new THREE.MeshStandardMaterial({map:tex(c.t),roughness:.8,metalness:0});
-      // skin and eyes are glossier than cloth: pick by atlas area; a little warm light through the skin
-      m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        bool eyeA=vMapUv.x>.868&&vMapUv.y>.655&&vMapUv.y<.782;bool skinA=(vMapUv.x<.47&&vMapUv.y<.885)||(vMapUv.x>.484&&vMapUv.x<.86&&vMapUv.y>.522&&vMapUv.y<.9);roughnessFactor=eyeA?.12:skinA?.56:.88;`)
-        .replace('#include <map_fragment>',`#include <map_fragment>
-        if((vMapUv.x<.47&&vMapUv.y<.885)||(vMapUv.x>.484&&vMapUv.x<.86&&vMapUv.y>.522&&vMapUv.y<.9))diffuseColor.rgb*=vec3(.64,.52,.445);`)
-        .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(skinA){float rim=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.10,.035,.02)*(.4+rim);}')};
+      const map=tex(c.t),m=new THREE.MeshStandardMaterial({map,bumpMap:map,bumpScale:1.1,roughness:.8,metalness:0});
+      // skin, eyes, teeth and cloth react to light differently: pick by atlas area
+      m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        bool eyeA=${inR('eye')},headA=${inR('head')},skinA=headA||${inR('skin')},toothA=${inR('teeth')};
+        if(skinA)diffuseColor.rgb*=vec3(.70,.575,.50);if(eyeA)diffuseColor.rgb*=.86;if(toothA)diffuseColor.rgb*=vec3(.42,.38,.33);`)
+        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        roughnessFactor=eyeA?.09:toothA?.5:skinA?mix(.95,.50+.16*smoothstep(.25,.6,diffuseColor.r),smoothstep(.03,.13,diffuseColor.r)):.9;`)
+        .replace('#include <normal_fragment_maps>',`vec3 nGeo=normal;
+        #include <normal_fragment_maps>
+        if(eyeA||toothA)normal=nGeo;`)
+        .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+        {vec3 vd=normalize(vViewPosition);if(skinA){float nv=saturate(dot(nGeo,vd)),rim=pow(1.-nv,2.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.12,.035,.018)*(.45+rim);
+          // light bleeds past the shadow edge through skin, red first
+          #if NUM_DIR_LIGHTS > 0
+          float wl=dot(nGeo,directionalLights[0].direction);vec3 wr=saturate((vec3(wl)+vec3(.42,.16,.10))/vec3(1.42,1.16,1.10))-saturate(wl);reflectedLight.directDiffuse+=max(wr,0.)*diffuseColor.rgb*directionalLights[0].color*.13;
+          #endif
+        }
+        if(eyeA){vec3 rf=reflect(-vd,nGeo);reflectedLight.directSpecular+=vec3(1.,.97,.9)*(pow(saturate(dot(rf,normalize(vec3(-.35,.5,.8)))),260.)*.9+pow(saturate(dot(rf,normalize(vec3(.5,.25,.8)))),90.)*.08);reflectedLight.indirectDiffuse*=.8;}}`)};
       m.customProgramCacheKey=()=>'human';k=cache[look]={m,body:geo(c.body),al:geo(c.al),fur:c.fur&&geo(c.fur,true)}}
     const bones=h.bones.map(n=>{const o=new THREE.Bone();o.name=n;return o});bones.forEach((o,i)=>{const q=h.parent[i],a=c.j[i];if(q<0)o.position.fromArray(a);else{const e=c.j[q];o.position.set(a[0]-e[0],a[1]-e[1],a[2]-e[2]);bones[q].add(o)}});
     const root=new THREE.Group();root.add(bones[0]);root.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);

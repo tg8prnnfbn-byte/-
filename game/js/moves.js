@@ -24,9 +24,13 @@ export function makeMoves(root){
         const a=-Math.cos(q*T2);arms(o,n,{swing:8+38*a,out:14,elbow:84+10*a,twist:16})});return{x:-s*.01,fly:.05*Math.max(0,-Math.cos(p*T2*2+.5))}},
     sit:(p,o)=>{const br=Math.sin(p*T2*2),t=Math.sin(p*T2);
       o.Hips=[-10,0,0];o.Spine=[4,0,0];o.Spine1=[4+br*.5,0,0];o.Spine2=[3-br*.6,0,0];o.Neck=[2,t*4,0];o.Head=[-2,t*7,0];
-      for(const n of ['Left','Right']){leg(o,n,{thigh:72,knee:66,out:5});o[n+'Foot']=[0,0,0];const S=n=='Left'?1:-1;arms(o,n,{swing:50+S*t*4,out:12,elbow:32,twist:-8})}return{fixed:true}}};
-  const DUR={idle:6,walk:1.08,run:.7,sit:5},clips={};const e=new THREE.Euler(),q=new THREE.Quaternion(),saved=names.map(n=>B[n].quaternion.clone());
-  for(const k in P){const N=k=='idle'||k=='sit'?36:28,times=new Float32Array(N+1),val={},hp=new Float32Array((N+1)*3);for(const n of names)val[n]=new Float32Array((N+1)*4);
+      for(const n of ['Left','Right']){leg(o,n,{thigh:72,knee:66,out:5});o[n+'Foot']=[0,0,0];const S=n=='Left'?1:-1;arms(o,n,{swing:50+S*t*4,out:12,elbow:32,twist:-8})}return{fixed:true}},
+    // on a chair, forearms resting on the lap or a table
+    seat:(p,o)=>{const br=Math.sin(p*T2*2),t=Math.sin(p*T2),t2=Math.sin(p*T2+1.3);
+      o.Hips=[-3,0,0];o.Spine=[6,0,t*.6];o.Spine1=[5+br*.5,0,0];o.Spine2=[4-br*.7,t2*1,0];o.Neck=[1,t*2,0];o.Head=[-7+t2*1.4,t2*3,t*1.4];
+      for(const n of ['Left','Right']){leg(o,n,{thigh:84,knee:84,out:6});o[n+'Foot']=[0,0,0];const S=n=='Left'?1:-1;arms(o,n,{swing:27+S*t*1.2,out:10,elbow:78,twist:2})}return{fixed:true}}};
+  const DUR={idle:6,walk:1.08,run:.7,sit:5,seat:7},clips={};const e=new THREE.Euler(),q=new THREE.Quaternion(),saved=names.map(n=>B[n].quaternion.clone());
+  for(const k in P){const N=k=='idle'||k=='sit'||k=='seat'?36:28,times=new Float32Array(N+1),val={},hp=new Float32Array((N+1)*3);for(const n of names)val[n]=new Float32Array((N+1)*4);
     for(let i=0;i<=N;i++){const o={},r=P[k](i==N?0:i/N,o);times[i]=i/N*DUR[k];B.Hips.position.copy(hip0);
       for(const n of names){const a=o[n]||[0,0,0];q.setFromEuler(e.set(a[0]*D,a[1]*D,a[2]*D,'YXZ'));B[n].quaternion.copy(q);q.toArray(val[n],i*4)}
       let y=hip0.y;if(!r.fixed){root.updateMatrixWorld(true);let low=1e9;for(const n in rest)low=Math.min(low,wy(n)-rest[n]);y=hip0.y-low+(r.fly||0)}

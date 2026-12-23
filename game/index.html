@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Не вручено</title>
-<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з кіносцени: втеча з ТЦК через вікно туалету, погоня, дядько Микола на старій «Ниві» везе тебе в Карпати і висаджує біля Ясіні. Кінематографічна картинка з кольоровим грейдингом і зерном, реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, пакет від Миколи, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. 24 різні персонажі, у кожного власне обличчя, вік, статура, борода й одяг; моргають, повертають голову до тебе, ворушать губами під час розмови. Персонажі самі заговорюють, коли підходиш, і мають кілька тем для розмови. Рюкзак з 3D-моделлю героя (Олег, 34, повнуватий бородань) і предметами. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
+<meta name="claude:search" content="Іронічна сюжетна 3D-гра від першої особи «Не вручено»: втеча карпатським лісом від Ясіні до Тиси від патрулів ТЦК, для комп'ютера і телефона. Починається з прологу на чотири хвилини: Олег два роки не виходить з дому, сестра Оля з племінницею Соломійкою чекають за Тисою в Сігеті, друг Сергій приїхав з фронту у відпустку, мамі потрібні ліки, вночі біля аптеки його забирає бус, далі ВЛК і рішення тікати. Потім втеча через вікно туалету, погоня, дядько Микола на старій «Ниві» везе тебе в Карпати і висаджує біля Ясіні. Кінематографічна картинка з кольоровим грейдингом і зерном, реалістичний ліс, фототекстури, фізичне небо, світіння вогнів, місячні ночі, анімовані люди, хуртовини. Прикордонний паркан з колючим дротом, вишки з прожекторами, нічний дрон з тепловізором, лаз під дротом і кусачки. Камінці, щоб відволікати патрулі, пакет від Миколи, сюжетні повідомлення від мами й Дії. Патрулі ТЦК парами, індикатор загрози, біг без трясіння камери. На телефоні мало кнопок: дії з'являються лише коли потрібні. 28 різних персонажів, у кожного власне обличчя, вік, статура, борода й одяг; міміка й емоції, рухомі очі, губи рухаються за текстом, моргають, повертають голову до тебе, ворушать губами під час розмови. Персонажі самі заговорюють, коли підходиш, і мають кілька тем для розмови. Рюкзак з 3D-моделлю героя (Олег, 34, повнуватий бородань) і предметами. Персонажі: Іван, Жора, грибниця Параска, Славік з ТЦК на перерві та інші; кілька фіналів.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
@@ -49,11 +49,11 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 .qual button.on{background:var(--ink);color:var(--paper)}
 .note{font-size:13px;color:#5b5b50;margin-top:12px}
 body.cine #touch{display:none!important}
-#cine{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}#cine.on{display:block}
-#cine:before,#cine:after{content:'';position:absolute;left:0;right:0;height:11vh;background:#000}#cine:before{top:0}#cine:after{bottom:0}
-#cap{position:absolute;left:50%;bottom:15vh;transform:translateX(-50%);width:min(780px,86%);text-align:center;font-size:clamp(16px,2.5vw,25px);line-height:1.35;color:#f3efe2;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .7s}
-#cap.show{opacity:1}
-#skip{position:absolute;right:18px;top:calc(11vh + 12px);pointer-events:auto;background:rgba(0,0,0,.45);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:7px 16px;font:inherit;font-size:14px;z-index:2}
+#cine{container-type:size;position:absolute;inset:0;z-index:8;pointer-events:none;display:none}#cine.on{display:block}
+#cine:before,#cine:after{content:'';position:absolute;left:0;right:0;height:11%;background:#000}#cine:before{top:0}#cine:after{bottom:0;height:21%}
+#cap{z-index:1;position:absolute;left:50%;bottom:0;height:20%;display:flex;flex-direction:column;justify-content:center;transform:translateX(-50%);width:min(860px,88%);text-align:center;font-size:16px;font-size:clamp(14px,4.3cqh,25px);line-height:1.3;color:#f3efe2;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .7s}
+#cap.show{opacity:1}#cap b{display:block;font-size:.68em;font-weight:600;letter-spacing:.04em;color:#e2b768;margin-bottom:.15em}#cap b:empty{display:none}#cap.show{transition-duration:.25s}
+#skip{position:absolute;right:18px;top:calc(11% + 12px);pointer-events:auto;background:rgba(0,0,0,.45);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:7px 16px;font:inherit;font-size:14px;z-index:2}
 #fade{position:absolute;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none}
 #vig{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 52%,rgba(8,10,6,.38) 100%)}
 #hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:5;text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -142,7 +142,7 @@ body.touch #bars{top:118px}
 <div id="chap"><small></small><b></b><span></span></div>
 <div id="load">Завантаження лісу…</div>
 
-<div id="vig"></div><div id="fade"></div><div id="cine"><div id="cap"></div><button id="skip">Пропустити ›</button></div>
+<div id="vig"></div><div id="fade"></div><div id="cine"><div id="cap"><b></b><span></span></div><button id="skip">Пропустити ›</button></div>
 <div id="hud">
   <div id="vig"></div>
   <div id="clock">15:00<small>День 1</small></div>
@@ -226,6 +226,8 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {N8AOPass} from 'n8ao';
 import {Tree} from 'ez-tree';
 import {makeMoves} from './js/moves.js';
+import {makeVan} from './js/van.js';
+import {makePrologue} from './js/prologue.js';
 import {loadPeople} from './js/people.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
@@ -627,21 +629,41 @@ function person(c){const g=new THREE.Group(),b=CAST.make(c.look),info=b.userData
   const mixer=new THREE.AnimationMixer(b),acts={};for(const n in CLIPS)acts[n]=mixer.clipAction(clipFor(n,b.userData.hipY));
   for(const n in acts){const a=acts[n];a.play();a.weight=n=='idle'?1:0;a.setEffectiveWeight(a.weight);a.time=Math.random()*a.getClip().duration}
   g.userData={b,mixer,acts,cur:'idle',head:findBone(b,'Head'),neck:findBone(b,'Neck'),arms:[findBone(b,'LeftArm'),findBone(b,'RightArm')],fat:Math.max(0,info.w-.5),morph:b.userData.morph,fine:b.children.filter(o=>o.name=='fur'||o.name=='hair'),body:b.children.find(o=>o.name=='body'),
-    talk:0,look:null,ly:0,mo:0,ph:Math.random()*9,bl:1+Math.random()*4,smile:info.smile||0};people.push(g);return g}
+    talk:0,look:null,ly:0,mo:0,eyes:[findBone(b,'LeftEye'),findBone(b,'RightEye')],bones:{},em:{brow:0,frown:0,sad:0,squint:0,smile:info.smile||0},ph:Math.random()*9,bl:1+Math.random()*4,smile:info.smile||0};people.push(g);return g}
 const _q=new THREE.Quaternion(),_ax=new THREE.Vector3(0,1,0),_az=new THREE.Vector3(0,0,1);
 // after the clip: turn the head toward what the person looks at, move the lips while talking
-function faceLife(g,dt){const u=g.userData;let want=0;if(u.look){const dx=u.look.x-g.position.x,dz=u.look.z-g.position.z;let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));want=Math.max(-1.1,Math.min(1.1,a))}
-  u.ly+=(want-u.ly)*Math.min(1,dt*5);if(Math.abs(u.ly)>.01){if(u.neck)u.neck.quaternion.multiply(_q.setFromAxisAngle(_ax,u.ly*.4));if(u.head)u.head.quaternion.multiply(_q.setFromAxisAngle(_ax,u.ly*.6))}
-  u.ph+=dt;u.talk=Math.max(0,u.talk-dt);const tgt=u.talk>0?.12+.5*Math.abs(Math.sin(u.ph*12.5)*Math.sin(u.ph*4.7+1)):0;u.mo+=(tgt-u.mo)*Math.min(1,dt*18);
-  // blink every few seconds, keep the arms clear of a full belly
-  u.bl-=dt;if(u.bl<-.16)u.bl=1.6+Math.random()*4.5;const bk=u.bl<0?Math.sin(Math.min(1,-u.bl/.16)*Math.PI):0;
-  if(u.fat>.05)u.arms.forEach((a,i)=>a&&a.quaternion.premultiply(_q.setFromAxisAngle(_az,(i?-1:1)*u.fat*.42)));
-  u.morph('open',u.mo);u.morph('blink',bk);u.morph('smile',u.smile*(1-u.mo*.6))}
+// Lips follow the letters of the line, eyes jump and lead the head, the mood eases in and out.
+const MOUTH={а:[1,0,0],я:[.95,.15,0],о:[.55,0,.8],ё:[.55,0,.8],у:[.2,0,1],ю:[.25,0,1],е:[.55,.5,0],є:[.55,.5,0],и:[.4,.6,0],і:[.28,.85,0],ї:[.28,.85,0],й:[.2,.6,0],м:[0,0,0],п:[0,0,.1],б:[0,0,.1],в:[.08,.1,0],ф:[.08,.1,0],ш:[.18,0,.6],щ:[.18,0,.6],ч:[.18,0,.55],ж:[.18,0,.55],' ':[.04,0,0],',':[0,0,0],'.':[0,0,0]},M0=[.2,.25,0];
+function speak(m,t,d){const u=m.userData;u.txt=t.toLowerCase();u.talk=u.talkD=d||Math.min(6,t.length/14);u.q=/\?/.test(t)?1:0;u.ex=/!/.test(t)?1:0}
+const MOODS=['brow','frown','sad','squint'],_pq=new THREE.Quaternion(),_gq=new THREE.Quaternion(),_v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_e=new THREE.Euler();
+function faceLife(g,dt){const u=g.userData;let yaw=0,pit=0;
+  if(u.look){const dx=u.look.x-g.getWorldPosition(_v1).x,dz=u.look.z-_v1.z;let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const vis=Math.max(0,1.9-Math.abs(a));yaw=Math.max(-1.1,Math.min(1.1,a))*Math.min(1,vis*2);
+    if(u.head&&u.look.y!=null){const hy=u.head.getWorldPosition(_v2).y+.07,ly=u.look==P?P.y:u.look.y;pit=Math.max(-.45,Math.min(.5,-Math.atan2(ly-hy,Math.hypot(dx,dz)+.05)))}}
+  const kh=Math.min(1,dt*4.2);u.ly+=(yaw-u.ly)*kh;u.lp=(u.lp||0)+(pit-(u.lp||0))*kh;u.ph+=dt;u.talk=Math.max(0,u.talk-dt);
+  // small nods and tilts on stressed words
+  const tk=u.talk>0?1:0;u.tk=(u.tk||0)+(tk-(u.tk||0))*Math.min(1,dt*4);const nod=u.tk*(Math.sin(u.ph*3.1)*.035+Math.sin(u.ph*7.3+1)*.018),til=u.tk*Math.sin(u.ph*1.9+2)*.03+Math.sin(u.ph*.43)*.015;
+  if(u.neck)u.neck.quaternion.multiply(_q.setFromEuler(_e.set(u.lp*.3,u.ly*.4,0)));if(u.head)u.head.quaternion.multiply(_q.setFromEuler(_e.set(u.lp*.45+nod,u.ly*.5,til)));
+  // eyes: quick jumps, then rest; they reach the target before the head does
+  u.st=(u.st??0)-dt;if(u.st<=0){u.st=.35+Math.random()*(u.look?1.7:2.6);const w=u.look?.05:.2;u.sx=(Math.random()-.5)*2*w;u.sy=(Math.random()-.5)*w;if(u.look&&Math.random()<.16){u.sx=(Math.random()<.5?-1:1)*.24;u.sy=.1;u.st=.5}}
+  const ke=Math.min(1,dt*28),ex=Math.max(-.42,Math.min(.42,yaw-u.ly*.9+u.sx)),ey=Math.max(-.22,Math.min(.26,pit-u.lp*.75+u.sy));u.ex0=(u.ex0||0)+(ex-(u.ex0||0))*ke;u.ey0=(u.ey0||0)+(ey-(u.ey0||0))*ke;for(const e of u.eyes)e.quaternion.setFromEuler(_e.set(u.ey0,u.ex0,0));
+  // mouth
+  let m=M0;if(u.talk>0){if(u.txt){const p=(1-u.talk/u.talkD)*u.txt.length;m=MOUTH[u.txt[Math.floor(p)]]||M0}else{const v=.12+.5*Math.abs(Math.sin(u.ph*12.5)*Math.sin(u.ph*4.7+1));m=[v,v*.4,0]}}else{m=[0,0,0];u.txt=null}
+  const km=Math.min(1,dt*15);u.mo+=(m[0]*.6-u.mo)*km;u.mw=(u.mw||0)+(m[1]*.36-(u.mw||0))*km;u.mq=(u.mq||0)+(m[2]*.75-(u.mq||0))*km;
+  // blink, sometimes twice; the upper lid follows the gaze down
+  u.bl-=dt;if(u.bl<-.17)u.bl=Math.random()<.18?.12:1.4+Math.random()*4.2;const bk=u.bl<0?Math.sin(Math.min(1,-u.bl/.17)*Math.PI):0;
+  if(u.fat>.05&&!u.aim)u.arms.forEach((a,i)=>a&&a.quaternion.premultiply(_q.setFromAxisAngle(_az,(i?-1:1)*u.fat*.42)));
+  // point arm bones along given directions (phone in hand, hand on the chest)
+  if(u.aim){g.getWorldQuaternion(_gq);for(const n in u.aim){const b=u.bones[n]||(u.bones[n]=findBone(u.b,n)),c=b.children[0];b.parent.getWorldQuaternion(_pq).invert();_v1.copy(c.position).normalize();_v2.fromArray(u.aim[n]).normalize();b.quaternion.copy(_pq.multiply(_gq).multiply(_q.setFromUnitVectors(_v1,_v2)));b.updateMatrixWorld(true)}}
+  // mood: set by the scene, plus passing flickers so a resting face is never frozen
+  u.ft=(u.ft??Math.random()*4)-dt;if(u.ft<=0){u.ft=2+Math.random()*5;u.fk=MOODS[Math.floor(Math.random()*4)];u.fv=.15+Math.random()*.3;u.fd=.6+Math.random()*1.2}u.fd=(u.fd||0)-dt;
+  const E=u.emo||{},ks=Math.min(1,dt*4.5);for(const n of MOODS){let v=E[n]||0;if(u.fd>0&&u.fk==n)v+=u.fv;if(u.talk>0){if(n=='brow')v+=(u.q?.45:0)+.25*Math.max(0,Math.sin(u.ph*2.3));if(n=='frown'&&u.ex)v+=.3}u.em[n]+=(Math.min(1,v)-u.em[n])*ks;u.morph(n,u.em[n])}
+  const sm0=E.smile??u.smile;u.em.smile+=(sm0-u.em.smile)*ks;
+  u.morph('open',u.mo);u.morph('wide',u.mw);u.morph('oo',u.mq);u.morph('blink',Math.min(1,bk+Math.max(0,u.ey0)*.9));u.morph('smile',u.em.smile*(1-u.mo*.5-u.mq*.4))}
 const LOOK_T=['t1','t2','t3','t4','t5'],LOOK_B=['b1','b2','b3'];let nT=0,nB=0;
 // all clips keep playing; weights ease toward the wanted one and always sum to 1
 function setAnim(m,n,sp){const u=m.userData;u.cur=n;if(n=='walk')u.acts.walk.timeScale=sp/1.45;else if(n=='run')u.acts.run.timeScale=Math.max(.7,sp/5)}
 function walkAnim(m,ph,amp){setAnim(m,amp>0?'walk':'idle',2)}
-function updPeople(dt){for(const g of people){if(!g.parent)continue;const dx=g.position.x-P.x,dz=g.position.z-P.z;const far=dx*dx+dz*dz>=(Q=='hi'?140:95)**2;g.visible=!far;if(far)continue;const u=g.userData,dd=dx*dx+dz*dz;for(const o of u.fine)o.visible=dd<(Q=='hi'?45:28)**2;u.body.castShadow=dd<(Q=='hi'?70:35)**2;
+function updPeople(dt){for(const g of people){if(!g.parent)continue;if(g.userData.pro){if(!g.visible||!g.parent.visible)continue;const u=g.userData;let sum=0;for(const n in u.acts){const a=u.acts[n];a.weight+=((n==u.cur?1:0)-a.weight)*Math.min(1,dt*7);sum+=a.weight}for(const n in u.acts){const a=u.acts[n];a.setEffectiveWeight(a.weight/sum)}u.mixer.update(dt);faceLife(g,dt);continue}const dx=g.position.x-P.x,dz=g.position.z-P.z;const far=dx*dx+dz*dz>=(Q=='hi'?140:95)**2;g.visible=!far;if(far)continue;const u=g.userData,dd=dx*dx+dz*dz;for(const o of u.fine)o.visible=dd<(Q=='hi'?45:28)**2;u.body.castShadow=dd<(Q=='hi'?70:35)**2;
   let sum=0;for(const n in u.acts){const a=u.acts[n];a.weight+=((n==u.cur?1:0)-a.weight)*Math.min(1,dt*7);sum+=a.weight}
   for(const n in u.acts){const a=u.acts[n];a.setEffectiveWeight(a.weight/sum)}u.mixer.update(dt);faceLife(g,dt)}}
 
@@ -790,14 +812,10 @@ function spawnInitial(){officers.forEach(o=>scene.remove(o.m));officers.length=0
   pair('b',[[40,317],[235,314]]);
   BUS.x=-300;BUS.dir=1;BUS.stop=0;BUS.spawned=0}
 // bus
-{const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5.4,2.4,2.3),lam(0xf2f2ee));body.position.y=1.5;g.add(body);
-  const win=new THREE.Mesh(new THREE.BoxGeometry(1.2,1,2.32),lam(0x1d2a33));win.position.set(2.1,1.9,0);g.add(win);
-  const side=textTex('ПЕРЕВЕЗЕННЯ ЛЮДЕЙ','#c8102e','#f2f2ee',512,64,40);
-  [1,-1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.45),new THREE.MeshBasicMaterial({map:side}));p.position.set(-.6,1.6,s*1.17);if(s<0)p.rotation.y=Math.PI;g.add(p)});
-  [[1.8,1],[1.8,-1],[-1.8,1],[-1.8,-1]].forEach(a=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,10).rotateX(Math.PI/2),lam(0x111111));w.position.set(a[0],.42,a[1]*1.1);g.add(w)});
-  const hl=new THREE.MeshBasicMaterial({color:lin(0xfff6c8)});[.7,-.7].forEach(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.05,.25,.4),hl);l.position.set(2.72,1,s);g.add(l)});
+{const g=makeVan({lam,textTex,lin});
   const cn=new THREE.Mesh(new THREE.ConeGeometry(6,30,14,1,true).translate(0,-15,0).rotateZ(Math.PI/2),coneM);cn.position.set(2.7,1,0);g.add(cn);g.userData.cn=cn;
   g.traverse(m=>{if(m.isMesh&&m.material!==coneM)m.castShadow=m.receiveShadow=true});scene.add(g);BUS.m=g}
+
 
 /* ---------- log & sound ---------- */
 function log(t,cls=''){const d=document.createElement('div');d.textContent=t;if(cls)d.className=cls;const L=$('log');L.prepend(d);
@@ -830,7 +848,7 @@ let inDlg=false,dlgEnd=null;
 function openDlg(name,node){inDlg=true;for(const k in K)K[k]=false;$('dlg').classList.add('on');try{document.exitPointerLock()}catch(e){}$('dn').textContent=name;
   if(talkKey(name)&&node&&node.o&&!node.o.some(o=>o[0]=='Поговорити ще…')){node.o.splice(Math.max(0,node.o.length-1),0,['Поговорити ще…',()=>chatNode(name)])}
   const nn=npcs.find(n=>n.name==name);if(nn&&nn.bub){nn.bub.visible=false;nn.bubT=0}showNode(node)}
-function showNode(n){$('dt').textContent=n.t;{const nn=npcs.find(q=>q.name==$('dn').textContent);if(nn){nn.m.userData.talk=Math.min(6,n.t.length/15);nn.m.userData.look=P}}const O=$('opts');O.innerHTML='';
+function showNode(n){$('dt').textContent=n.t;{const nn=npcs.find(q=>q.name==$('dn').textContent);if(nn){speak(nn.m,n.t);nn.m.userData.look=P}}const O=$('opts');O.innerHTML='';
   n.o.forEach((o,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+o[0];b.onclick=()=>{const nx=o[1]();if(nx)showNode(nx);else closeDlg()};O.appendChild(b)});
   O.firstChild&&O.firstChild.focus()}
 function closeDlg(){inDlg=false;$('dlg').classList.remove('on');lock()}
@@ -1114,8 +1132,8 @@ function strike(){if(!S.inv.stick){log('Нема чим. Толік, кажут�
 function end(kind){if(S.dead)return;S.dead=true;try{document.exitPointerLock()}catch(e){}
   const T={caught:['Вручено',CAUGHT[Math.floor(rnd()*CAUGHT.length)]],cold:['Замерз','Ти замерз у Карпатах. Тепер ти найстійкіший ухилянт регіону.'],
     hunger:['Знесилився','Голод переміг. ТЦК розчаровані: ти так і не встиг до них потрапити.'],
-    win:['Вплав','Ти дійшов до Тиси і поліз у воду сам. Плюс три. Течія. Ти виліз на тому березі синій, як прапор Євросоюзу. Живий. Але без діда Івана це був найгірший спосіб.'],
-    boat:['На тому березі','Дід Іван мовчки гребе крізь туман. Посеред ріки каже: «Сорок років тут вожу. Колись цигарки, тепер людей. Різниці, правду кажучи, мало». Човен тицяється в берег. Тихо. P.S. На тому березі тебе зустрів румунський прикордонник. Він теж попросив документи.']}[kind];
+    win:['Вплав','Ти дійшов до Тиси і поліз у воду сам. Плюс три. Течія. Ти виліз на тому березі синій, як прапор Євросоюзу. Живий. Соломійка каже: «Мокрий». Значить, справжній. Але без діда Івана це був найгірший спосіб.'],
+    boat:['На тому березі','Дід Іван мовчки гребе крізь туман. Посеред ріки каже: «Сорок років тут вожу. Колись цигарки, тепер людей. Різниці, правду кажучи, мало». Човен тицяється в берег. Тихо. На насипі стоїть Оля. За її ногу тримається маленька людина і дивиться на твою бороду. «Справжній», — каже Соломійка. P.S. Румунський прикордонник теж попросив документи.']}[kind];
   $('et').textContent=T[0];$('ex').textContent=T[1];
   const hrs=Math.round((S.day-1)*24+S.time-15);
   $('es').textContent=`У лісі: ${hrs} год · Витрачено: ${S.spent} грн · Ударів палицею: ${S.hits} · До Тиси лишалось: ${Math.max(0,Math.round(RIVER-P.z))} м`;
@@ -1129,7 +1147,7 @@ $('again').onclick=reset;
 
 /* ---------- hot reload state ---------- */
 {const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('fx').style.setProperty('--grain',`url(${cv.toDataURL()})`)}
-window.__g={THREE,setStyle(n){STYLE=n;applyStyle()},STYLE_NAMES,get INTRO(){return INTRO},endIntro,throwStone,updStones,get CAR(){return CAR},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
+window.__g={get PRO(){return PRO},people,cam,person,setAnim,speak,THREE,setStyle(n){STYLE=n;applyStyle()},STYLE_NAMES,get INTRO(){return INTRO},endIntro,throwStone,updStones,get CAR(){return CAR},H,boxes,gNear,trees,roadZ,P,TOWERS,DRONE,GAPS,get WX(){return WX},fenceZ,get S(){return S},officers,npcs,BUS,interact,strike,scene,snow,grass,stars,sky,fires,sun,R};
 try{window.claude?.hot?.snapshot(()=>({S,p:[P.x,P.z,P.yaw]}))}catch(e){}
 
 /* ---------- map ---------- */
@@ -1260,7 +1278,7 @@ function officerSounds(dt){for(const o of officers){if(o.down>0)continue;const d
 /* ---------- threat indicators (like the detection arrows in stealth games) ---------- */
 const thr=$('thr'),thx=thr.getContext('2d');
 function drawThreats(){const W=thr.clientWidth,Hh=thr.clientHeight,dpr=Math.min(2,devicePixelRatio);if(thr.width!=Math.round(W*dpr)){thr.width=Math.round(W*dpr);thr.height=Math.round(Hh*dpr)}
-  thx.setTransform(dpr,0,0,dpr,0,0);thx.clearRect(0,0,W,Hh);if(!playing||S.dead)return;const cx=W/2,cy=Hh/2,R=Math.min(W,Hh)*.24;let near=null,nd=1e9;
+  thx.setTransform(dpr,0,0,dpr,0,0);thx.clearRect(0,0,W,Hh);if(!playing||S.dead||INTRO.on)return;const cx=W/2,cy=Hh/2,R=Math.min(W,Hh)*.24;let near=null,nd=1e9;
   const mark=(x,z,sus,chase,kind)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<nd&&kind!='drone'){nd=d;near={d,chase}}
     const r=wrapA(Math.atan2(-dx,-dz)-P.yaw),sx=cx-Math.sin(r)*R,sy=cy-Math.cos(r)*R,al=Math.min(1,1.15-d/(chase?90:45));if(al<=0)return;
     thx.save();thx.translate(sx,sy);thx.rotate(-r);thx.globalAlpha=al;
@@ -1320,11 +1338,10 @@ const CAR=(()=>{const g=new THREE.Group(),body=lam(0x4d5b3c),dark=lam(0x1d1f21),
   const hl=new THREE.MeshBasicMaterial({color:lin(0xfff3c4)});[.55,-.55].forEach(z=>add(new THREE.CylinderGeometry(.09,.09,.04,10).rotateZ(Math.PI/2),hl,L/2+.01,.85,z));
   const tl=new THREE.MeshBasicMaterial({color:lin(0xa01010)});[.65,-.65].forEach(z=>add(new THREE.BoxGeometry(.03,.12,.18),tl,-L/2-.01,.85,z));
   g.visible=false;scene.add(g);return g})();
-const INTRO={on:false,t:0,cast:[],END:29,caps:[[.3,'Обласний ТЦК. Тебе привезли «уточнити дані». Уточнюють уже третю годину.'],
-  [4.7,'Ти попросився в туалет. Вікно там не зачиняється. Головна військова таємниця області.'],[7.3,'Другий поверх? Ні, перший. Хоч тут пощастило.'],
-  [9.7,'За спиною: «Стій! Куди?!» Ти вже ніде.'],[13.6,'На трасі гальмує стара «Нива». Дядько Микола: «Сідай, синку. В Карпати? Знаю дорогу, де їх нема».'],
-  [17.7,'Микола: «Я тридцять років вожу. Грибників, туристів. Тепер от вас».'],[20.9,'«Далі не поїду, там блокпост. Ясіня за пагорбом. Бувай, хлопче. І шапку вдягни».'],
-  [24.3,'Ясіня. До Тиси сорок кілометрів лісу.'],[26.9,'Микола лишив тобі пакет. Не попадись.']]};
+const INTRO={on:false,t:0,cast:[],END:29,caps:[[.3,'Перший поверх. Хоч десь пощастило.'],[4.7,'Сергій не збрехав. Головна військова таємниця області: вікно не зачиняється.'],
+  [9.7,'«Стій! Куди?!»','Черговий'],[13.6,'Сідай, синку. В Карпати? Знаю дорогу, де їх нема.','Дядько Микола, стара «Нива»'],
+  [17.7,'Тридцять років вожу. Грибників, туристів. Тепер от вас.','Микола'],[20.9,'Далі не поїду, там блокпост. Ясіня за пагорбом. І шапку вдягни.','Микола'],
+  [24.3,'Ясіня. До Тиси сорок кілометрів лісу. За Тисою Соломійка.'],[26.9,'Микола лишив тобі пакет. Не попадись.']]};
 // the car on the main road (westbound) or leaving Yasinia (northbound)
 function carOnRoad(x){const z=roadZ(x),z2=roadZ(x-1);CAR.position.set(x,H(x,z)+.04,z);CAR.rotation.set(0,Math.PI+Math.atan2(z2-z,1),0);CAR.updateMatrixWorld(true)}
 function cast(cfg,x,z,ry,anim){const m=person(cfg);m.position.set(x,H(x,z),z);m.rotation.y=ry;scene.add(m);setAnim(m,anim||'idle',5);INTRO.cast.push(m);return m}
@@ -1335,17 +1352,22 @@ function introSound(on){if(!AC)return;try{if(on&&!introAud){const o=AC.createOsc
     introAud={o,g,r,rg}}
   if(!on&&introAud){const t=AC.currentTime;introAud.g.gain.setTargetAtTime(0,t,.2);introAud.rg.gain.setTargetAtTime(0,t,.05);introAud.o.stop(t+1);introAud.r.stop(t+1);introAud=null}}catch(e){}}
 const ss=k=>k*k*(3-2*k),cl=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-function startIntro(){INTRO.on=true;INTRO.t=0;INTRO.ci=-1;INTRO.ev={};SET.visible=true;CAR.visible=false;
+function caption(w,t){const c=$('cap');c.classList.remove('show');void c.offsetWidth;c.firstChild.textContent=w;c.lastChild.textContent=t;if(t)c.classList.add('show')}
+function piano(f){if(!AC)return;try{const t=AC.currentTime,g=AC.createGain(),l=AC.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(1500,t);l.frequency.exponentialRampToValueAtTime(320,t+2.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+3.4);l.connect(g).connect(AC.destination);[[1,1],[2.003,.35],[3.01,.12]].forEach(([k,v])=>{const o=AC.createOscillator(),a=AC.createGain();o.type=k==1?'triangle':'sine';o.frequency.value=f*k;a.gain.value=v;o.connect(a).connect(l);o.start(t);o.stop(t+3.5)})}catch(e){}}
+const PRO=makePrologue({scene,cam,sun,hemi,fireL,fog,lam,person,setAnim,caption,beep,piano,noise:noiseHit,speak,setTime:t=>{S.time=t},fade:v=>{$('fade').style.background='#000';$('fade').style.opacity=Math.max(0,Math.min(1,v)).toFixed(2)},
+  drop:m=>{const i=people.indexOf(m);if(i>=0)people.splice(i,1)},give:(m,bag)=>{const h=findBone(m.userData.b,'LeftHand');bag.position.set(.02,-.07,.02);h.add(bag)},van:()=>{const g=BUS.m.clone();g.remove(g.children[g.children.length-1]);g.visible=true;return g}});
+function startIntro(){INTRO.on=true;PRO.start();$('cine').classList.add('on');document.body.classList.add('cine');$('hud').classList.remove('on')}
+function startEscape(){S.time=6.35;INTRO.t=0;INTRO.ci=-1;INTRO.ev={};SET.visible=true;CAR.visible=false;
   INTRO.smoker=cast({look:'t3'},-.6,-387.2,0.3);INTRO.smoker.position.y=SET.position.y;INTRO.chaser=cast({look:'t4'},-2,-386.6,0,'run');INTRO.chaser.visible=false;
   INTRO.driver=cast({look:'mykola'},0,0,0,'sit');INTRO.driver.visible=false;
   $('cine').classList.add('on');document.body.classList.add('cine');$('hud').classList.remove('on')}
-function endIntro(){if(!INTRO.on)return;INTRO.on=false;introSound(false);$('cine').classList.remove('on');document.body.classList.remove('cine');$('fade').style.opacity=0;
-  INTRO.cast.forEach(m=>scene.remove(m));INTRO.cast=[];SET.visible=false;CAR.visible=false;cam.up.set(0,1,0);
+function endIntro(){if(!INTRO.on)return;INTRO.on=false;PRO.stop();S.time=15;caption('','');introSound(false);$('cine').classList.remove('on');document.body.classList.remove('cine');$('fade').style.opacity=0;
+  INTRO.cast.forEach(m=>{scene.remove(m);const i=people.indexOf(m);if(i>=0)people.splice(i,1)});INTRO.cast=[];SET.visible=false;CAR.visible=false;cam.up.set(0,1,0);
   P.x=DROP.x;P.z=DROP.z;P.yaw=Math.PI*.92;P.pitch=-.05;P.roll=0;placeBag();
   $('hud').classList.add('on');log('Микола поїхав. Пакет біля ніг. Тиса на півдні.','d');log('Порада: присядь у кущах, і тебе не побачать навіть з трьох метрів.');showChap(0);lock()}
 function placeBag(){const b=pickups.find(p=>p.type=='bag');if(b){b.taken=false;b.m.visible=true}}
-function updIntro(dt){const I=INTRO;I.t+=dt;const t=I.t,E=I.ev;
-  for(let i=I.caps.length-1;i>=0;i--)if(t>=I.caps[i][0]){if(I.ci!=i){I.ci=i;const c=$('cap');c.classList.remove('show');void c.offsetWidth;c.textContent=I.caps[i][1];if(I.caps[i][1])c.classList.add('show')}break}
+function updIntro(dt){const I=INTRO;if(PRO.on){if(!PRO.update(dt))startEscape();return}I.t+=dt;const t=I.t,E=I.ev;
+  for(let i=I.caps.length-1;i>=0;i--)if(t>=I.caps[i][0]){if(I.ci!=i){I.ci=i;caption(I.caps[i][2]||'',I.caps[i][1])}break}
   // short dips to black between shots
   const cuts=[4.5,9.5,13.5,17.5,24];let f=0;for(const c of cuts)f=Math.max(f,1-Math.abs(t-c)/.35);$('fade').style.background='#000';$('fade').style.opacity=Math.min(1,f*1.3).toFixed(2);
   cam.up.set(0,1,0);cam.rotation.order='YXZ';
@@ -1364,14 +1386,14 @@ function updIntro(dt){const I=INTRO;I.t+=dt;const t=I.t,E=I.ev;
     SET.visible=false;I.chaser.visible=false;CAR.visible=true;I.driver.visible=true;
     const k=ss(cl(t,13.5,16.4)),cx=-60-30*k;carOnRoad(cx);const cz=roadZ(-90);
     cam.position.set(-93,H(-93,cz+3.4)+1.65,cz+3.4);cam.lookAt(cx,H(cx,roadZ(cx))+1.0,roadZ(cx));
-    if(!E.eng){E.eng=1;introSound(true)}if(!E.br&&t>15.6){E.br=1;noiseHit(.6,900,.12)}
+    if(!E.eng){E.eng=1;introSound(true);S.time=9.5}if(!E.br&&t>15.6){E.br=1;noiseHit(.6,900,.12)}
   }else if(t<24){ // inside the car
     SET.visible=false;CAR.visible=true;I.driver.visible=true;I.chaser.visible=false;I.smoker.visible=false;
     const k=(t-17.5)/6.5,cx=-90-k*k*0+-(t-17.5)*11;carOnRoad(cx);
     const lp=new THREE.Vector3(-.1,1.43,.38);cam.position.copy(CAR.localToWorld(lp.clone()));cam.position.y+=Math.sin(t*9)*.012;
     const look=t>20.6&&t<22.4?new THREE.Vector3(.1,1.25,-.6):new THREE.Vector3(3,1.32,.3+Math.sin(t*.4)*.4);cam.lookAt(CAR.localToWorld(look));
   }else{ // drop-off at Yasinia: the car drives off north, you turn south
-    if(!E.drop){E.drop=1;introSound(false)}SET.visible=false;CAR.visible=true;I.driver.visible=true;I.chaser.visible=false;I.smoker.visible=false;
+    if(!E.drop){E.drop=1;introSound(false);S.time=15}SET.visible=false;CAR.visible=true;I.driver.visible=true;I.chaser.visible=false;I.smoker.visible=false;
     const k=cl(t,24.4,28.5),x=DROP.x-3.2,z=DROP.z-4.5-ss(k)*30;CAR.position.set(x,H(x,z)+.04,z);CAR.rotation.set(0,Math.PI/2,0);CAR.updateMatrixWorld(true);
     const turn=ss(cl(t,27,28.8));cam.position.set(DROP.x,H(DROP.x,DROP.z)+1.65,DROP.z);cam.rotation.set(-.04,.25*(1-turn)+turn*Math.PI*.92,0);
     if(!E.eng2&&t>24.2){E.eng2=1;noiseHit(1.2,200,.15)}}
@@ -1434,7 +1456,7 @@ function bubbleTex(t){const cv=document.createElement('canvas');cv.width=640;cv.
   const L=lines.slice(0,4),h=24+L.length*38;x.fillStyle='rgba(16,18,16,.78)';x.beginPath();x.roundRect(10,200-h-22,620,h,18);x.fill();x.beginPath();x.moveTo(300,200-22);x.lineTo(320,198);x.lineTo(340,200-22);x.fill();
   x.fillStyle='#f3efe2';x.textAlign='center';L.forEach((l,i)=>x.fillText(l,320,200-h-22+46+i*38));const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return tx}
 function say(n,t){if(!n.bub){n.bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));n.bub.scale.set(2.3,.72,1);n.bub.position.y=2.55;n.bub.renderOrder=5;n.m.add(n.bub)}
-  if(n.bub.material.map)n.bub.material.map.dispose();n.bub.material.map=bubbleTex(t);n.bub.material.needsUpdate=true;n.bub.visible=true;n.bubT=5.5;n.m.userData.talk=Math.min(4,t.length/16);
+  if(n.bub.material.map)n.bub.material.map.dispose();n.bub.material.map=bubbleTex(t);n.bub.material.needsUpdate=true;n.bub.visible=true;n.bubT=5.5;speak(n.m,t,Math.min(4,t.length/14));
   const d=Math.hypot(P.x-n.x,P.z-n.z),v=.035*Math.max(.2,1-d/12),base=n.fem?260:150;for(let i=0;i<5+Math.floor(rnd()*4);i++)beep(base+rnd()*90,.06,v,'triangle',i*.085)}
 function updBarks(dt){for(const n of npcs){const k=talkKey(n.name);if(!k)continue;n.barkCd=(n.barkCd??(2+rnd()*3))-dt;if(n.bubT>0){n.bubT-=dt;if(n.bubT<=0&&n.bub)n.bub.visible=false}
   if(n.bub&&n.bub.visible)n.lb.visible=false;const d=Math.hypot(P.x-n.x,P.z-n.z);
@@ -1524,7 +1546,7 @@ function stepWorld(dt){
   hbT-=dt;if(officers.some(o=>o.st=='chase')&&hbT<=0){hbT=.55;beep(58,.14,.35);beep(52,.14,.25,'sine',.16)}
 }
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;
-  if(INTRO.on){updIntro(dt);P.x=cam.position.x;P.z=cam.position.z;S.time+=dt*24/480;updEnv(dt);updPeople(dt)}
+  if(INTRO.on){updIntro(dt);P.x=cam.position.x;P.z=cam.position.z;S.time+=dt*24/480;updEnv(dt);PRO.light();updPeople(dt)}
   else if(playing&&!paused&&!inDlg&&!bagOn&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
   else updPeople(inDlg?dt:0);

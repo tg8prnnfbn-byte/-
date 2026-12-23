@@ -49,10 +49,10 @@ def shape(c):
                 t=pair[0] if v<0 else pair[1]
                 if not t:continue
                 for tt in {t,t.replace('/r-','/l-'),t.replace('/l-','/r-')}:
-                    if tt not in done and os.path.exists('A/web/targets/'+tt.replace('/','_')+'.pack'):done.add(tt);add(tt,abs(v))
+                    if tt not in done and os.path.exists('A/web/targets/'+tt.replace('/','_')+'.pack'):done.add(tt);add(tt,abs(v)*(c['asym'](tt) if 'asym' in c else 1))
     return p
 # ---- skeleton collapsed onto Mixamo names
-BN=['Hips','Spine','Spine1','Spine2','Neck','Head']+[s+n for s in('Left','Right') for n in('Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot','ToeBase')]
+BN=['Hips','Spine','Spine1','Spine2','Neck','Head']+[s+n for s in('Left','Right') for n in('Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot','ToeBase')]+['LeftEye','RightEye']
 PAR={'Hips':None,'Spine':'Hips','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
 for s in('Left','Right'):PAR.update({s+'Shoulder':'Spine2',s+'Arm':s+'Shoulder',s+'ForeArm':s+'Arm',s+'Hand':s+'ForeArm',s+'UpLeg':'Hips',s+'Leg':s+'UpLeg',s+'Foot':s+'Leg',s+'ToeBase':s+'Foot'})
 HEADJ={'Hips':None,'Spine':'spine05','Spine1':'spine03','Spine2':'spine02','Neck':'neck01','Head':'head','Shoulder':'clavicle','Arm':'upperarm01','ForeArm':'lowerarm01','Hand':'wrist','UpLeg':'upperleg01','Leg':'lowerleg01','Foot':'foot','ToeBase':'toe1-1'}
@@ -77,9 +77,11 @@ W=np.zeros((NV,len(BN)));bi=np.array([BN.index(mapb(n)) for n in bn])
 for v in range(NV):
     for k in range(ba['wOff'][v],ba['wOff'][v+1]):W[v,bi[ba['wBone'][k]]]+=ba['wVal'][k]
 W/=np.maximum(W.sum(1,keepdims=True),1e-9)
+PAR.update({'LeftEye':'Head','RightEye':'Head'})
 def joints(p):
     J=lambda n:p[bm['joints'][n]].mean(0);o=[]
     for b in BN:
+        if b.endswith('Eye'):o.append(J('eye.L____head' if b[0]=='L' else 'eye.R____head'));continue
         if b=='Hips':
             a=(J('upperleg01.L____head')+J('upperleg01.R____head'))/2;a[1]+=.35;o.append(a);continue
         s='.L' if b.startswith('Left') else '.R' if b.startswith('Right') else '';o.append(J(HEADJ[b.replace('Left','').replace('Right','')]+s+'____head'))

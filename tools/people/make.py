@@ -6,12 +6,13 @@ from PIL import ImageDraw,ImageFilter
 from scipy.spatial import ConvexHull
 from scipy.ndimage import gaussian_filter,zoom
 target('expression-units','A/web/targets/expression-units.pack')
-AW=1024
+AW,AH=1536,1408
+AO=np.load('ao.npy')
 def rs(name):return np.random.default_rng(zlib.crc32(name.encode()))
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 # ---------- per-texel base position on the head part of the skin map (2048 -> 1024 grid)
 HX0,HX1,HY0,HY1=.632,1.0,.17,.865          # head island crop, image space (y down)
-HW,HH=480,906
+HW,HH=720,1360
 HF=(REG[FV]==0).all(1)|(REG[FV]==1).all(1)
 def incrop(uv):
     y=1-uv[...,1];return ((uv[...,0]>=HX0)&(uv[...,0]<=HX1)&(y>=HY0)&(y<=HY1)).all(-1)
@@ -30,10 +31,11 @@ def raster(vals,F,U,W,H,x0=0,x1=1,y0=0,y1=1):
             s=out[j0:j1+1,i0:i1+1];s[m]=v[m];ok[j0:j1+1,i0:i1+1]|=m
     return out,ok
 VN=vnormals(BP,FV)
-if os.path.exists('pos.npy'):POS=np.load('pos.npy')
-else:POS=raster(np.concatenate([BP,VN],1),FV[INH],FU[INH],HW,HH,HX0,HX1,HY0,HY1)[0];np.save('pos.npy',POS)
+if os.path.exists('pos2.npy'):POS=np.load('pos2.npy')
+else:POS=raster(np.concatenate([BP,VN],1),FV[INH],FU[INH],HW,HH,HX0,HX1,HY0,HY1)[0];np.save('pos2.npy',POS)
 PX,PY,PZ=np.abs(POS[...,0]),POS[...,1],POS[...,2]
 EARV=np.load('ear.npy') if os.path.exists('ear.npy') else None
+AOT=gaussian_filter(raster(AO[:,None],FV[INH],FU[INH],HW,HH,HX0,HX1,HY0,HY1)[0][...,0],1.2)
 EAR=gaussian_filter(raster(EARV[:,None],FV[INH],FU[INH],HW,HH,HX0,HX1,HY0,HY1)[0][...,0],1)
 # ---------- facial-hair / scalp density as functions of the base-head position
 def lipm(x,y,z):return sm(.30,.24,np.abs(x))*sm(6.565,6.60,y)*sm(6.77,6.735,y)*sm(1.2,1.35,z)
@@ -46,7 +48,7 @@ def beardm(x,y,z,kind='full'):
     return np.clip(np.maximum(jaw,st),0,1)*(1-lipm(x,y,z))
 def scalpm(x,y,z):
     x=np.abs(x);hl=np.interp(z,[-.6,0,.35,.62,.85,1.05,1.35],[6.35,6.45,6.75,7.05,7.45,7.82,8.02]);return sm(hl-.06,hl+.08,y)
-def nz(rng,s,n=1):return gaussian_filter(rng.standard_normal((HH,HW)),s)*s*2.2
+def nz(rng,s,n=1):s=s*1.5;return gaussian_filter(rng.standard_normal((HH,HW)),s)*s*2.2
 def camo(cols,W,H,rng,sc=1.):
     f=lambda s:zoom(gaussian_filter(rng.standard_normal((H//4+4,W//4+4)),s*sc),4,order=1)[:H,:W]
     a,b,c=f(5),f(4),f(2.6);o=np.empty((H,W,3));o[:]=cols[0]
@@ -102,30 +104,35 @@ def head_tex(c,rng):
     base=np.clip(base*tone,0,1)
     if c.get('tights'):
         h=base.shape[0];base[int(h*.5):int(h*.82),:int(h*.64)]*=np.array([.30,.26,.27]);base[int(h*.82):,:int(h*.36)]*=np.array([.30,.26,.27])
-    full=rz(base,384,384);h=base.shape[0];hd=rz(base[int(HY0*h):int(HY1*h),int(HX0*h):int(HX1*h)],HW,HH)
+    full=rz(base,400,400);h=base.shape[0];hd=rz(base[int(HY0*h):int(HY1*h),int(HX0*h):int(HX1*h)],HW,HH)
     # blood under the skin: cheeks, nose tip, ears, blush
     rd=c.get('redn',0)*.8+c.get('blush',0)*.6+.12;g=np.exp(-((PX-.42)**2/.03+(PY-6.95)**2/.03))*(PZ>1)+1.2*np.exp(-(PX**2/.02+(PY-6.93)**2/.015))*(PZ>1.4)+.6*(PX>.74)*(PY>6.7)*(PY<7.4)
     hd*=1-(np.clip(g,0,1.2)*rd)[...,None]*np.array([.02,.34,.32])
     lp=lipm(POS[...,0],PY,PZ)[...,None];hd=hd*(1-lp*(.25+.3*c.get('lips',0))*np.array([.05,.7,.6]))
     spots=nz(rng,1.6);hd*=1-(.10*sm(2.2,3.2,spots)*(c['age']>.8))[...,None]*np.array([.6,1,1.2]);hd*=(1+.018*nz(rng,9)+.012*nz(rng,.8))[...,None]
-    fine=nz(rng,.6);stub=sm(-.2,1.2,fine)
+    fine=nz(rng,.45);stub=sm(-.2,1.2,fine)
     if c.get('dirt'):hd*=1-(c['dirt']*.35*sm(.1,1.4,nz(rng,14))*sm(7.6,6.8,PY))[...,None]
     bd=beardm(POS[...,0],PY,PZ);bc=np.array(c.get('beardc') or (c.get('beard') or {}).get('c') or (.2,.15,.1))
     if not fem:
         b=c.get('beard');k=c.get('stubble',0)*bd*(.42+.45*stub)
         if b:k=np.maximum(k,beardm(POS[...,0],PY,PZ,b.get('kind','full'))*.88)
         hd=hd*(1-k[...,None])+bc*(.85+.2*stub)[...,None]*k[...,None]*np.array([1,.98,.98])
-    hc=np.array(c.get('hairc') or c.get('brow'));k=scalpm(POS[...,0],PY,PZ)*(.80+.18*stub)*(1-sm(.3,.6,EAR));hd=hd*(1-k[...,None])+hc*(.7+.35*stub)[...,None]*k[...,None]
+    hc=np.array(c.get('hairc') or c.get('brow'));k=scalpm(POS[...,0],PY,PZ)*(.80+.18*stub)*(1-sm(.3,.6,EAR)*sm(7.42,7.28,PY));hd=hd*(1-k[...,None])+hc*(.7+.35*stub)[...,None]*k[...,None]
+    # eyebrows as painted hair strokes along the brow arc
+    ax=PX;arc=np.interp(ax,BRX,BRY)+c.get('browh',0);th=(.056 if not fem else .025)*c.get('browt',1)*np.interp(ax,[.09,.17,.40,.62],[.55,1.05,.95,.35]);st=np.clip(.62+.55*gaussian_filter(rng.standard_normal((HH,HW)),(3.2,.55))*3.2+.12*nz(rng,.5),0,1);k=sm(1.25,.55,np.abs(PY-arc)/th)*sm(.075,.13,ax)*sm(.66,.55,ax)*(PZ>.9)*st*(.86 if not fem else .6)*(1-.35*c.get('faint',0))
+    hd=hd*(1-k[...,None])+np.array(c['brow'])*(.62+.35*st)[...,None]*k[...,None]
+    # lash line and lids, shadow in the folds
+    a_=np.clip((AOT-.25)/.62,0,1);hd*=(np.array([.50,.36,.33])+(1-np.array([.50,.36,.33]))*a_[...,None]**.8)
     if c.get('scar'):q=np.exp(-(((POS[...,0]+.45)*.8+(PY-6.95)*.6)**2/.0004))*sm(.16,.1,np.hypot(POS[...,0]+.45,PY-6.98))*(PZ>.9);hd=hd*(1-.6*q[...,None])+np.array([.86,.62,.58])*.6*q[...,None]
     return np.clip(hd,0,1),full
-def swatch(kind,col,rng,W=112,H=112,cam=None):
+def swatch(kind,col,rng,W=160,H=160,cam=None):
     yy,xx=np.mgrid[0:H,0:W];a=np.ones((H,W,3))*np.array(col)/255.
     if cam:a=camo(CAMO[cam],W,H,rng,.55)/255
     n=rng.standard_normal((H,W))
     if kind=='rib':a=a*(.62+.45*np.abs(np.sin(xx*.62))+.07*n)[...,None]
     elif kind=='flowers':
         a=a*(1+.05*n+.03*((xx+yy)%2))[...,None]
-        for _ in range(34):
+        for _ in range(64):
             x,y=rng.integers(4,W-4),rng.integers(4,H-4);cc=[(240,225,200),(245,190,70),(90,140,80)][rng.integers(0,3)]
             for d in range(5):
                 q=(xx-x-2.6*np.cos(d*1.257))**2+(yy-y-2.6*np.sin(d*1.257))**2<3.2;a[q]=np.array(cc)/255
@@ -135,18 +142,20 @@ def swatch(kind,col,rng,W=112,H=112,cam=None):
     else:a=a*(1+.06*n+.05*((xx+yy)%3-1))[...,None]
     return np.clip(a,0,1)
 # atlas rects x,y,w,h (px)
-RC={'head':(0,0,HW,HH),'cloth':(496,0,528,528),'skin':(496,536,384,384),'shoes':(890,536,128,128),'eye':(890,672,128,128),'hat':(4,908,112,112),'vest':(124,908,112,112),'skirt':(244,908,224,112),'dark':(890,808,40,40),'metal':(940,808,40,40)}
+RC={'head':(0,0,HW,HH),'cloth':(736,0,640,640),'skin':(736,656,400,400),'shoes':(1152,656,160,160),'eye':(1152,832,224,224),'hat':(736,1072,160,160),'vest':(912,1072,160,160),'skirt':(736,1248,224,144),'dark':(1088,1072,40,40),'metal':(1136,1072,40,40),'teeth':(1088,1128,128,40)}
 def rect(k,uv):
-    x,y,w,h=RC[k];uv=np.clip(uv,0,1);return np.stack([(x+.7+uv[:,0]*(w-1.4))/AW,(y+.7+(1-uv[:,1])*(h-1.4))/AW],1)   # v down (flipY off)
+    x,y,w,h=RC[k];uv=np.clip(uv,0,1);return np.stack([(x+.7+uv[:,0]*(w-1.4))/AW,(y+.7+(1-uv[:,1])*(h-1.4))/AH],1)   # v down (flipY off)
 # ---------- face sliders: every person gets their own random set, then the hand-picked ones
 RND=['forehead-trans','forehead-scale-vert','forehead-nubian','forehead-temple','eyebrows-angle','eye-height1','eye-height2','eye-height3','eye-push1','eye-push2','eye-scale','eye-corner1','eye-corner2','eye-eyefold-angle','eye-trans','nose-scale-vert','nose-scale-horiz','nose-scale-depth','nose-nostrils-width','nose-point-width','nose-base','nose-width1','nose-width2','nose-width3','nose-curve','nose-greek','nose-hump','nose-volume','nose-nostrils-angle','nose-point','mouth-scale-horiz','mouth-scale-vert','mouth-lowerlip-height','mouth-upperlip-height','mouth-angles','mouth-lowerlip-volume','mouth-upperlip-volume','mouth-cupidsbow','ear-scale','ear-lobe','ear-wing','chin-width','chin-height','chin-bones','chin-prominent','cheek-volume','cheek-bones','cheek-inner','head-scale-depth','head-scale-horiz','head-scale-vert']
 def sliders(name,c):
     r=rs('face'+name);s={k:float(np.clip(r.normal(0,.34),-.7,.7)) for k in RND};s['head-scale-horiz']*=.4;s['head-scale-depth']*=.4;s['head-scale-vert']*=.5;s['mouth-angles']*=.5;s['eye-scale']*=.6
     if c.get('fem'):s['eyebrows-angle']=.5
     s.update(c.get('sl',{}));return {k:v for k,v in s.items() if v}
+_b=proxy('proxies/eyebrows_eyebrow001.pack');_q=fit(_b,BP);_q=_q[_q[:,0]>0];BRX=np.linspace(_q[:,0].min()+.02,_q[:,0].max()-.02,9);BRY=np.array([np.median(_q[abs(_q[:,0]-x)<.05][:,1]) for x in BRX]);print('brow',BRX.round(2),BRY.round(2))
+MKEYS=('open','blink','smile','brow','frown','sad','wide','oo','squint')
 class Mesh:
     """collects parts: p,n (dm), uv (atlas, v down), skin weights, tris, morph refs"""
-    def __init__(s):s.p=[];s.n=[];s.uv=[];s.w=[];s.t=[];s.m={'open':[],'blink':[],'smile':[]};s.x=[];s.t0=[];s.c=0
+    def __init__(s):s.p=[];s.n=[];s.uv=[];s.w=[];s.t=[];s.m={k:[] for k in MKEYS};s.x=[];s.t0=[];s.c=0
     def add(s,p,n,uv,w,t,morph=None,extra=None):
         s.p.append(p);s.n.append(n);s.uv.append(uv);s.w.append(w);s.t.append(np.asarray(t)+s.c);s.t0.append(s.c)
         for k in s.m:s.m[k].append(morph[k] if morph else np.zeros_like(p))
@@ -169,7 +178,9 @@ def full(keys):
     d=np.zeros((NV,3))
     for k,w in keys:i,v=U_(k);d[i]+=v*w
     return d
-MO={'open':full([('mouth-open',.62)]),'blink':full([('eye-left-closure',1),('eye-right-closure',1)]),'smile':full([('mouth-corner-puller',.8)])}
+LR=lambda n,w:[(n%'left',w),(n%'right',w)]
+MO={'open':full([('mouth-open',.62)]),'blink':full(LR('eye-%s-closure',1)),'smile':full([('mouth-corner-puller',.8)]+LR('eye-%s-slit',.12)),'brow':full(LR('eyebrows-%s-up',1)+LR('eyebrows-%s-extern-up',.6)+LR('eye-%s-opened-up',.35)),
+ 'frown':full(LR('eyebrows-%s-down',1)+LR('eye-%s-slit',.3)),'sad':full(LR('eyebrows-%s-inner-up',1)+[('mouth-depression',.55)]),'wide':full([('mouth-retraction',.7)]),'oo':full([('mouth-pursing',.8)]),'squint':full(LR('eye-%s-slit',.8))}
 BROW=full([('eyebrows-left-inner-up',.9),('eyebrows-right-inner-up',.9)])
 W1=lambda n,b:np.eye(len(BN))[[BN.index(b)]].repeat(n,0)
 _fw=None
@@ -199,9 +210,18 @@ def relax_hands(p):
                     if a>.01:A=A@rot(sp,a*.75)
                 M2=M@A;t=(M@h+t)-M2@h;M=M2;i=si*15+(f-1)*3+k-1;out+=w[:,i:i+1]*(p@M.T+t)
     return out
-SOFT={'hanna':.9,'oksana':1.1,'paraska':1,'ivan':.8,'vasyl':.6,'vlad':.7,'yura':.7,'hero':.7,'mykola':.5,'slavik':.4,'b3':.5}
+SOFT={'hanna':.9,'oksana':1.1,'paraska':1,'ivan':.8,'vasyl':.6,'vlad':.7,'yura':.7,'hero':.7,'mykola':.5,'mama':1.2,'oleh':.8,'serhiy':.5,'slavik':.4,'b3':.5}
+def teeth(M,p):
+    s_=(REG==0)&(abs(BP[:,0])<.35)&(BP[:,1]>6.45)&(BP[:,1]<6.95)&(BP[:,2]>1.05);A_=np.c_[BP[s_],np.ones(s_.sum())];X=np.linalg.lstsq(A_,p[s_],rcond=None)[0]
+    cn=np.where(s_&(BP[:,1]<6.6)&(abs(BP[:,0])<.12))[0];x=np.linspace(-.235,.235,13)
+    for lo,hi,inn,mv in((6.655,6.755,0,0),(6.575,6.65,.03,1)):
+        z=1.455-inn-2.0*x**2;q=np.concatenate([np.stack([x,0*x+lo,z],1),np.stack([x,0*x+hi,z-.01],1)]);q=np.c_[q,np.ones(26)]@X;t=grid(13,2,False);uv=np.stack([np.tile(np.linspace(0,1,13),2),np.repeat([0.,1.],13) if not mv else np.repeat([1.,0.],13)],1)
+        mo={k:(np.tile(d[cn].mean(0),(26,1)) if mv and k=='open' else np.zeros((26,3))) for k,d in MO.items()};n=tnorm(q,t);n=n if n[:,2].mean()>0 else -n;t=t if tnorm(q,t)[:,2].mean()>0 else t[:,::-1];M.add(q,n,rect('teeth',uv),W1(26,'Head'),t,mo)
 def person_mesh(name,c):
-    rng=rs(name);p=relax_hands(shape({**c,'height':(.60 if c.get('fem') else .46)+(c.get('height',.5)-.5)*.42,'sl':sliders(name,c)})+SOFT.get(name,0)*BROW);vn=vnormals(p,FV);J=joints(p);M=Mesh();FUR=Mesh();AL=Mesh()
+    rng=rs(name);p=relax_hands(shape({**c,'height':(.60 if c.get('fem') else .46)+(c.get('height',.5)-.5)*.42,'asym':lambda t,r=rs('as'+c.get('face',name)),m={}:m.setdefault(t,1+.28*r.uniform(-1,1)),'sl':sliders(c.get('face',name),c)})+SOFT.get(name,0)*BROW);vn=None
+    ar=rs('asym'+c.get('face',name));wv=ar.uniform(-1,1,(4,7));hw=(REG==0)*sm(6.1,6.4,BP[:,1])
+    for q_ in wv:p=p+(np.sin(BP@(q_[:3]*2.6)+q_[3]*3)*hw)[:,None]*q_[4:7]*np.array([.010,.012,.010])
+    vn=vnormals(p,FV);J=joints(p);M=Mesh();FUR=Mesh();AL=Mesh()
     mv=lambda px:{k:np.einsum('vk,vkx->vx',px['w'],d[px['r']]) for k,d in MO.items()}
     dele=np.zeros(NV,bool);s=find('outfits',c['outfit']);px=proxy(s['file']);q=fit(px,p)
     ctex,isp=cloth_tex(c,px,s,rng,RC['cloth'][2],RC['cloth'][3])
@@ -212,7 +232,7 @@ def person_mesh(name,c):
     else:F2,U2=F,U
     uq,t=quads(F2,U2);M.add(q[uq[:,0]],n[uq[:,0]],rect('cloth',px['uv'][uq[:,1]]),px['sw'][uq[:,0]],t);dele[px['dele']]=1;clothq,clothn=q,n
     sp=proxy(find('shoes','shoes01')['file']);sq=fit(sp,p);uq,t=quads(sp['F'],sp['U']);M.add(sq[uq[:,0]],vnormals(sq,sp['F'])[uq[:,0]],rect('shoes',sp['uv'][uq[:,1]]),sp['sw'][uq[:,0]],t);dele[sp['dele']]=1
-    ey=proxy(CAT['eyeMesh']);eq=fit(ey,p);ea=np.asarray(Image.open('A/textures/eyes_%s.png'%c['eyes']).convert('RGBA'))[...,3];eu=ey['uv'][ey['U']].mean(1);keep=ea[np.clip(((1-eu[:,1])*ea.shape[0]).astype(int),0,ea.shape[0]-1),np.clip((eu[:,0]*ea.shape[1]).astype(int),0,ea.shape[1]-1)]>128;uq,t=quads(ey['F'][keep],ey['U'][keep]);M.add(eq[uq[:,0]],vnormals(eq,ey['F'])[uq[:,0]],rect('eye',ey['uv'][uq[:,1]]),W1(len(uq),'Head'),t)
+    ey=proxy(CAT['eyeMesh']);eq=fit(ey,p);ea=np.asarray(Image.open('A/textures/eyes_%s.png'%c['eyes']).convert('RGBA'))[...,3];eu=ey['uv'][ey['U']].mean(1);keep=ea[np.clip(((1-eu[:,1])*ea.shape[0]).astype(int),0,ea.shape[0]-1),np.clip((eu[:,0]*ea.shape[1]).astype(int),0,ea.shape[1]-1)]>128;uq,t=quads(ey['F'][keep],ey['U'][keep]);M.add(eq[uq[:,0]],vnormals(eq,ey['F'])[uq[:,0]],rect('eye',ey['uv'][uq[:,1]]),np.where((eq[uq[:,0]][:,0]>0)[:,None],W1(len(uq),'LeftEye'),W1(len(uq),'RightEye')),t);teeth(M,p)
     vis=~dele[FV].all(1)&~(REG[FV]==255).any(1)
     for a,k in((INH,'head'),(~INH,'skin')):
         f=vis&a;uq,t=quads(FV[f],FU[f]);uv=BUV[uq[:,1]].copy()
@@ -222,8 +242,7 @@ def person_mesh(name,c):
     def alpha(f,slot,col,sw=None):
         x=proxy(f);y=fit(x,p);uq,t=quads(x['F'],x['U']);a=ALR[slot];uv=np.clip(x['uv'][uq[:,1]],0,1);uv=np.stack([(a[0]+uv[:,0]*a[2])/1024,(a[1]+(1-uv[:,1])*a[3])/1024],1);i=uq[:,0]
         AL.add(y[i],vnormals(y,x['F'])[i],uv,x['sw'][i],t,{k:v[i] for k,v in mv(x).items()},np.tile(np.array([col]),(len(i),1)))
-    br=['eyebrow001','eyebrow006','eyebrow009','eyebrow010'][rng.integers(0,4)] if not c.get('fem') else ['eyebrow002','eyebrow011'][rng.integers(0,2)]
-    alpha('proxies/eyebrows_%s.pack'%br,br,tuple(min(1,v*1.35+.04) for v in c['brow']));alpha('proxies/eyelashes_eyelashes01.pack','lash',(.08,.06,.05))
+    if c.get('fem') or not c.get('hair'):alpha('proxies/eyelashes_eyelashes01.pack','lash',(.10,.07,.06))
     if c.get('hair'):alpha(find('hair',c['hair'])['file'],c['hair'],c['hairc'])
     # ---- fur shells: beard, moustache and cropped hair grown from the actual skin
     HV=(REG==0)&(BP[:,1]>5.9);bx=BP
@@ -239,11 +258,11 @@ def person_mesh(name,c):
         m=beardm(x,y,z,b.get('kind','full'))*(REG==0);L=b['L']
         ln=L*(.30+.95*sm(6.7,6.2,y)*sm(.6,1.2,z)) if b.get('kind')!='stache' else np.full(NV,L*.55)
         stz=(y>6.7)&(z>1.3);ln=np.where(stz,np.minimum(L*.5,.24),ln);dn=np.where(stz,.8,.35+.65*sm(.3,.9,L*np.ones(NV)));ln=ln*sm(.02,.5,m)*(1+(.35*rng.standard_normal(NV) if b.get('mess') else .08*rng.standard_normal(NV)))
-        fur(m,ln,b['c'],int(np.clip(7+L*11,8,16)),b.get('grey',0),dn,1)
+        fur(m,ln,b['c'],int(np.clip(12+L*14,14,24)),b.get('grey',0),dn,1)
     if not c.get('fem') and c.get('hair')in(None,):
         cut={'fedora':7.75,'patrol':7.72,'flat':7.7,'beanie':7.35}.get(c.get('hat'),9.9)
-        m=scalpm(x,y,z)*(REG==0)*(1-ear)*sm(cut+.08,cut-.04,y);l=.32 if c.get('long') else .13
-        fur(m,np.full(NV,l)*sm(0,.6,m),c['hairc'],6 if not c.get('long') else 9,c.get('beard',{}).get('grey',0),np.full(NV,.8),1.2)
+        m=scalpm(x,y,z)*(REG==0)*(1-ear*sm(7.42,7.28,y))*sm(cut+.08,cut-.04,y);l=.32 if c.get('long') else .13
+        fur(m,np.full(NV,l)*sm(0,.6,m),c['hairc'],8 if not c.get('long') else 14,c.get('beard',{}).get('grey',0),np.full(NV,.8),1.2)
     # ---- hats from the taut hull of the skull
     hatm=swatch('rib' if c.get('hat')=='beanie' else 'flowers' if c.get('flowers') else 'tweed' if c.get('hat')=='flat' else 'x',c.get('hatc',(80,80,80)),rng,cam=c.get('hatcamo'))
     def hull(sel):
@@ -260,7 +279,7 @@ def person_mesh(name,c):
     hy=lambda yb:p[np.argmin(np.abs(BP-np.array([0,yb,1.5])).sum(1)),1]   # brow etc. height on this head
     if c.get('hat')in('beanie','patrol','flat'):
         R=hull(HS&(EARV<.5) if c['hat']!='beanie' else HS&(EARV<.5));nu=44;az=np.arange(nu)/nu*2*np.pi
-        yb=hy(7.62) if c['hat']!='beanie' else hy(7.58);yk=yb-(.42 if c['hat']!='beanie' else .62)*scale   # front, back edge height
+        yb=hy({'flat':7.62,'patrol':7.70}.get(c['hat'],7.56));yk=yb-(.42 if c['hat']!='beanie' else .62)*scale   # front, back edge height
         o0=np.array([0,yb+.05,cz]);rows=[]
         zf=p[HS&(abs(BP[:,1]-7.6)<.1)][:,2];zf,zr=zf.max(),zf.min()
         def ring(h,gap,flare=0):
@@ -272,7 +291,7 @@ def person_mesh(name,c):
                 e=a*np.pi/2;base=ring(.30,0);d=(base-top0);d/=np.linalg.norm(d,axis=1,keepdims=True);d=d*np.cos(e)+np.array([0,1,0])*np.sin(e);d/=np.linalg.norm(d,axis=1,keepdims=True);r=R(np.tile(top0,(nu,1)),d)+.09+.10*np.sin(e)**3;rows.append(top0+d*r[:,None])
             pos=np.concatenate(rows);pos+=0;put(pos,grid(nu,len(rows)))
         elif c['hat']=='patrol':
-            hh=(top-yb)+.02;r0=ring(0,.05);r1=ring(.0,.08);r2=ring(.26,.09);w=ring(.3,.07);ct=np.array([0,0,cz]);tp=w.copy();tp[:,1]=yb+hh+.10*(np.cos(az)*.5+.5);tp[:,[0,2]]=(tp[:,[0,2]]-ct[[0,2]])*.93+ct[[0,2]];mid=(w+tp)/2;mid[:,[0,2]]=(mid[:,[0,2]]-ct[[0,2]])*1.02+ct[[0,2]]
+            hh=(top-yb)-.02;r0=ring(0,.05);r1=ring(.0,.08);r2=ring(.26,.09);w=ring(.3,.07);ct=np.array([0,0,cz]);tp=w.copy();tp[:,1]=yb+hh+.10*(np.cos(az)*.5+.5);tp[:,[0,2]]=(tp[:,[0,2]]-ct[[0,2]])*.86+ct[[0,2]];mid=(w+tp)/2;mid[:,[0,2]]=(mid[:,[0,2]]-ct[[0,2]])*1.0+ct[[0,2]]
             inn=tp.copy();inn[:,[0,2]]=(inn[:,[0,2]]-ct[[0,2]])*.93+ct[[0,2]];inn[:,1]+=.03;cen=inn.copy();cen[:,[0,2]]=(cen[:,[0,2]]-ct[[0,2]])*.02+ct[[0,2]];cen[:,1]=inn[:,1].mean()-.02
             pos=np.concatenate([r0,r1,r2,w,mid,tp,inn,cen]);uvs=np.stack([.5+pos[:,0]*.33+(pos[:,2]-cz)*.1,(pos[:,1]-pos[:,1].min())*.42+(pos[:,2]-cz)*.17*(pos[:,1]>yb+hh-.05)],1);put(pos,grid(nu,8),uvs=np.abs(((uvs+1)%2)-1))
         else:
@@ -352,14 +371,15 @@ def person_mesh(name,c):
         i=np.argmax(np.where((abs(clothq[:,0])<.12)&(abs(clothq[:,1]-(J[3][1]-.35))<.35),clothq[:,2],-9));o=clothq[i]+np.array([0,0,.05]);wt=np.tile(px['sw'][i],(8,1))
         for w_,h_,dy in((.07,.52,0),(.32,.07,.08)):e=np.array([[x*w_/2,y*h_/2+dy,z] for z in(0,.04) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))])+o;put(e,np.array([(4,5,6),(4,6,7),(0,1,5),(0,5,4),(3,7,6),(3,6,2),(0,4,7),(0,7,3),(1,2,6),(1,6,5)]),wt,'metal')
     # ---- atlas image
-    A=np.zeros((AW,AW,3),np.float32);hd,fl=head_tex(c,rng)
+    A=np.zeros((AH,AW,3),np.float32);hd,fl=head_tex(c,rng)
     def paste(k,a):x,y,w,h=RC[k];A[y:y+h,x:x+w]=a if a.shape[:2]==(h,w) else rz(a,w,h)
     paste('head',hd);paste('skin',fl);paste('cloth',ctex)
-    sh=np.asarray(Image.open('A/textures/outfit_shoes01.jpg').convert('RGB').resize((128,128),Image.LANCZOS)).astype(np.float32)/255;g=(sh@np.array([.3,.59,.11]))[...,None];paste('shoes',np.clip(g*(np.array([.62,.55,.47]) if not c.get('camo') else np.array([.40,.36,.30])),0,1))
-    e=Image.open('A/textures/eyes_%s.png'%c['eyes']).convert('RGBA');bg=Image.new('RGBA',e.size,(235,228,220,255));bg.alpha_composite(e);paste('eye',np.asarray(bg.convert('RGB').resize((128,128),Image.LANCZOS)).astype(np.float32)/255*.93)
+    sh=np.asarray(Image.open('A/textures/outfit_shoes01.jpg').convert('RGB').resize((160,160),Image.LANCZOS)).astype(np.float32)/255;g=(sh@np.array([.3,.59,.11]))[...,None];paste('shoes',np.clip(g*(np.array([.62,.55,.47]) if not c.get('camo') else np.array([.40,.36,.30])),0,1))
+    e=np.asarray(Image.open('A/textures/eyes_%s.png'%c['eyes']).convert('RGBA').resize((224,224),Image.LANCZOS)).astype(np.float32)/255;q=e[...,:3];sat=q.max(2)-q.min(2);g_=(q@np.array([.3,.59,.11],np.float32))[...,None];q=g_+(q-g_)*.62;wh=(np.clip((g_-.62)/.2,0,1)*(sat[...,None]<.25));q=q*(1-wh)*.92+wh*np.array([.80,.745,.70])*np.clip(g_/.88,.75,1.05);al_=e[...,3:];paste('eye',q*al_+np.array([.80,.735,.69])*(1-al_))
+    paste('teeth',np.clip(np.array([.80,.76,.66])*(1-.35*(np.abs(((np.mgrid[0:40,0:128][1])%13)-6.5)>5.6))[...,None]*(np.linspace(.72,1,40)[:,None,None]),0,1))
     paste('hat',hatm);paste('vest',swatch('molle',c.get('vest',(60,60,60)),rng));paste('dark',np.full((40,40,3),.05));paste('metal',np.ones((40,40,3))*np.array([.78,.62,.28]))
-    yy,xx=np.mgrid[0:112,0:224];sk=np.ones((112,224,3))*np.array(c.get('skirt',(50,50,50)))/255*(1+.06*rng.standard_normal((112,224)))[...,None]
-    if c.get('skirt') and not c.get('cassock'):sk=np.where(((yy>96)&(yy<101))[...,None],np.array(c['hatc'])/255*.8,sk)
+    yy,xx=np.mgrid[0:144,0:224];sk=np.ones((144,224,3))*np.array(c.get('skirt',(50,50,50)))/255*(1+.06*rng.standard_normal((144,224)))[...,None]
+    if c.get('skirt') and not c.get('cassock'):sk=np.where(((yy>123)&(yy<130))[...,None],np.array(c['hatc'])/255*.8,sk)
     paste('skirt',np.clip(sk,0,1));im=Image.fromarray(np.uint8(np.clip(A,0,1)*255))
     gy=min(np.concatenate(M.p)[:,1].min(),9)
     return M,FUR,AL,J,im,gy
@@ -371,7 +391,6 @@ def al(slot,f,x,y,w,h,gain=1):
     if gain==0:L[:]=200
     o=np.dstack([L,L,L,a[...,3]]).astype('u1');ALIM.paste(Image.fromarray(o),(x,y));ALR[slot]=(x,y,w,h)
 al('ponytail01',find('hair','ponytail01')['material']['diffuse'],0,0,512,512);al('long01',find('hair','long01')['material']['diffuse'],512,0,512,512);al('culturalibre_hair_05',find('hair','culturalibre_hair_05')['material']['diffuse'],0,512,512,512)
-for i,b in enumerate(['eyebrow001','eyebrow006','eyebrow009','eyebrow010','eyebrow002','eyebrow011']):al(b,'eyebrows_%s.png'%b,512+(i%3)*170,512+(i//3)*170,168,168,0)
 al('lash','eyelashes_eyelashes01.png',512,856,168,168,0)
 class Out2(Out):
     def put(s,a):
@@ -403,9 +422,9 @@ def strap_info(M,J,gy):
         x=1.02*s;ty,tz=topy(x);y1=sh-.35;pts=[(x*.9,ty-.45,surf(x*.9,ty-.6,0)),(x,ty+.02,tz-.1),(x,ty-.30,surf(x,ty-.45,1)),(x*1.1,sh-.9,surf(x*1.1,sh-.9,1)),(x*1.3,sh-1.7,surf(x*1.2,sh-1.7,1)-.05)]
         side=T[abs(T[:,1]-(sh-2.2))<.3];sx=side[:,0].max()+.1;pts+=[(s*sx,sh-2.2,zc),(s*sx*.75,sh-2.4,surf(x,sh-2.4,0))];out.append([[round(float(v)*.1,4) for v in(p[0],p[1]-gy,p[2])] for p in pts])
     return {'back':round(float(T[(abs(T[:,0])<.8)&(abs(T[:,1]-(sh-1.2))<.8)][:,2].min())*.1,4),'straps':out}
-def build(names,f,q=84):
+def build(names,f,q=80):
     out=Out2();out.h.pop('topo')
-    b=io.BytesIO();ALIM.save(b,'WEBP',quality=80);out.h['al']=out.put(np.frombuffer(b.getvalue(),'u1'))
+    b=io.BytesIO();ALIM.save(b,'WEBP',quality=80);out.h['rc']={k:[v[0]/AW,v[1]/AH,(v[0]+v[2])/AW,(v[1]+v[3])/AH] for k,v in RC.items()};out.h['al']=out.put(np.frombuffer(b.getvalue(),'u1'))
     for n in names:
         c=PEOPLE[n];M,FU_,AL,J,im,gy=person_mesh(n,c);ch={'j':np.round((J-[0,gy,0])*.1,4).tolist(),'body':out.mesh(M,gy,'b'),'al':out.mesh(AL,gy,'a')}
         if FU_.p:ch['fur']=out.mesh(FU_,gy,'fur')
