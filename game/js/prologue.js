@@ -6,7 +6,7 @@ const Y0=600,V=a=>new THREE.Vector3(...a),dur=t=>Math.max(2.7,1.25+t.length/14.2
 export function makePrologue(X){
   const {scene,cam,sun,hemi,fireL,fog,lam,S}=X,root=new THREE.Group();root.position.y=Y0;root.visible=false;scene.add(root);
   /* ---------- textures ---------- */
-  const cvT=(w,h,f,rx=0,ry=0)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t};
+  const cvT=(w,h,f,rx=0,ry=0)=>{const c=document.createElement('canvas');const k=X.lite&&w>=1024&&w==h?.5:1;c.width=w*k;c.height=h*k;{const q=c.getContext('2d');q.scale(k,k);f(q,w,h)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t};
   const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill()};
   const speck=(x,w,h,n,a)=>{for(let i=0;i<n;i++){x.fillStyle=Math.random()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}};
   const paper=(a,b,c)=>cvT(256,256,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;for(let i=0;i<4;i++)x.fillRect(i*64,0,20,h);x.fillStyle=c;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const X0=i*64+42,Y=j*64+(i%2)*32+16;for(let k=0;k<5;k++){x.beginPath();x.ellipse(X0+Math.cos(k*1.257)*6,Y+Math.sin(k*1.257)*6,5,3,k*1.257,0,7);x.fill()}}speck(x,w,h,2500,.035)},3,2);
@@ -139,7 +139,9 @@ export function makePrologue(X){
     bagM=pharm();van=X.van();van.traverse(o=>{if(o.isMesh)o.castShadow=true});van.visible=false;st.add(van);for(const z of [-.62,.62])mk(van,CY(.11,.11,.03,14).rotateZ(Math.PI/2),headL,van.userData.front,.85,z,0,false);
     root.visible=true;PR.on=true;world(false);PR.t=0;PR.si=PR.li=-1;PR.A=A;const s=sun.shadow.camera;PR.sv=[s.left,s.right,s.top,s.bottom,sun.shadow.normalBias,cam.fov,fireL.color.getHex(),fireL.distance]};
   const frus=r=>{const s=sun.shadow.camera;if(s.right==r)return;Object.assign(s,{left:-r,right:r,top:r,bottom:-r});s.updateProjectionMatrix();sun.shadow.normalBias=r<10?.012:PR.sv[4]};
-  PR.stop=()=>{if(!PR.on)return;PR.on=false;root.visible=false;world(true);for(const n in A){A[n].removeFromParent();X.drop(A[n]);delete A[n];delete headV[n]}van.removeFromParent();const v=PR.sv;frus(v[1]);sun.shadow.normalBias=v[4];cam.fov=v[5];cam.updateProjectionMatrix();fireL.color.setHex(v[6]);fireL.distance=v[7];fireL.intensity=0;cam.up.set(0,1,0)};
+  // the sets are never shown again: give their memory back
+  const free=()=>{const T=new Set();root.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of [].concat(o.material||[])){for(const k in m){const t=m[k];if(t&&t.isTexture){T.add(t);if(t.userData.nor)T.add(t.userData.nor)}}m.dispose()}});root.clear();const used=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m)if(m[k]&&m[k].isTexture)used.add(m[k].source)});for(const t of T)if(!used.has(t.source)){t.dispose();if(t.image instanceof HTMLCanvasElement)t.image.width=t.image.height=0}};
+  PR.stop=()=>{if(!PR.on)return;PR.on=false;root.visible=false;world(true);for(const n in A){A[n].removeFromParent();X.drop(A[n]);delete A[n];delete headV[n]}van.removeFromParent();free();const v=PR.sv;frus(v[1]);sun.shadow.normalBias=v[4];cam.fov=v[5];cam.updateProjectionMatrix();fireL.color.setHex(v[6]);fireL.distance=v[7];fireL.intensity=0;cam.up.set(0,1,0)};
   // returns false when the prologue is over
   PR.update=dt=>{PR.t+=dt;if(PR.t>=T0){PR.stop();return false}
     let i=SHOTS.length-1;while(SHOTS[i].t0>PR.t)i--;const q=SHOTS[i],t=PR.t-q.t0;

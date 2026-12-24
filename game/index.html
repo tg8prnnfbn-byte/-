@@ -129,6 +129,10 @@ body.touch #clock{font-size:18px}
 body.touch #obj{top:54px;max-width:30%;font-size:12px}
 body.touch #bars{top:118px}
 @media(prefers-reduced-motion:reduce){#fx::after{animation:none}}
+#oops{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(8,10,12,.9);color:#efe9da;font-size:15px;line-height:1.45}
+#oops.on{display:flex}#oops b{font-size:20px}#oops span{max-width:34em;overflow-wrap:anywhere}
+#go:disabled{opacity:.55}
+#note{color:#e8b45a}#note:empty{display:none}
 #load{position:absolute;left:16px;bottom:16px;font-size:13px;opacity:.7;z-index:20}
 @media(max-height:500px){.sheet{padding:16px 20px}.sheet h1{font-size:32px}.sheet p{font-size:14px;margin-bottom:6px}.stamp{font-size:13px;padding:5px 7px}}
 @media(max-width:600px){.sheet h1{font-size:34px}#bars{width:150px}}
@@ -141,6 +145,7 @@ body.touch #bars{top:118px}
 <div id="fx"></div>
 <div id="chap"><small></small><b></b><span></span></div>
 <div id="load">Завантаження лісу…</div>
+<div id="oops"><b></b><span></span><button type="button">Перезапустити</button></div>
 
 <div id="vig"></div><div id="fade"></div><div id="cine"><div id="cap"><b></b><span></span></div><button id="skip">Пропустити ›</button></div>
 <div id="hud">
@@ -178,6 +183,7 @@ body.touch #bars{top:118px}
     <div class="stamp">НЕ ВРУЧЕНО</div>
     <h1>Не вручено</h1>
     <p class="sub">Іронічний симулятор виживання в Карпатах</p>
+    <p id="note"></p>
     <p>Ти вийшов з маршрутки в Ясінях. У кишені 1200 гривень, шматок сала і телефон на 14%. Військово-обліковий документ ти так і не оновив.</p>
     <p>Попереду Чорногора, ліс і Тиса. Позаду бусик.</p>
     <div class="keys dk">
@@ -192,7 +198,7 @@ body.touch #bars{top:118px}
       <b>M</b><span>мапа</span>
     </div>
     <p class="tk"><b>Лівий палець</b> — джойстик. <b>Правий</b> — свайпом дивитись. «Біг» і «Присісти» завжди під рукою, решта кнопок з'являється, коли є що робити. Стрілки біля прицілу показують, звідки йде ТЦК.</p>
-    <div class="row"><button id="go">Почати втечу</button>
+    <div class="row"><button id="go" disabled>Завантаження…</button>
       <div class="qual">Графіка <button id="qhi">Висока</button><button id="qlo">Економ</button></div></div>
     <p class="note">Прототип для перевірки механік. Персонажі вигадані, будь-який збіг з бусиком випадковий.</p>
   </div>
@@ -206,7 +212,7 @@ body.touch #bars{top:118px}
 <div id="end" class="ov"><div class="box"><h2 id="et"></h2><p id="ex"></p><div class="st" id="es"></div><div class="row"><button id="again">Ще раз</button></div></div></div>
 </div>
 
-<script>addEventListener('error',e=>{if(e.target&&e.target.tagName=='SCRIPT'||e.message){const l=document.getElementById('load');if(l)l.textContent='Не вдалося завантажити гру ('+(e.message||'мережа')+'). Онови сторінку.'}},true);</script>
+<script>addEventListener('error',e=>{if(e.target&&e.target.tagName=='SCRIPT'||e.message){const l=document.getElementById('load');if(l)l.textContent='Не вдалося завантажити гру ('+(e.message||'мережа')+'). Онови сторінку.'}},true);addEventListener('unhandledrejection',e=>{const l=document.getElementById('load');if(l)l.textContent='Не вдалося завантажити гру ('+(e.reason&&e.reason.message||e.reason||'мережа')+'). Онови сторінку.'});</script>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
@@ -275,9 +281,17 @@ const PLACES=[
 const TOUCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&'ontouchstart' in window);
 if(TOUCH)document.body.classList.add('touch');
 let Q;try{Q=localStorage.getItem('nv_q')}catch(e){}if(Q!='hi'&&Q!='lo')Q=TOUCH?'lo':'hi';
+// Phones kill a tab that runs out of memory without telling the page. The mark below stays only if the last run died
+// while on screen; then the game starts in a light mode: smaller faces, shadows and resolution.
+const mem={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const DIED=TOUCH&&mem.get('nv_run')=='1';if(DIED)mem.set('nv_light','1');const LIGHT=TOUCH&&mem.get('nv_light')=='1';if(DIED)Q='lo';
+if(TOUCH){const mark=()=>mem.set('nv_run',document.hidden?null:'1');mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>mem.set('nv_run',null))}
+let oopsOn=false;function oops(h,t){if(oopsOn)return;oopsOn=true;const o=document.getElementById('oops');o.querySelector('b').textContent=h;o.querySelector('span').textContent=t;o.classList.add('on');o.querySelector('button').onclick=()=>location.reload()}
 const app=$('app'),canvas=$('c');
 const setLoad=t=>{const l=$('load');if(l)l.textContent=t};
-const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+if(DIED)$('note').textContent='Минулого разу телефону не вистачило пам\'яті. Увімкнено легкий режим.';
+const R=new THREE.WebGLRenderer({canvas,antialias:!TOUCH,powerPreference:'high-performance'});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(TOUCH)mem.set('nv_light','1');oops('Відеопам\'ять закінчилась','Телефон зупинив графіку. Після перезапуску гра ввімкнеться в легкому режимі.')});
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const lin=h=>new THREE.Color(h);
@@ -314,7 +328,7 @@ const STY={exp:1,fog:1};const STYLE_SCENE=[[1,1,6.5,1.5],[1.25,.55,2.2,2.6],[1.3
 function ensureComposer(){if(composer)return;composer=new EffectComposer(R);aoPass=new N8AOPass(scene,cam,16,16);
   Object.assign(aoPass.configuration,{aoRadius:1.6,distanceFalloff:1,intensity:1.5,halfRes:true,gammaCorrection:false,aoSamples:12,denoiseSamples:6,denoiseRadius:10});
   composer.addPass(aoPass);composer.addPass(rayPass=mkRays(24));composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.22,.6,1.1));composer.addPass(new OutputPass());composer.addPass(new SMAAPass(16,16));stylePass=new ShaderPass(StyleShader);composer.addPass(stylePass);applyStyle()}
-function ensureLo(){if(composerLo)return;{const v=new THREE.Vector2();R.getDrawingBufferSize(v);composerLo=new EffectComposer(R,new THREE.WebGLRenderTarget(v.x,v.y,{type:THREE.HalfFloatType,samples:2}))}composerLo.addPass(new RenderPass(scene,cam));composerLo.addPass(rayLo=mkRays(9));composerLo.addPass(new OutputPass());stylePassLo=new ShaderPass(StyleShader);composerLo.addPass(stylePassLo);const v=new THREE.Vector2();R.getSize(v);composerLo.setSize(v.x,v.y);applyStyle()}
+function ensureLo(){if(composerLo)return;{const v=new THREE.Vector2();R.getDrawingBufferSize(v);composerLo=new EffectComposer(R,new THREE.WebGLRenderTarget(v.x,v.y,{type:THREE.HalfFloatType,samples:LIGHT?0:2}))}composerLo.addPass(new RenderPass(scene,cam));composerLo.addPass(rayLo=mkRays(9));composerLo.addPass(new OutputPass());stylePassLo=new ShaderPass(StyleShader);composerLo.addPass(stylePassLo);const v=new THREE.Vector2();R.getSize(v);composerLo.setSize(v.x,v.y);applyStyle()}
 function applyStyle(){for(const sp of [stylePass,stylePassLo])if(sp){sp.uniforms.uMode.value=STYLE;sp.enabled=STYLE>0}const q=STYLE_SCENE[STYLE];STY.exp=q[0];STY.fog=q[1];envTimer=0}
 const setNight=v=>{for(const p of [stylePass,stylePassLo])if(p)p.uniforms.uNight.value=v};
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();
@@ -324,7 +338,7 @@ setLoad('Завантаження текстур і людей…');
 const GL=new GLTFLoader(),TL=new THREE.TextureLoader(),ANISO=Math.min(8,R.capabilities.getMaxAnisotropy());
 const ltex=(f,srgb)=>new Promise((ok,no)=>TL.load('assets/'+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;ok(t)},undefined,no));
 const [veneerT,weaveT,parquetT,plasterT,tileT,boughT,sprigT,LAY,woodT,shingleT,stonesT,rockT,CAST]=await Promise.all([loadPair('assets/tex/','veneer',[1,1],ANISO),loadPair('assets/tex/','weave',[1,1],ANISO),loadPair('assets/tex/','parquet',[1,1],ANISO),loadPair('assets/tex/','plaster',[1,1],ANISO),loadPair('assets/tex/','tile',[1,1],ANISO),ltex('tex/bough.webp',1),ltex('tex/sprig.webp',1),loadLayers('assets/tex/',Q=='lo'?512:1024,Q=='lo'?2:ANISO),loadPair('assets/tex/','wood',[1,1],ANISO),loadPair('assets/tex/','shingle',[1,1],ANISO),loadPair('assets/tex/','stones',[1,1],ANISO),loadPair('assets/tex/','rock',[1,1],ANISO),
-  loadPeople('assets/people.b64.txt')]);
+  loadPeople('assets/people.b64.txt',{width:LIGHT?640:TOUCH?1024:0,keep:'hero'})]);
 setLoad('Ростимо ліс…');
 const gT={value:0};
 let WX={storm:0,t:150,k:0};
@@ -524,14 +538,14 @@ let usePost=false;
 // resolution follows the frame time: sharp when the device copes, softer when it does not
 const RES={v:1,min:1,max:1,t:0,n:0,cap:9};
 function setRes(v){RES.v=v;R.setPixelRatio(v);if(composerLo)composerLo.setPixelRatio(v);if(composer)composer.setPixelRatio(v);layout()}
-function updRes(ms){if(ms>250||document.hidden){RES.t=RES.n=0;return}RES.t+=ms;if(++RES.n<70)return;const a=RES.t/RES.n;RES.t=RES.n=0;
+function updRes(ms){if(ms>900||document.hidden){RES.t=RES.n=0;return}RES.t+=ms;if(++RES.n<70)return;const a=RES.t/RES.n;RES.t=RES.n=0;
   if(a>23&&RES.v>RES.min){RES.cap=RES.v*.97;setRes(Math.max(RES.min,RES.v*(a>34?.76:.88)))}else if(a<17.4&&RES.v*1.1<Math.min(RES.max*1.001,RES.cap))setRes(RES.v*1.1)}
-function applyQuality(){const hi=Q=='hi';RES.max=Math.min(devicePixelRatio,TOUCH?2:1.5);RES.min=Math.min(devicePixelRatio,TOUCH?1:.75);setRes(Math.min(RES.max,hi?1.5:TOUCH?1.5:1));const sz=hi?2048:1536;
+function applyQuality(){const hi=Q=='hi';RES.max=Math.min(devicePixelRatio,LIGHT?1:TOUCH?2:1.5);RES.min=Math.min(devicePixelRatio,TOUCH&&!LIGHT?1:.75);setRes(Math.min(RES.max,hi||TOUCH?1.5:1));const sz=hi?2048:LIGHT?1024:1536;
   if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   usePost=hi;if(hi)ensureComposer();
   if(!PLANTS)growPlants();snowG.setDrawRange(0,hi?SNOW:1000);KINDS.forEach(k=>k.r=hi?k.rHi:k.rLo);updDecor(true);layout();
   $('qhi').classList.toggle('on',hi);$('qlo').classList.toggle('on',!hi);try{localStorage.setItem('nv_q',Q)}catch(e){}}
-$('qhi').onclick=()=>{Q='hi';applyQuality()};$('qlo').onclick=()=>{Q='lo';applyQuality()};
+$('qhi').onclick=()=>{mem.set('nv_light',null);Q='hi';applyQuality()};$('qlo').onclick=()=>{Q='lo';applyQuality()};
 
 /* ---------- text sprites ---------- */
 function textTex(t,col='#fff',bg=null,w=256,h=64,f=40){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
@@ -1328,8 +1342,10 @@ function introSound(on){if(!AC)return;try{if(on&&!introAud){const o=AC.createOsc
 const ss=k=>k*k*(3-2*k),cl=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 function caption(w,t){const c=$('cap');c.classList.remove('show');void c.offsetWidth;c.firstChild.textContent=w;c.lastChild.textContent=t;if(t)c.classList.add('show')}
 function piano(f){if(!AC)return;try{const t=AC.currentTime,g=AC.createGain(),l=AC.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(1500,t);l.frequency.exponentialRampToValueAtTime(320,t+2.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+3.4);l.connect(g).connect(AC.destination);[[1,1],[2.003,.35],[3.01,.12]].forEach(([k,v])=>{const o=AC.createOscillator(),a=AC.createGain();o.type=k==1?'triangle':'sine';o.frequency.value=f*k;a.gain.value=v;o.connect(a).connect(l);o.start(t);o.stop(t+3.5)})}catch(e){}}
-const PRO=makePrologue({sky,T:{veneer:veneerT,weave:weaveT,parquet:parquetT,plaster:plasterT,tile:tileT},sedan:c=>makeSedan({lin,textTex,weave:weaveT},c),scene,cam,sun,hemi,fireL,fog,lam,person,setAnim,caption,beep,piano,noise:noiseHit,speak,setTime:t=>{S.time=t},fade:v=>{$('fade').style.background='#000';$('fade').style.opacity=Math.max(0,Math.min(1,v)).toFixed(2)},
-  drop:m=>{const i=people.indexOf(m);if(i>=0)people.splice(i,1)},give:(m,bag)=>{const h=findBone(m.userData.b,'LeftHand');bag.position.set(.02,-.07,.02);h.add(bag)},van:()=>{const g=BUS.m.clone();g.remove(g.children[g.children.length-1]);g.visible=true;return g}});
+const PRO=makePrologue({lite:TOUCH,sky,T:{veneer:veneerT,weave:weaveT,parquet:parquetT,plaster:plasterT,tile:tileT},sedan:c=>makeSedan({lin,textTex,weave:weaveT},c),scene,cam,sun,hemi,fireL,fog,lam,person,setAnim,caption,beep,piano,noise:noiseHit,speak,setTime:t=>{S.time=t},fade:v=>{$('fade').style.background='#000';$('fade').style.opacity=Math.max(0,Math.min(1,v)).toFixed(2)},
+  drop:m=>{const i=people.indexOf(m);if(i>=0)people.splice(i,1);const b=m.userData.body;
+    // faces seen only in the prologue leave video memory with it
+    if(b.material!==CAST.mat(HERO.look)&&!people.some(p=>p.userData.body.material===b.material)){b.material.map.dispose();b.geometry.dispose()}},give:(m,bag)=>{const h=findBone(m.userData.b,'LeftHand');bag.position.set(.02,-.07,.02);h.add(bag)},van:()=>{const g=BUS.m.clone();g.remove(g.children[g.children.length-1]);g.visible=true;return g}});
 function startIntro(){INTRO.on=true;PRO.start();$('cine').classList.add('on');document.body.classList.add('cine');$('hud').classList.remove('on')}
 function startEscape(){S.time=6.35;INTRO.t=0;INTRO.ci=-1;INTRO.ev={};SET.visible=true;CAR.visible=false;
   INTRO.smoker=cast({look:'t3'},-.6,-387.2,0.3);INTRO.smoker.position.y=SET.position.y;INTRO.chaser=cast({look:'t4'},-2,-386.6,0,'run');INTRO.chaser.visible=false;
@@ -1519,7 +1535,8 @@ function stepWorld(dt){
   radioT-=dt;if(radioT<=0){radioT=45+rnd()*30;log(RADIO[Math.floor(rnd()*RADIO.length)],'r')}
   hbT-=dt;if(officers.some(o=>o.st=='chase')&&hbT<=0){hbT=.55;beep(58,.14,.35);beep(52,.14,.25,'sine',.16)}
 }
-function frame(now){requestAnimationFrame(frame);updRes(now-last);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+let bad=0;function frame(now){requestAnimationFrame(frame);if(oopsOn)return;try{tick(now);bad=0}catch(e){if(++bad==1)console.error(e);if(bad>40)oops('Гра спіткнулась','Надішли цей текст Claude: '+(e&&e.message||e)+' '+String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,300))}}
+function tick(now){updRes(now-last);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   if(INTRO.on){updIntro(dt);P.x=cam.position.x;P.z=cam.position.z;S.time+=dt*24/480;updEnv(dt);PRO.light();updPeople(dt)}
   else if(playing&&!paused&&!inDlg&&!bagOn&&!S.dead){stepWorld(dt);updPeople(dt);hudT-=dt;if(hudT<=0){hudT=.1;updHud();findFocus()}if(mapOn)drawMap()}
   else if(!playing){P.yaw+=dt*.03;cam.position.set(22,H(22,-352)+2.4,-352);cam.rotation.set(-.03,P.yaw,0);updEnv(dt);updPeople(dt)}
@@ -1536,7 +1553,10 @@ async function start(data){
   // first light pass for the title screen
   applyQuality();
   P.yaw=Math.PI*.82;cam.position.set(P.x,H(P.x,P.z)+1.7,P.z);
-  await CAST.ready();$('load').remove();requestAnimationFrame(frame)}
+  await CAST.ready();if(TOUCH){shrink();setTimeout(shrink,2500);setTimeout(shrink,9000)}$('load').remove();$('go').disabled=false;$('go').textContent='Почати втечу';requestAnimationFrame(frame)}
+// library tree textures are 1024 px: half of that is enough on a phone screen
+function shrink(){const seen=new Set(),all=[];scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m){const t=m[k],im=t&&t.isTexture&&t.image;if(!(im instanceof HTMLImageElement)||im.naturalWidth<1024||!/^data:/.test(im.src)||seen.has(t))continue;seen.add(t);t.dispose();
+  const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(im,0,0,512,512);t.source.data=c;t.source.needsUpdate=true;all.push(t)}});if(all.length)scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m){const t=m[k];if(t&&t.isTexture&&all.some(a=>a.source===t.source)&&!seen.has(t)){seen.add(t);t.dispose();all.push(t)}}});all.forEach(t=>t.needsUpdate=true)}
 $('go').onclick=()=>{audio();document.body.classList.add('playing');
   if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
   $('start').classList.remove('on');playing=true;

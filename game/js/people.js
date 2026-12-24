@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import {gunzipSync} from 'three/addons/libs/fflate.module.js';
 const TA={i2:Int16Array,u2:Uint16Array,i1:Int8Array,u1:Uint8Array};
-export async function loadPeople(url){
+export async function loadPeople(url,{width=0,keep=''}={}){
   const r=await fetch(url);if(!r.ok)throw new Error(url);const b=atob((await r.text()).trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   const d=gunzipSync(u),hl=new DataView(d.buffer,d.byteOffset).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(d.subarray(8,8+hl))),B=d.slice(8+hl).buffer;
   const arr=(t,[o,n])=>new TA[t](B,o,n);
-  const pend=[],tex=(ref,cb)=>{let done;pend.push(new Promise(r=>done=r));const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const bl=new Blob([arr('u1',ref)],{type:'image/webp'}),ok=im=>{t.image=im;t.needsUpdate=true;if(cb)cb();done()};
+  const pend=[],tex=(ref,cb,name)=>{let done;pend.push(new Promise(r=>done=r));const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const bl=new Blob([arr('u1',ref)],{type:'image/webp'}),ok=im=>{t.image=im;t.needsUpdate=true;if(width&&name&&name!=keep&&im.close)t.onUpdate=()=>{t.onUpdate=null;im.close()};if(cb)cb();done()};
     const viaImg=()=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{ok(im);URL.revokeObjectURL(u)};im.onerror=done;im.src=u};
-    if(self.createImageBitmap)createImageBitmap(bl,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(ok,viaImg);else viaImg();return t};
+    if(self.createImageBitmap)createImageBitmap(bl,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(width&&name?{resizeWidth:width,resizeQuality:'high'}:{})}).then(ok,viaImg);else viaImg();return t};
   let alphaTex=null;const cache={};
   // merge the stored parts into one geometry; fur parts are grown into layered shells here
   const geo=(parts,furry)=>{const reps=parts.map(e=>furry?e.L:1),N=parts.reduce((s,e,i)=>s+e.n*reps[i],0),NI=parts.reduce((s,e,i)=>s+e.i[1]*reps[i],0);
@@ -44,7 +44,7 @@ export async function loadPeople(url){
   function make(look){const c=h.ch[look];if(!c)throw new Error('no person '+look);
     let k=cache[look];
     if(!k){if(!alM){alphaTex=tex(h.al);alM=new THREE.MeshStandardMaterial({map:alphaTex,alphaTest:.42,vertexColors:true,roughness:.6,metalness:0,side:THREE.DoubleSide})}
-      const map=tex(c.t),m=new THREE.MeshStandardMaterial({map,bumpMap:map,bumpScale:1.1,roughness:.8,metalness:0});
+      const map=tex(c.t,null,look),m=new THREE.MeshStandardMaterial({map,bumpMap:map,bumpScale:1.1,roughness:.8,metalness:0});
       // skin, eyes, teeth and cloth react to light differently: pick by atlas area
       m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
         bool eyeA=${inR('eye')},headA=${inR('head')},skinA=headA||${inR('skin')},toothA=${inR('teeth')};
@@ -70,4 +70,4 @@ export async function loadPeople(url){
     const morphs=parts.filter(o=>o.morphTargetInfluences&&o.morphTargetInfluences.length);
     root.userData.morph=(n,v)=>{for(const o of morphs){const i=o.morphTargetDictionary[n];if(i!=null)o.morphTargetInfluences[i]=v}};
     root.userData.look=look;root.userData.info=c;root.userData.hipY=c.j[0][1];return root}
-  return {make,ready:()=>Promise.race([Promise.all(pend),new Promise(r=>setTimeout(r,10000))]),names:Object.keys(h.ch)}}
+  return {make,mat:l=>cache[l]&&cache[l].m,ready:()=>Promise.race([Promise.all(pend),new Promise(r=>setTimeout(r,6000))]),names:Object.keys(h.ch)}}
