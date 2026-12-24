@@ -2,10 +2,10 @@
 // mode: 0 off, 1 anime, 2 cartoon, 3 cinema, 4 noir, 5 watercolor, 6 comic, 7 pixel, 8 pastel, 9 oil paint, 10 90s film
 export const STYLE_NAMES=['Як зараз','Аніме','Мультик','Кіно','Нуар','Акварель','Комікс','Піксель-арт','Пастель','Олійна картина','Плівка 90-х'];
 export const StyleShader={
-  uniforms:{tDiffuse:{value:null},uRes:{value:[1,1]},uMode:{value:0},uTime:{value:0},uBars:{value:0}},
+  uniforms:{tDiffuse:{value:null},uRes:{value:[1,1]},uMode:{value:0},uTime:{value:0},uBars:{value:0},uNight:{value:0}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`
-uniform sampler2D tDiffuse;uniform vec2 uRes;uniform int uMode;uniform float uTime;uniform float uBars;varying vec2 vUv;
+uniform sampler2D tDiffuse;uniform vec2 uRes;uniform int uMode;uniform float uTime;uniform float uBars,uNight;varying vec2 vUv;
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 tex(vec2 uv){return texture2D(tDiffuse,uv).rgb;}
@@ -32,8 +32,8 @@ void main(){vec2 uv=vUv;vec3 c=tex(uv);vec2 fc=uv*uRes;float vig=1.-.55*pow(leng
   }else if(uMode==2){ // cartoon: bold flat colours, hard bands, thick black outlines
     c=mix(c,blur(uv,2.),.6);c=pow(c,vec3(.8));c=sat(c,1.6)*1.1;c=cel(c,3.,.05);float e=smoothstep(.3,.55,edge(uv,2.));c=mix(c,vec3(.05,.04,.06),e);
   }else if(uMode==3){ // cinema: teal shadows, warm highlights, S-curve, grain, letterbox
-    float L=lum(c);c=mix(c*vec3(.78,.98,1.08),c*vec3(1.12,.98,.82),smoothstep(.2,.8,L));c=smoothstep(-.05,1.05,c);c=sat(c,.88);
-    c*=vig;c+=(hash(fc+uTime)-.5)*.035;if(uBars>.5&&abs(uv.y-.5)>.39)c=vec3(0);
+    float L=lum(c);c=mix(c*vec3(.93,1.,1.05),c*vec3(1.04,1.,.94),smoothstep(.1,.75,L));c=mix(c,smoothstep(-.02,1.02,c),.55);c=sat(c,1.05);{float nl=lum(c);c=mix(c,nl*mix(vec3(.72,.93,1.22),vec3(1.),smoothstep(.25,.6,nl)),uNight*.68*(1.-smoothstep(.0,.16,c.r-c.b)));}
+    c*=mix(1.,vig,.55);c+=(hash(fc+uTime)-.5)*.014;if(uBars>.5&&abs(uv.y-.5)>.39)c=vec3(0);
   }else if(uMode==4){ // noir
     float L=lum(c);L=smoothstep(.08,.85,L);L=pow(L,1.15);c=vec3(L)*vig;c+=(hash(fc+fract(uTime))-.5)*.08;
   }else if(uMode==5){ // watercolour: bleeding colours, darker pigment edges, paper grain
