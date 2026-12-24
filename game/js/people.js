@@ -7,8 +7,8 @@ export async function loadPeople(url){
   const r=await fetch(url);if(!r.ok)throw new Error(url);const b=atob((await r.text()).trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   const d=gunzipSync(u),hl=new DataView(d.buffer,d.byteOffset).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(d.subarray(8,8+hl))),B=d.slice(8+hl).buffer;
   const arr=(t,[o,n])=>new TA[t](B,o,n);
-  const tex=(ref,cb)=>{const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const bl=new Blob([arr('u1',ref)],{type:'image/webp'}),ok=im=>{t.image=im;t.needsUpdate=true;if(cb)cb()};
-    const viaImg=()=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{ok(im);URL.revokeObjectURL(u)};im.src=u};
+  const pend=[],tex=(ref,cb)=>{let done;pend.push(new Promise(r=>done=r));const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const bl=new Blob([arr('u1',ref)],{type:'image/webp'}),ok=im=>{t.image=im;t.needsUpdate=true;if(cb)cb();done()};
+    const viaImg=()=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{ok(im);URL.revokeObjectURL(u)};im.onerror=done;im.src=u};
     if(self.createImageBitmap)createImageBitmap(bl,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(ok,viaImg);else viaImg();return t};
   let alphaTex=null;const cache={};
   // merge the stored parts into one geometry; fur parts are grown into layered shells here
@@ -70,4 +70,4 @@ export async function loadPeople(url){
     const morphs=parts.filter(o=>o.morphTargetInfluences&&o.morphTargetInfluences.length);
     root.userData.morph=(n,v)=>{for(const o of morphs){const i=o.morphTargetDictionary[n];if(i!=null)o.morphTargetInfluences[i]=v}};
     root.userData.look=look;root.userData.info=c;root.userData.hipY=c.j[0][1];return root}
-  return {make,names:Object.keys(h.ch)}}
+  return {make,ready:()=>Promise.race([Promise.all(pend),new Promise(r=>setTimeout(r,10000))]),names:Object.keys(h.ch)}}

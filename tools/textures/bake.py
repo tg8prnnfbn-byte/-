@@ -105,6 +105,24 @@ def stones(out):  # field-stone foundation
         if t.h[y,x]>.13:continue
         stone(t,r,x,y,R,(V(.47,.45,.42) if r.random()<.6 else V(.50,.43,.35))*r.uniform(.7,1.15),.04+r.uniform(0,.04))
     finish(t,out,'stones',12,.7,80)
+def parquet(out):  # herringbone oak, worn varnish, dark gaps
+    r=np.random.default_rng(41);n=1024;Y,X=np.mgrid[0:n,0:n];w=64;L=4  # plank w x 4w
+    g=[fbm(n,r,2,6,.65,1,26),fbm(n,r,3,6,.65,1,20)];i=X//w;j=Y//w;k=(i-j)%(2*L);hz=k<L
+    # horizontal planks start where (i-j)%8==0, vertical ones fill the rest
+    i0=np.where(hz,i-k,i);j0=np.where(hz,j,j-(2*L-1-k));idn=((i0%16)*31+(j0%16)*17+hz*7).astype(int);rv=r.uniform(0,1,1024);u=rv[idn%1024];v=rv[(idn*7+3)%1024]
+    al=np.where(hz,X-i0*w,Y-j0*w);ac=np.where(hz,Y-j0*w,X-i0*w);ox=(al+(u*n).astype(int))%n;oy=(ac+(v*n).astype(int))%n;gr=np.where(u>.5,g[0][oy,ox],g[1][oy,ox])
+    e=np.clip(np.minimum(np.minimum(ac,w-1-ac),np.minimum(al,L*w-1-al))/2.2,0,1);c=(V(.53,.36,.20)*(1-v)[...,None]+V(.42,.26,.14)*v[...,None])*(.62+.62*gr)[...,None]*(.80+.36*u)[...,None];wr=fbm(n,r,4)
+    c=c*(1-.13*np.clip((wr-.55)*4,0,1))[...,None]*(.30+.70*e)[...,None];finish(T(n,c,.30*e+.10*gr+.05*u),out,'parquet',4,.4,80,768)
+def veneer(out):  # calm furniture wood, grain along x
+    r=np.random.default_rng(61);n=512;a=fbm(n,r,1,7,.62,2,22);b=fbm(n,r,1,6,.7,2,60);w=fbm(n,r,2,3);Y,X=np.mgrid[0:n,0:n];q=.5+.5*np.sin((w*1.2+a*.35)*30);k=.80+.16*a+.07*q-.10*np.clip((b-.6)*4,0,1);c=(V(.80,.72,.62)*(1-w)[...,None]+V(.76,.64,.52)*w[...,None])*k[...,None];finish(T(n,c,.25*a+.2*b),out,'veneer',1.6,.05,80)
+def plaster(out):  # rolled wall paint with patches, cracks and old stains
+    r=np.random.default_rng(43);n=512;f=gaussian_filter(r.standard_normal((n,n)),2.2,mode='wrap');f/=np.abs(f).max();b=fbm(n,r,3,5);rd=1-np.abs(fbm(n,r,3,6,.55)*2-1);cr=np.clip((rd-.985)*70,0,1)*np.clip((b-.5)*5,0,1);h=.5+.35*f+.4*b-.5*cr
+    c=np.ones((n,n,3))*.90*(.90+.13*fbm(n,r,4,6))[...,None]*(1-.35*cr)[...,None];c*=1-.07*np.clip((fbm(n,r,2)-.6)*5,0,1)[...,None]*V(.3,.7,1.3);finish(T(n,c,h),out,'plaster',2.2,.04,80)
+def weave(out):  # coarse upholstery
+    r=np.random.default_rng(47);n=512;Y,X=np.mgrid[0:n,0:n];q=8;i=X//q;j=Y//q;o=(i+j)%2;a=np.sin((X%q+.5)/q*np.pi);b=np.sin((Y%q+.5)/q*np.pi);h=np.where(o,a*.55+b**.5*.45,b*.55+a**.5*.45);t=r.uniform(.78,1.1,(n//q,n//q))[j,i];fz=fbm(n,r,64,2);c=np.ones((n,n,3))*(.45+.45*h)[...,None]*(t*(.85+.3*fz)*(.88+.2*fbm(n,r,3)))[...,None];finish(T(n,c,h*.5+.15*fz),out,'weave',2.6,.3,78)
+def tile(out):  # glazed 4x4 wall and floor tiles with grout
+    r=np.random.default_rng(53);n=512;q=128;Y,X=np.mgrid[0:n,0:n];i=X//q;j=Y//q;x=X%q;y=Y%q;d=np.minimum(np.minimum(x,q-1-x),np.minimum(y,q-1-y));e=np.clip((d-1.2)/2.6,0,1);u=r.uniform(.90,1.04,(4,4))[j,i];tx=r.uniform(-1,1,(4,4))[j,i];ty=r.uniform(-1,1,(4,4))[j,i];dr=np.clip((fbm(n,r,5)-.4)*2,0,1)
+    c=(V(.90,.90,.88)*(u*(.97+.05*fbm(n,r,20)))[...,None])*e[...,None]+V(.42,.39,.34)*(.7+.5*dr)[...,None]*(1-e[...,None]);c*=1-.10*dr[...,None]*np.exp(-d/9)[...,None];finish(T(n,c,.5*e+(tx*(x-64)+ty*(y-64))/64*.022+.02*fbm(n,r,5,3)),out,'tile',5,.35,80)
 def cut(t,A,out,name):  # save a cut-out with colour bled past its edges, so mipmaps stay clean
     c=t.c.copy();w=(A>.5).astype(float);acc=c*w[...,None];W=w.copy()
     for k in(2,5,12,30,80):
@@ -134,7 +152,7 @@ def sprig(out):
     for i in range(34):
         u=(i+.5)/34;s=1 if i%2 else -1;a=-np.pi/2+s*r.uniform(.5,1.3)*(1.15-u);d=r.uniform(20,n*.34)*(1.15-.6*u);x=n/2+np.cos(a)*d;y=n*(.9-.72*u)+np.sin(a)*d*.35;c=[V(.24,.33,.11),V(.30,.38,.13),V(.19,.27,.09),V(.45,.40,.14)][r.integers(4)]*r.uniform(.8,1.15);leaf(t,r,x,y,r.uniform(66,104),a+r.uniform(-.4,.4),c,.1+.8*r.random(),.4)
     cut(t,t.a,out,'sprig')
-A=dict(meadow=meadow,forest=forest,road=road,rock=rock,wood=wood,shingle=shingle,stones=stones,bough=bough,sprig=sprig)
+A=dict(meadow=meadow,forest=forest,road=road,rock=rock,wood=wood,shingle=shingle,stones=stones,parquet=parquet,plaster=plaster,veneer=veneer,weave=weave,tile=tile,bough=bough,sprig=sprig)
 def run(a):A[a[0]](a[1])
 if __name__=='__main__':
     o=sys.argv[1];N=sys.argv[2:] or list(A)
